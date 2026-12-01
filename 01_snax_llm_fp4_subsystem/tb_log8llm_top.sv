@@ -31,7 +31,11 @@ module tb_log8llm_top;
     int TEST_SUB = 0; // Sub-phase marker (e.g., 21=DMA Fill, 22=DMA Drain, 41=QK, 42=O32 Preload/Bypass)
 
     initial begin
+`ifdef FST_TRACE
         $dumpfile("tb_log8llm_top.fst");
+`else
+        $dumpfile("tb_log8llm_top.vcd");
+`endif
         $dumpvars(0, tb_log8llm_top);
     end
 
