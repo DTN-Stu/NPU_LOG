@@ -92,10 +92,13 @@ module log8llm_top #(
     logic        csr_rd_start_q,  csr_wo_start_q, csr_sfu_start_q, csr_v_start_q;
     logic        csr_attn_clear_q, csr_attn_tile_clear_q, csr_tile_start_q;
 
-    // Tile FSM CSRs (0xC0..0xC4)
-    logic [4:0]  csr_tile_m_toks_q;
+    // Tile FSM CSRs (0xC0..0xD0)
+    logic [1:0]  csr_tile_op_mode_q;
+    logic        csr_tile_keep_dm_q, csr_tile_row_start_q;
+    logic [4:0]  csr_tile_m_toks_q, csr_tile_num_dv_q;
     logic [15:0] csr_tile_k_blks_q, csr_tile_n_tiles_q, csr_tile_last_mask_q;
     logic        csr_tile_preload_q, csr_tile_raw_o32_q;
+    logic [31:0] csr_tile_dv_wt_stride_q, csr_tile_dv_rd_stride_q, csr_tile_dv_wo_stride_q;
     logic        tile_fsm_busy, tile_fsm_done;
 
     // DMA descriptors
@@ -162,13 +165,20 @@ module log8llm_top #(
             csr_v_start_q         <= 1'b0;
             csr_attn_clear_q      <= 1'b0;
             csr_attn_tile_clear_q <= 1'b0;
-            csr_tile_start_q      <= 1'b0;
-            csr_tile_m_toks_q     <= 5'd1;
-            csr_tile_k_blks_q     <= 16'd1;
-            csr_tile_n_tiles_q    <= 16'd1;
-            csr_tile_last_mask_q  <= 16'hFFFF;
-            csr_tile_preload_q    <= 1'b0;
-            csr_tile_raw_o32_q    <= 1'b0;
+            csr_tile_start_q        <= 1'b0;
+            csr_tile_op_mode_q      <= 2'd0;
+            csr_tile_keep_dm_q      <= 1'b0;
+            csr_tile_row_start_q    <= 1'b0;
+            csr_tile_m_toks_q       <= 5'd1;
+            csr_tile_num_dv_q       <= 5'd1;
+            csr_tile_k_blks_q       <= 16'd1;
+            csr_tile_n_tiles_q      <= 16'd1;
+            csr_tile_last_mask_q    <= 16'hFFFF;
+            csr_tile_preload_q      <= 1'b0;
+            csr_tile_raw_o32_q      <= 1'b0;
+            csr_tile_dv_wt_stride_q <= 32'd0;
+            csr_tile_dv_rd_stride_q <= 32'd0;
+            csr_tile_dv_wo_stride_q <= 32'd0;
             csr_dma_dir_q         <= 2'd0;
             csr_dma_dram_addr_q   <= 32'd0;
             csr_dma_tcdm_addr_q   <= 32'd0;
@@ -313,10 +323,14 @@ module log8llm_top #(
                     8'hB4: csr_sfu_inv_n_q      <= csr_req_wdata_i;
                     8'hB8: csr_sfu_eps_q        <= csr_req_wdata_i;
                     8'hBC: csr_v_nbatches_q     <= csr_req_wdata_i;
-                    // Tile FSM CSRs (0xC0..0xC4)
+                    // Tile FSM CSRs (0xC0..0xD0)
                     8'hC0: begin
                         csr_tile_last_mask_q <= csr_req_wdata_i[15:0];
                         csr_tile_m_toks_q    <= csr_req_wdata_i[20:16];
+                        csr_tile_op_mode_q   <= csr_req_wdata_i[22:21];
+                        csr_tile_keep_dm_q   <= csr_req_wdata_i[23];
+                        csr_tile_row_start_q <= csr_req_wdata_i[24];
+                        csr_tile_num_dv_q    <= csr_req_wdata_i[29:25];
                         csr_tile_preload_q   <= csr_req_wdata_i[30];
                         csr_tile_raw_o32_q   <= csr_req_wdata_i[31];
                     end
@@ -324,6 +338,9 @@ module log8llm_top #(
                         csr_tile_k_blks_q    <= csr_req_wdata_i[15:0];
                         csr_tile_n_tiles_q   <= csr_req_wdata_i[31:16];
                     end
+                    8'hC8: csr_tile_dv_wt_stride_q <= csr_req_wdata_i;
+                    8'hCC: csr_tile_dv_rd_stride_q <= csr_req_wdata_i;
+                    8'hD0: csr_tile_dv_wo_stride_q <= csr_req_wdata_i;
                     default: ;
                 endcase
             end
@@ -346,37 +363,54 @@ module log8llm_top #(
     assign irq_done_o = dma_done | tile_fsm_done | wt_done | act_done | rd_done | wo_done | sfu_done | v_done;
 
     // =========================================================================
-    // 1b. LIGHTWEIGHT TILE FSM (GEMM Prefill/Decode + K-Split Automation)
+    // 1b. UNIFIED LIGHTWEIGHT TILE FSM (GEMM + K-Split + FlashAttention Auto-dv)
     // =========================================================================
     logic        tf_wt_start, tf_act_start, tf_wo_start, tf_rd_start;
     logic        tf_mac_allow, tf_preload_en, tf_o32_resc_clear;
+    logic        tf_attn_row_start;
     logic [1:0]  tf_core_mode;
     logic [3:0]  tf_acc_slot, tf_drain_slot;
-    logic [15:0] tf_lane_mask;
+    logic [15:0] tf_lane_mask, tf_attn_key_mask;
+    logic [ADDR_WIDTH-1:0] tf_wt_base_addr, tf_rd_base_addr, tf_wo_base_addr;
     logic        tf_drain_req, tf_drain_clear;
     logic        core_mac_fire, core_drain_ready;
     logic        sfu_fifo_headroom;
     logic        v_row_ready;
+
+    wire [1:0] tile_op_mode_eff = csr_tile_raw_o32_q ? 2'd3 : csr_tile_op_mode_q;
 
     wire drain_headroom_ok = (csr_sfu_en_q && csr_sfu_fused_a_q) ? sfu_fifo_headroom :
                              v_busy                              ? v_row_ready       :
                                                                    (wo_busy ? wo_fifo_headroom : 1'b1);
 
     log8llm_tile_fsm #(
-        .NUM_LANES (NUM_LANES),
-        .ACC_DEPTH (ACC_DEPTH)
+        .ADDR_WIDTH (ADDR_WIDTH),
+        .NUM_LANES  (NUM_LANES),
+        .ACC_DEPTH  (ACC_DEPTH)
     ) u_tile_fsm (
         .clk                  (clk),
         .rst_n                (rst_n),
         .start_i              (csr_tile_start_q),
         .busy_o               (tile_fsm_busy),
         .done_irq_o           (tile_fsm_done),
+        .cfg_op_mode_i        (tile_op_mode_eff),
+        .cfg_keep_dm_i        (csr_tile_keep_dm_q),
+        .cfg_row_start_i      (csr_tile_row_start_q),
         .cfg_m_tokens_i       (csr_tile_m_toks_q),
         .cfg_k_blocks_i       (csr_tile_k_blks_q),
         .cfg_n_tiles_i        (csr_tile_n_tiles_q),
         .cfg_last_lane_mask_i (csr_tile_last_mask_q),
         .cfg_preload_o32_i    (csr_tile_preload_q),
-        .cfg_raw_o32_out_i    (csr_tile_raw_o32_q),
+        .cfg_num_dv_i         (csr_tile_num_dv_q),
+        .cfg_wt_base_i        (csr_wt_base_q),
+        .cfg_rd_base_i        (csr_rd_a_base_q),
+        .cfg_wo_base_i        (csr_wo_base_q),
+        .cfg_dv_wt_stride_i   (csr_tile_dv_wt_stride_q),
+        .cfg_dv_rd_stride_i   (csr_tile_dv_rd_stride_q),
+        .cfg_dv_wo_stride_i   (csr_tile_dv_wo_stride_q),
+        .wt_base_addr_o       (tf_wt_base_addr),
+        .rd_base_addr_o       (tf_rd_base_addr),
+        .wo_base_addr_o       (tf_wo_base_addr),
         .wt_start_o           (tf_wt_start),
         .act_start_o          (tf_act_start),
         .wo_start_o           (tf_wo_start),
@@ -391,6 +425,8 @@ module log8llm_top #(
         .core_mode_o          (tf_core_mode),
         .preload_en_o         (tf_preload_en),
         .o32_resc_clear_o     (tf_o32_resc_clear),
+        .attn_row_start_o     (tf_attn_row_start),
+        .attn_key_mask_o      (tf_attn_key_mask),
         .acc_slot_idx_o       (tf_acc_slot),
         .lane_mask_o          (tf_lane_mask),
         .tile_drain_req_o     (tf_drain_req),
@@ -400,20 +436,25 @@ module log8llm_top #(
     );
 
     // Mux between internal Tile FSM (automatic) and external/CSR hooks (manual)
-    wire       eff_wt_start   = csr_wt_start_q  | tf_wt_start;
-    wire       eff_act_start  = csr_act_start_q | tf_act_start;
-    wire       eff_wo_start   = csr_wo_start_q  | tf_wo_start;
-    wire       eff_rd_start   = csr_rd_start_q  | tf_rd_start;
-    wire [1:0] eff_core_mode  = tile_fsm_busy ? tf_core_mode  : csr_core_mode_q;
-    wire       eff_preload_en = tile_fsm_busy ? tf_preload_en : csr_preload_en_q;
-    wire       eff_tile_clr   = csr_attn_tile_clear_q | tf_o32_resc_clear;
-    wire [3:0] eff_acc_slot   = tile_fsm_busy ? tf_acc_slot   : fsm_acc_slot_i;
-    wire [15:0]eff_lane_mask  = tile_fsm_busy ? tf_lane_mask  : fsm_lane_mask_i;
-    wire       eff_mac_allow  = tile_fsm_busy ? tf_mac_allow  : 1'b1;
-    wire       eff_drain_req  = tile_fsm_busy ? tf_drain_req  : fsm_drain_req_i;
-    wire [3:0] eff_drain_slot = tile_fsm_busy ? tf_drain_slot : fsm_drain_slot_i;
-    wire       eff_drain_clr  = tile_fsm_busy ? tf_drain_clear: fsm_drain_clear_i;
-    assign     fsm_drain_ready_o = core_drain_ready;
+    wire       eff_wt_start       = csr_wt_start_q  | tf_wt_start;
+    wire       eff_act_start      = csr_act_start_q | tf_act_start;
+    wire       eff_wo_start       = csr_wo_start_q  | tf_wo_start;
+    wire       eff_rd_start       = csr_rd_start_q  | tf_rd_start;
+    wire [31:0]eff_wt_base        = tile_fsm_busy ? tf_wt_base_addr   : csr_wt_base_q;
+    wire [31:0]eff_rd_base        = tile_fsm_busy ? tf_rd_base_addr   : csr_rd_a_base_q;
+    wire [31:0]eff_wo_base        = tile_fsm_busy ? tf_wo_base_addr   : csr_wo_base_q;
+    wire [1:0] eff_core_mode      = tile_fsm_busy ? tf_core_mode      : csr_core_mode_q;
+    wire       eff_preload_en     = tile_fsm_busy ? tf_preload_en     : csr_preload_en_q;
+    wire       eff_tile_clr       = csr_attn_tile_clear_q | tf_o32_resc_clear;
+    wire       eff_attn_row_start = tile_fsm_busy ? tf_attn_row_start : csr_attn_row_start_q;
+    wire [15:0]eff_attn_key_mask  = tile_fsm_busy ? tf_attn_key_mask  : csr_attn_key_mask_q;
+    wire [3:0] eff_acc_slot       = tile_fsm_busy ? tf_acc_slot       : fsm_acc_slot_i;
+    wire [15:0]eff_lane_mask      = tile_fsm_busy ? tf_lane_mask      : fsm_lane_mask_i;
+    wire       eff_mac_allow      = tile_fsm_busy ? tf_mac_allow      : 1'b1;
+    wire       eff_drain_req      = tile_fsm_busy ? tf_drain_req      : fsm_drain_req_i;
+    wire [3:0] eff_drain_slot     = tile_fsm_busy ? tf_drain_slot     : fsm_drain_slot_i;
+    wire       eff_drain_clr      = tile_fsm_busy ? tf_drain_clear    : fsm_drain_clear_i;
+    assign     fsm_drain_ready_o  = core_drain_ready;
 
     // =========================================================================
     // 2. GEARBOX DMA (512b DRAM <-> 8x72b Stride-8 TCDM)
@@ -579,7 +620,7 @@ module log8llm_top #(
         .csr_start_i         (eff_wt_start),
         .busy_o              (wt_busy),
         .done_irq_o          (wt_done),
-        .cfg_base_addr_i     (csr_wt_base_q),
+        .cfg_base_addr_i     (eff_wt_base),
         .cfg_repeat_tokens_i (csr_wt_rep_q),
         .cfg_k_blocks_i      (csr_wt_kblks_q),
         .cfg_k_stride_i      (csr_wt_kstride_q),
@@ -630,7 +671,7 @@ module log8llm_top #(
         .busy_o               (rd_busy),
         .done_irq_o           (rd_done),
         .cfg_dual_en_i        (csr_rd_dual_en_q),
-        .cfg_a_base_addr_i    (csr_rd_a_base_q),
+        .cfg_a_base_addr_i    (eff_rd_base),
         .cfg_a_num_vectors_i  (csr_rd_a_nvec_q),
         .cfg_a_line_stride_i  (csr_rd_a_lstride_q),
         .cfg_a_num_batches_i  (csr_rd_a_nbatch_q),
@@ -670,8 +711,8 @@ module log8llm_top #(
         .core_mode_i           (eff_core_mode),
         .attn_clear_i          (csr_attn_clear_q),
         .attn_tile_clear_i     (eff_tile_clr),
-        .attn_row_start_i      (csr_attn_row_start_q),
-        .attn_key_mask_i       (csr_attn_key_mask_q),
+        .attn_row_start_i      (eff_attn_row_start),
+        .attn_key_mask_i       (eff_attn_key_mask),
         .cfg_ep_skip_en_i      (csr_ep_skip_en_q),
         .cfg_ep_skip_th_i      (signed'(csr_ep_skip_th_q)),
         .act_data_i            (act_stream_data),
@@ -882,7 +923,7 @@ module log8llm_top #(
         .busy_o                (wo_busy),
         .done_irq_o            (wo_done),
         .cfg_mode_i            (csr_wo_mode_q),
-        .cfg_base_addr_i       (csr_wo_base_q),
+        .cfg_base_addr_i       (eff_wo_base),
         .cfg_num_vectors_i     (csr_wo_nvec_q),
         .cfg_line_stride_i     (csr_wo_lstride_q),
         .cfg_num_batches_i     (csr_wo_nbatch_q),
