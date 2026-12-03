@@ -244,6 +244,46 @@ def run_flash_attention_bitexact(
     return O_fp16, O_acc, m_q, l_q
 
 
+def slq_encode_16_bitexact(fp16_16) -> int:
+    """Bit-exact model of slq_encoder.sv (16 x FP16 -> 72-bit Log8-FP4 packet)."""
+    th = [2, 6, 10, 14, 18, 24, 36]
+    mags = [7, 6, 5, 4, 3, 2, 1]
+    mu = []
+    signs = []
+    for h in fp16_16:
+        hv = int(h) & 0xFFFF
+        s = (hv >> 15) & 1
+        e = (hv >> 10) & 0x1F
+        m = hv & 0x3FF
+        signs.append(s)
+        if e == 0:
+            mu.append(0)
+        elif e == 31:
+            mu.append(247)
+        else:
+            mu.append((e << 3) | ((m >> 7) & 0x7))
+    mu_max = max(mu)
+    if mu_max == 0:
+        scale_sat = 0
+    else:
+        scale_raw = mu_max - 140
+        scale_sat = max(-128, min(127, scale_raw))
+    pkt = (scale_sat & 0xFF) << 64
+    for i in range(16):
+        if mu[i] == 0 or mu_max == 0:
+            code = 0
+        else:
+            diff = mu_max - mu[i]
+            mag = 0
+            for t, mc in zip(th, mags):
+                if diff <= t:
+                    mag = mc
+                    break
+            code = 0 if mag == 0 else ((signs[i] << 3) | mag)
+        pkt |= (code & 0xF) << (4 * i)
+    return pkt
+
+
 def pack_pkt72(codes_16: np.ndarray, scale_i8: int) -> int:
     val = (int(scale_i8) & 0xFF) << 64
     for i in range(16):
@@ -300,6 +340,10 @@ if __name__ == "__main__":
                for kv in range(num_kv) for dv in range(num_dv) for l in range(16)], 18)
     write_hex(os.path.join(out_dir, "fa_pref_o_gold.hex"),
               [int(O_pref[q, d]) for q in range(M_q) for d in range(d_h)], 4)
+    # 72-bit Log8-FP4 packets after u_slq_encoder [C1]: [dv][q] -> 4*16 = 64 pkts
+    pref_o_fp4 = [slq_encode_16_bitexact(O_pref[q, dv*16:(dv+1)*16])
+                  for dv in range(num_dv) for q in range(M_q)]
+    write_hex(os.path.join(out_dir, "fa_pref_o_fp4_gold.hex"), pref_o_fp4, 18)
 
     # -------------------------------------------------------------------------
     # SUITE 2: Decode FlashAttention (M_q=1, N_KV=64, d_h=64, Full Mask=0xFFFF)
@@ -313,7 +357,9 @@ if __name__ == "__main__":
               [pack_pkt72(Q_dec_c[0, kb], Q_dec_s[0, kb]) for kb in range(k_blks)], 18)
     write_hex(os.path.join(out_dir, "fa_dec_o_gold.hex"),
               [int(O_dec[0, d]) for d in range(d_h)], 4)
+    dec_o_fp4 = [slq_encode_16_bitexact(O_dec[0, dv*16:(dv+1)*16]) for dv in range(num_dv)]
+    write_hex(os.path.join(out_dir, "fa_dec_o_fp4_gold.hex"), dec_o_fp4, 18)
 
-    print(f"[OK] Generated FlashAttention vectors in {out_dir}")
-    print(f"     Prefill (M_q=16, N_KV=64, d_h=64, mask=0x0FFF): O[0,0..3] = {[hex(int(x)) for x in O_pref[0, :4]]}")
-    print(f"     Decode  (M_q=1,  N_KV=64, d_h=64, mask=0xFFFF): O[0,0..3] = {[hex(int(x)) for x in O_dec[0, :4]]}")
+    print(f"[OK] Generated FlashAttention vectors (FP16 + SLQ Log8-FP4) in {out_dir}")
+    print(f"     Prefill SLQ pkt[dv=0,q=0] = 0x{pref_o_fp4[0]:018x}")
+    print(f"     Decode  SLQ pkt[dv=0,q=0] = 0x{dec_o_fp4[0]:018x}")

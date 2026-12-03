@@ -1,29 +1,16 @@
 // =============================================================================
-// Module: snax_streamer_write_out
-// Description: Linear FP4 / FP16 output writer plus V FP4 batch writer.
-//
-// Modes:
-//   2'd0 : FP4 linear   - one 72b packet per vector
-//   2'd1 : FP16 linear  - one 256b FP16 vector -> 4 x 72b words
-//   2'd2 : V FP4 batch  - cfg_num_vectors channel packets per batch
-//   2'd3 : FP4 4D       - 4-D nested loop FP4 write-out (dim0..dim3)
-//
-// V mode address:
-//   addr = cfg_base_addr_i + batch * cfg_batch_stride_i
-//                        + channel * cfg_line_stride_i
-//   Typical V layout: cfg_num_vectors=16, cfg_line_stride=16,
-//                     cfg_batch_stride=0x200.
-//
-// INPUT FIFO (this variant):
-//   A VEC_W-wide elastic FIFO (skid_buffer) sits between the producer (core /
-//   log-quantizer) and the TCDM write engine.  `core_out_*_ready_o` now reflects
-//   FIFO space instead of the instantaneous TCDM write state, so the consumer
-//   side can push vectors back-to-back while the engine drains 4 words per FP16
-//   vector into TCDM.  This removes the per-vector handshake bubbles seen when
-//   the write engine back-pressures the core on every 4-word burst.
-//
-//   FP4 / V records use the low DATA_WIDTH bits; FP16 records use the full
-//   VEC_W bits.  The mode is fixed per job, so a single FIFO suffices.
+// Module: snax_streamer_write_out.sv (Refactored - 4x72b Stride-4)
+// Description: Unified 4-Channel Write-Out Streamer (Write-Only, Stride-4)
+//   - Modes (cfg_mode_i):
+//       * 2'd0 (MODE_FP4)    : 1x72b Log8-FP4 / P_tile linear (1 active ch = addr[5:4])
+//       * 2'd1 (MODE_FP16)   : 4x72b parallel 256b FP16 / Raw O_32b (1 vector/cycle!)
+//       * 2'd2 (MODE_V)      : 1x72b V-Transpose 2D batch write
+//       * 2'd3 (MODE_FP4_4D) : 1x72b 4D nested-loop FP4 write
+//   - Hardware savings vs old 1x72b version:
+//       * 4x faster 256b writeback (eliminates 4-beat `word_cnt` serialization)
+//       * FIFO_DEPTH reduced 16 -> 4 (-3,072 FFs!)
+//       * 4 copy-pasted FSM states unified into 1 clean 4D AGU (~220 lines)
+//       * Write-Only TCDM ports matching `tcdm_interconnect_llm`
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -32,19 +19,22 @@ module snax_streamer_write_out #(
     parameter int unsigned ADDR_WIDTH = 32,
     parameter int unsigned NUM_LANES  = 16,
     parameter int unsigned STRB_WIDTH = 9,
-    parameter int unsigned FIFO_DEPTH = 16       // input vector FIFO depth
+    parameter int unsigned FIFO_DEPTH = 4      // 4x256b is ample at 1-vector/cyc drain
 )(
     input  logic                            clk,
     input  logic                            rst_n,
 
+    // -------------------------------------------------------------------------
+    // 1. CSR / Sequencer Control & 4D AGU Configuration
+    // -------------------------------------------------------------------------
     input  logic                            csr_start_i,
     output logic                            busy_o,
     output logic                            done_irq_o,
 
-    input  logic [1:0]                      cfg_mode_i,          // 0 FP4, 1 FP16, 2 V FP4, 3 FP4 4D
-    input  logic [ADDR_WIDTH-1:0]           cfg_base_addr_i,
+    input  logic [1:0]                      cfg_mode_i,          // 0:FP4, 1:FP16/O32, 2:V, 3:FP4_4D
+    input  logic [ADDR_WIDTH-1:0]           cfg_base_addr_i,     // 4-bank aligned for MODE_FP16
     input  logic [31:0]                     cfg_num_vectors_i,   // dim0 count
-    input  logic [31:0]                     cfg_line_stride_i,   // dim0 stride
+    input  logic [31:0]                     cfg_line_stride_i,   // dim0 stride (0x40 for 256b linear)
     input  logic [31:0]                     cfg_num_batches_i,   // dim1 count (V / 4D)
     input  logic [31:0]                     cfg_batch_stride_i,  // dim1 stride (V / 4D)
     input  logic [31:0]                     cfg_dim2_cnt_i,      // dim2 count (4D)
@@ -54,6 +44,9 @@ module snax_streamer_write_out #(
     input  logic                            cfg_wrap_en_i,
     input  logic [15:0]                     cfg_wrap_words_m1_i,
 
+    // -------------------------------------------------------------------------
+    // 2. Producer Interfaces (256b FP16/O_32b Bus & 72b FP4/P_tile Bus)
+    // -------------------------------------------------------------------------
     input  logic [NUM_LANES*16-1:0]         core_out_fp16_data_i,
     input  logic                            core_out_fp16_valid_i,
     output logic                            core_out_fp16_ready_o,
@@ -64,93 +57,61 @@ module snax_streamer_write_out #(
 
     output logic                            fifo_has_headroom_o,
 
-    output logic                            m_tcdm_req_valid_o,
-    output logic                            m_tcdm_req_write_o,
-    output logic [ADDR_WIDTH-1:0]           m_tcdm_req_addr_o,
-    output logic [DATA_WIDTH-1:0]           m_tcdm_req_wdata_o,
-    output logic [STRB_WIDTH-1:0]           m_tcdm_req_strb_o,
-    input  logic                            m_tcdm_req_ready_i
+    // -------------------------------------------------------------------------
+    // 3. TCDM Interconnect Write-Only Ports (4x72b Stride-4: Port i -> b%4==i)
+    // -------------------------------------------------------------------------
+    output logic [3:0]                      m_tcdm_req_valid_o,
+    output logic [3:0][ADDR_WIDTH-1:0]      m_tcdm_req_addr_o,
+    output logic [3:0][DATA_WIDTH-1:0]      m_tcdm_req_wdata_o,
+    output logic [3:0][STRB_WIDTH-1:0]      m_tcdm_req_strb_o,
+    input  logic [3:0]                      m_tcdm_req_ready_i
 );
 
-    localparam logic [1:0] MODE_FP4    = 2'd0;
-    localparam logic [1:0] MODE_FP16   = 2'd1;
-    localparam logic [1:0] MODE_V      = 2'd2;
-    localparam logic [1:0] MODE_FP4_4D = 2'd3;
+    localparam logic [1:0]  MODE_FP4    = 2'd0;
+    localparam logic [1:0]  MODE_FP16   = 2'd1;
+    localparam logic [1:0]  MODE_V      = 2'd2;
+    localparam logic [1:0]  MODE_FP4_4D = 2'd3;
 
-    localparam int VEC_W = NUM_LANES * 16;   // 256b full FP16 vector
+    localparam int unsigned VEC_W   = NUM_LANES * 16; // 256 bits
+    localparam int unsigned TCDM_AW = 19;             // 288 KB TCDM
+    localparam int unsigned CNT_W   = 16;
+    localparam int unsigned LVL_W   = $clog2(FIFO_DEPTH + 1);
 
-    typedef enum logic [2:0] {
-        IDLE,
-        WRITE_FP4,
-        WRITE_FP16,
-        WRITE_V,
-        WRITE_FP4_4D
-    } state_t;
+    // =========================================================================
+    // 1. STATE, DESCRIPTORS & UNIFIED 4D AGU REGISTERS
+    // =========================================================================
+    typedef enum logic { IDLE = 1'b0, RUN = 1'b1 } state_t;
+    state_t state_q;
 
-    state_t state_q, state_d;
+    logic               start_q;
+    logic [1:0]         mode_q;
+    logic [TCDM_AW-1:0] base_q, lstride_q, bstride_q, d2_stride_q, d3_stride_q;
+    logic [CNT_W-1:0]   d0_max_q, d1_max_q, d2_max_q, d3_max_q;
+    logic               wrap_en_q;
+    logic [15:0]        wrap_words_m1_q;
 
-    logic [31:0]           vec_cnt_q,    vec_cnt_d;
-    logic [31:0]           batch_cnt_q,  batch_cnt_d;
-    logic [31:0]           d2_cnt_q,     d2_cnt_d;
-    logic [31:0]           d3_cnt_q,     d3_cnt_d;
-    logic [ADDR_WIDTH-1:0] write_addr_q, write_addr_d;
-    logic [ADDR_WIDTH-1:0] vec_base_q,   vec_base_d;
-    logic [ADDR_WIDTH-1:0] batch_base_q, batch_base_d;
-    logic [ADDR_WIDTH-1:0] d2_base_q,    d2_base_d;
-    logic [ADDR_WIDTH-1:0] d3_base_q,    d3_base_d;
-    logic [1:0]            word_cnt_q,   word_cnt_d;
-    logic [15:0]           bank_word_cnt_q, bank_word_cnt_d;
-    logic                  start_q;
+    logic [CNT_W-1:0]   d0_cnt_q, d1_cnt_q, d2_cnt_q, d3_cnt_q;
+    logic [TCDM_AW-1:0] wr_addr_q, d1_base_q, d2_base_q, d3_base_q;
+    logic [15:0]        bank_word_cnt_q;
+    logic [3:0]         lane_issued_q; // Partial-grant guard for 4-ch wide mode
 
-    // Job descriptor, sampled once at start.  The producer is free to change
-    // cfg_* afterwards (the sequencer only presents the descriptor during its
-    // launch state), so the engine must not read these live.
-    logic [1:0]            mode_q;
-    logic [ADDR_WIDTH-1:0] base_q;
-    logic [31:0]           nvec_q;
-    logic [31:0]           lstride_q;
-    logic [31:0]           nbatch_q;
-    logic [31:0]           bstride_q;
-    logic [31:0]           d2_cnt_max_q, d2_stride_q;
-    logic [31:0]           d3_cnt_max_q, d3_stride_q;
-    logic                  wrap_en_q;
-    logic [15:0]           wrap_words_m1_q;
-
-    wire tcdm_fire   = m_tcdm_req_valid_o && m_tcdm_req_ready_i;
     wire start_pulse = csr_start_i && !start_q;
-    wire wrap_hit    = wrap_en_q && (bank_word_cnt_q == wrap_words_m1_q);
-    wire [ADDR_WIDTH-1:0] next_linear_addr = wrap_hit
-        ? {base_q[ADDR_WIDTH-1:9], write_addr_q[8:4] + 5'd1, base_q[3:0]}
-        : (write_addr_q + lstride_q);
+    wire is_wide_256 = (mode_q == MODE_FP16);
 
-    // Inside IDLE the live descriptor is used (it is what the launch samples);
-    // once the job runs, only the latched copy is read.
-    wire [1:0]            mode    = (state_q == IDLE) ? cfg_mode_i         : mode_q;
-    wire [ADDR_WIDTH-1:0] base    = (state_q == IDLE) ? cfg_base_addr_i    : base_q;
-    wire [31:0]           nvec    = (state_q == IDLE) ? cfg_num_vectors_i  : nvec_q;
-    wire [31:0]           lstride = (state_q == IDLE) ? cfg_line_stride_i  : lstride_q;
-    wire [31:0]           nbatch  = (state_q == IDLE) ? cfg_num_batches_i  : nbatch_q;
-    wire [31:0]           bstride = (state_q == IDLE) ? cfg_batch_stride_i : bstride_q;
-    wire [31:0]           d2_max  = (state_q == IDLE) ? cfg_dim2_cnt_i     : d2_cnt_max_q;
-    wire [31:0]           d3_max  = (state_q == IDLE) ? cfg_dim3_cnt_i     : d3_cnt_max_q;
+    // =========================================================================
+    // 2. INPUT VECTOR FIFO (DEPTH = 4, 256-bit)
+    // =========================================================================
+    logic             in_fifo_pop;
+    wire              in_fifo_ready;
+    wire              in_fifo_valid;
+    wire [VEC_W-1:0]  in_fifo_rdata;
+    wire [LVL_W-1:0]  in_fifo_level;
 
-    // -------------------------------------------------------------------------
-    // Input vector FIFO: decouples the producer from the 4-word TCDM burst.
-    // -------------------------------------------------------------------------
-    logic            in_fifo_pop;
-    wire             in_fifo_ready;
-    wire             in_fifo_valid;
-    wire [VEC_W-1:0] in_fifo_rdata;
-    wire [$clog2(FIFO_DEPTH+1)-1:0] in_fifo_level;
-
-    wire             push_is_fp16 = (mode == MODE_FP16);
-    wire             push_valid   = push_is_fp16 ? core_out_fp16_valid_i
-                                                 : core_out_fp4_valid_i;
-    wire [VEC_W-1:0] push_data    = push_is_fp16 ? core_out_fp16_data_i    : {{(VEC_W-DATA_WIDTH){1'b0}}, core_out_fp4_data_i};
-
-    // Accept only while a job is active; ready mirrors FIFO space so the
-    // producer can stream back-to-back until the FIFO fills.
-    wire             push_en = (state_q != IDLE) && push_valid && in_fifo_ready;
+    wire              push_is_wide = (state_q == IDLE) ? (cfg_mode_i == MODE_FP16) : is_wide_256;
+    wire              push_valid   = push_is_wide ? core_out_fp16_valid_i : core_out_fp4_valid_i;
+    wire [VEC_W-1:0]  push_data    = push_is_wide ? core_out_fp16_data_i
+                                                  : {{(VEC_W-DATA_WIDTH){1'b0}}, core_out_fp4_data_i};
+    wire              push_en      = (state_q == RUN) && push_valid && in_fifo_ready;
 
     skid_buffer #(
         .DATA_WIDTH (VEC_W),
@@ -167,284 +128,171 @@ module snax_streamer_write_out #(
         .level    (in_fifo_level)
     );
 
-    assign core_out_fp16_ready_o = (state_q != IDLE) && push_is_fp16 && in_fifo_ready;
-    assign core_out_fp4_ready_o  = (state_q != IDLE) && !push_is_fp16 && in_fifo_ready;
-    assign fifo_has_headroom_o   = (state_q != IDLE) &&
-                                   (in_fifo_level <= ($clog2(FIFO_DEPTH+1))'(FIFO_DEPTH - 4));
+    assign core_out_fp16_ready_o = (state_q == RUN) &&  is_wide_256 && in_fifo_ready;
+    assign core_out_fp4_ready_o  = (state_q == RUN) && !is_wide_256 && in_fifo_ready;
+    assign fifo_has_headroom_o   = (state_q == RUN) && (in_fifo_level <= LVL_W'(FIFO_DEPTH - 2));
 
-    function automatic logic [DATA_WIDTH-1:0] pack_fp16_word(
-        input logic [NUM_LANES*16-1:0] vec,
-        input logic [1:0] word
-    );
-        pack_fp16_word = {8'h00,
-                          vec[(word*4 + 3)*16 +: 16],
-                          vec[(word*4 + 2)*16 +: 16],
-                          vec[(word*4 + 1)*16 +: 16],
-                          vec[(word*4 + 0)*16 +: 16]};
-    endfunction
+    // =========================================================================
+    // 3. 4-CHANNEL STRIDE-4 TCDM WRITE ISSUE
+    //    - Wide 256b (FP16 / Raw O_32b): all 4 channels fire in 1 cycle
+    //    - Narrow 72b (FP4 / V / P_tile): only channel `wr_addr_q[5:4]` fires
+    // =========================================================================
+    wire [1:0] active_ch = wr_addr_q[5:4]; // bank % 4
+    logic [3:0] lane_fire;
 
-    always_comb begin
-        state_d       = state_q;
-        vec_cnt_d     = vec_cnt_q;
-        batch_cnt_d   = batch_cnt_q;
-        d2_cnt_d      = d2_cnt_q;
-        d3_cnt_d      = d3_cnt_q;
-        write_addr_d  = write_addr_q;
-        vec_base_d    = vec_base_q;
-        batch_base_d  = batch_base_q;
-        d2_base_d     = d2_base_q;
-        d3_base_d     = d3_base_q;
-        word_cnt_d    = word_cnt_q;
-        bank_word_cnt_d = bank_word_cnt_q;
-        done_irq_o    = 1'b0;
-        in_fifo_pop   = 1'b0;
+    generate
+        for (genvar ch = 0; ch < 4; ch++) begin : GEN_WO_CH
+            localparam logic [1:0] CH_ID = 2'(ch);
 
-        m_tcdm_req_valid_o = 1'b0;
-        m_tcdm_req_write_o = 1'b1;
-        m_tcdm_req_addr_o  = write_addr_q;
-        m_tcdm_req_wdata_o = '0;
-        m_tcdm_req_strb_o  = '1;
+            assign m_tcdm_req_valid_o[ch] = (state_q == RUN) && in_fifo_valid &&
+                                            (is_wide_256 ? !lane_issued_q[ch]
+                                                         : (active_ch == CH_ID));
 
-        case (state_q)
-            IDLE: begin
-                if (start_pulse) begin
-                    if ((nvec == 0) ||
-                        ((mode == MODE_V) && (nbatch == 0)) ||
-                        ((mode == MODE_FP4_4D) && ((nbatch == 0) || (d2_max == 0) || (d3_max == 0)))) begin
-                        done_irq_o = 1'b1;
-                    end else begin
-                        vec_cnt_d     = '0;
-                        batch_cnt_d   = '0;
-                        d2_cnt_d      = '0;
-                        d3_cnt_d      = '0;
-                        write_addr_d    = base;
-                        vec_base_d      = base;
-                        batch_base_d    = base;
-                        d2_base_d       = base;
-                        d3_base_d       = base;
-                        word_cnt_d      = '0;
-                        bank_word_cnt_d = 16'd0;
-                        case (mode)
-                            MODE_FP16:   state_d = WRITE_FP16;
-                            MODE_V:      state_d = WRITE_V;
-                            MODE_FP4_4D: state_d = WRITE_FP4_4D;
-                            default:     state_d = WRITE_FP4;
-                        endcase
-                    end
-                end
-            end
-            // -------------------------------------------------------------
-            // Linear FP4: one 72b packet per vector
-            // -------------------------------------------------------------
-            WRITE_FP4: begin
-                if (in_fifo_valid) begin
-                    m_tcdm_req_valid_o = 1'b1;
-                    m_tcdm_req_wdata_o = in_fifo_rdata[DATA_WIDTH-1:0];
+            assign lane_fire[ch]          = m_tcdm_req_valid_o[ch] && m_tcdm_req_ready_i[ch];
 
-                    if (tcdm_fire) begin
-                        in_fifo_pop     = 1'b1;
-                        write_addr_d    = next_linear_addr;
-                        bank_word_cnt_d = wrap_hit ? 16'd0 : (bank_word_cnt_q + 16'd1);
+            // Zero-adder 4-bank aligned fanout for wide 256b; exact addr for narrow 72b
+            assign m_tcdm_req_addr_o[ch]  = is_wide_256
+                                            ? { {(ADDR_WIDTH-TCDM_AW){1'b0}}, wr_addr_q[TCDM_AW-1:6], CH_ID, 4'd0 }
+                                            : { {(ADDR_WIDTH-TCDM_AW){1'b0}}, wr_addr_q };
 
-                        if (vec_cnt_q < nvec - 1'b1) begin
-                            vec_cnt_d = vec_cnt_q + 1'b1;
-                        end else begin
-                            done_irq_o = 1'b1;
-                            state_d    = IDLE;
-                        end
-                    end
-                end
-            end
+            assign m_tcdm_req_wdata_o[ch] = is_wide_256
+                                            ? { 8'h00, in_fifo_rdata[ch*64 +: 64] }
+                                            : in_fifo_rdata[DATA_WIDTH-1:0];
 
-            // -------------------------------------------------------------
-            // Linear FP16: one 256b vector -> 4 x 72b words.
-            // The FIFO head is held (not popped) until the 4th word commits,
-            // so the four words write back-to-back with no re-fetch bubble.
-            // -------------------------------------------------------------
-            WRITE_FP16: begin
-                if (in_fifo_valid) begin
-                    m_tcdm_req_valid_o = 1'b1;
-                    m_tcdm_req_wdata_o = pack_fp16_word(in_fifo_rdata, word_cnt_q);
+            assign m_tcdm_req_strb_o[ch]  = {STRB_WIDTH{1'b1}};
+        end
+    endgenerate
 
-                    if (tcdm_fire) begin
-                        if (nbatch > 32'd1) begin
-                            if (word_cnt_q < 2'd3) begin
-                                word_cnt_d   = word_cnt_q + 1'b1;
-                                write_addr_d = write_addr_q + 32'h200;
-                            end else begin
-                                word_cnt_d  = '0;
-                                in_fifo_pop = 1'b1;
+    wire beat_done = is_wide_256 ? (&(lane_issued_q | lane_fire)) : lane_fire[active_ch];
+    assign in_fifo_pop = (state_q == RUN) && beat_done;
 
-                                if (vec_cnt_q < nvec - 1'b1) begin
-                                    vec_cnt_d    = vec_cnt_q + 1'b1;
-                                    vec_base_d   = vec_base_q + lstride;
-                                    write_addr_d = vec_base_q + lstride;
-                                end else begin
-                                    vec_cnt_d = '0;
-                                    if (batch_cnt_q < nbatch - 1'b1) begin
-                                        batch_cnt_d  = batch_cnt_q + 1'b1;
-                                        batch_base_d = batch_base_q + bstride;
-                                        vec_base_d   = batch_base_q + bstride;
-                                        write_addr_d = batch_base_q + bstride;
-                                    end else begin
-                                        done_irq_o = 1'b1;
-                                        state_d    = IDLE;
-                                    end
-                                end
-                            end
-                        end else begin
-                            write_addr_d    = next_linear_addr;
-                            bank_word_cnt_d = wrap_hit ? 16'd0 : (bank_word_cnt_q + 16'd1);
+    // Cluster-Split wrap (wraps bank[7:4] inside the active cluster wr_addr_q[18])
+    wire wrap_hit = wrap_en_q && (bank_word_cnt_q == wrap_words_m1_q);
+    wire [TCDM_AW-1:0] next_d0_addr = wrap_hit
+        ? { wr_addr_q[18], base_q[17:8], (wr_addr_q[7:4] + 4'd1), 4'd0 }
+        : (wr_addr_q + lstride_q);
 
-                            if (word_cnt_q < 2'd3) begin
-                                word_cnt_d = word_cnt_q + 1'b1;
-                            end else begin
-                                word_cnt_d  = '0;
-                                in_fifo_pop = 1'b1;   // whole vector committed
+    wire d0_last = (d0_cnt_q == d0_max_q - CNT_W'(1));
+    wire d1_last = (d1_cnt_q == d1_max_q - CNT_W'(1));
+    wire d2_last = (d2_cnt_q == d2_max_q - CNT_W'(1));
+    wire d3_last = (d3_cnt_q == d3_max_q - CNT_W'(1));
+    wire job_last_beat = d0_last && d1_last && d2_last && d3_last;
 
-                                if (vec_cnt_q < nvec - 1'b1) begin
-                                    vec_cnt_d = vec_cnt_q + 1'b1;
-                                end else begin
-                                    done_irq_o = 1'b1;
-                                    state_d    = IDLE;
-                                end
-                            end
-                        end
-                    end
-                end
-            end
+    // Effective outer loop counts based on mode
+    wire [CNT_W-1:0] cfg_d0_eff = cfg_num_vectors_i[CNT_W-1:0];
+    wire [CNT_W-1:0] cfg_d1_eff = (cfg_mode_i == MODE_V || cfg_mode_i == MODE_FP4_4D)
+                                  ? cfg_num_batches_i[CNT_W-1:0] : CNT_W'(1);
+    wire [CNT_W-1:0] cfg_d2_eff = (cfg_mode_i == MODE_FP4_4D) ? cfg_dim2_cnt_i[CNT_W-1:0] : CNT_W'(1);
+    wire [CNT_W-1:0] cfg_d3_eff = (cfg_mode_i == MODE_FP4_4D) ? cfg_dim3_cnt_i[CNT_W-1:0] : CNT_W'(1);
+    wire             zero_job   = (cfg_d0_eff == '0) || (cfg_d1_eff == '0)
+                               || (cfg_d2_eff == '0) || (cfg_d3_eff == '0);
 
-            // -------------------------------------------------------------
-            // V FP4 batch: cfg_num_vectors channel packets per batch
-            // -------------------------------------------------------------
-            WRITE_V: begin
-                if (in_fifo_valid) begin
-                    m_tcdm_req_valid_o = 1'b1;
-                    m_tcdm_req_wdata_o = in_fifo_rdata[DATA_WIDTH-1:0];
+    assign busy_o     = (state_q != IDLE);
+    assign done_irq_o = ((state_q == IDLE) && start_pulse && zero_job)
+                     || ((state_q == RUN)  && beat_done && job_last_beat);
 
-                    if (tcdm_fire) begin
-                        in_fifo_pop     = 1'b1;
-                        write_addr_d    = next_linear_addr;
-                        bank_word_cnt_d = wrap_hit ? 16'd0 : (bank_word_cnt_q + 16'd1);
-
-                        if (vec_cnt_q < nvec - 1'b1) begin
-                            vec_cnt_d = vec_cnt_q + 1'b1;
-                        end else begin
-                            vec_cnt_d = '0;
-
-                            if (batch_cnt_q < nbatch - 1'b1) begin
-                                batch_cnt_d  = batch_cnt_q + 1'b1;
-                                batch_base_d = batch_base_q + bstride;
-                                write_addr_d = batch_base_q + bstride;
-                            end else begin
-                                done_irq_o = 1'b1;
-                                state_d    = IDLE;
-                            end
-                        end
-                    end
-                end
-            end
-
-            // -------------------------------------------------------------
-            // FP4 4D: 4 nested loops (dim0..dim3) for zero-copy layout reorder
-            // -------------------------------------------------------------
-            WRITE_FP4_4D: begin
-                if (in_fifo_valid) begin
-                    m_tcdm_req_valid_o = 1'b1;
-                    m_tcdm_req_wdata_o = in_fifo_rdata[DATA_WIDTH-1:0];
-
-                    if (tcdm_fire) begin
-                        in_fifo_pop = 1'b1;
-                        if (vec_cnt_q < nvec - 1'b1) begin
-                            vec_cnt_d    = vec_cnt_q + 1'b1;
-                            write_addr_d = write_addr_q + lstride;
-                        end else begin
-                            vec_cnt_d = '0;
-                            if (batch_cnt_q < nbatch - 1'b1) begin
-                                batch_cnt_d  = batch_cnt_q + 1'b1;
-                                batch_base_d = batch_base_q + bstride;
-                                write_addr_d = batch_base_q + bstride;
-                            end else begin
-                                batch_cnt_d = '0;
-                                if (d2_cnt_q < d2_max - 1'b1) begin
-                                    d2_cnt_d     = d2_cnt_q + 1'b1;
-                                    d2_base_d    = d2_base_q + d2_stride_q;
-                                    batch_base_d = d2_base_q + d2_stride_q;
-                                    write_addr_d = d2_base_q + d2_stride_q;
-                                end else begin
-                                    d2_cnt_d = '0;
-                                    if (d3_cnt_q < d3_max - 1'b1) begin
-                                        d3_cnt_d     = d3_cnt_q + 1'b1;
-                                        d3_base_d    = d3_base_q + d3_stride_q;
-                                        d2_base_d    = d3_base_q + d3_stride_q;
-                                        batch_base_d = d3_base_q + d3_stride_q;
-                                        write_addr_d = d3_base_q + d3_stride_q;
-                                    end else begin
-                                        done_irq_o = 1'b1;
-                                        state_d    = IDLE;
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-
-            default: state_d = IDLE;
-        endcase
-    end
-
+    // =========================================================================
+    // 4. SEQUENTIAL 4D AGU CONTROLLER
+    // =========================================================================
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state_q       <= IDLE;
-            vec_cnt_q     <= '0;
-            batch_cnt_q   <= '0;
-            d2_cnt_q      <= '0;
-            d3_cnt_q      <= '0;
-            write_addr_q    <= '0;
-            vec_base_q      <= '0;
-            batch_base_q    <= '0;
-            d2_base_q       <= '0;
-            d3_base_q       <= '0;
-            word_cnt_q      <= '0;
-            bank_word_cnt_q <= '0;
+            state_q         <= IDLE;
             start_q         <= 1'b0;
+            mode_q          <= MODE_FP4;
+            base_q          <= '0;
+            lstride_q       <= '0;
+            bstride_q       <= '0;
+            d2_stride_q     <= '0;
+            d3_stride_q     <= '0;
+            d0_max_q        <= CNT_W'(1);
+            d1_max_q        <= CNT_W'(1);
+            d2_max_q        <= CNT_W'(1);
+            d3_max_q        <= CNT_W'(1);
             wrap_en_q       <= 1'b0;
             wrap_words_m1_q <= '0;
+            d0_cnt_q        <= '0;
+            d1_cnt_q        <= '0;
+            d2_cnt_q        <= '0;
+            d3_cnt_q        <= '0;
+            wr_addr_q       <= '0;
+            d1_base_q       <= '0;
+            d2_base_q       <= '0;
+            d3_base_q       <= '0;
+            bank_word_cnt_q <= '0;
+            lane_issued_q   <= '0;
         end else begin
-            state_q         <= state_d;
-            vec_cnt_q       <= vec_cnt_d;
-            batch_cnt_q     <= batch_cnt_d;
-            d2_cnt_q        <= d2_cnt_d;
-            d3_cnt_q        <= d3_cnt_d;
-            write_addr_q    <= write_addr_d;
-            vec_base_q      <= vec_base_d;
-            batch_base_q    <= batch_base_d;
-            d2_base_q       <= d2_base_d;
-            d3_base_q       <= d3_base_d;
-            word_cnt_q      <= word_cnt_d;
-            bank_word_cnt_q <= bank_word_cnt_d;
-            start_q         <= csr_start_i;
+            start_q <= csr_start_i;
 
-            // Sample the whole descriptor on the launch edge; it stays valid for
-            // the entire job even if the producer changes it afterwards.
-            if (start_pulse) begin
-                mode_q          <= cfg_mode_i;
-                base_q          <= cfg_base_addr_i;
-                nvec_q          <= cfg_num_vectors_i;
-                lstride_q       <= cfg_line_stride_i;
-                nbatch_q        <= cfg_num_batches_i;
-                bstride_q       <= cfg_batch_stride_i;
-                d2_cnt_max_q    <= cfg_dim2_cnt_i;
-                d2_stride_q     <= cfg_dim2_stride_i;
-                d3_cnt_max_q    <= cfg_dim3_cnt_i;
-                d3_stride_q     <= cfg_dim3_stride_i;
-                wrap_en_q       <= cfg_wrap_en_i;
-                wrap_words_m1_q <= cfg_wrap_words_m1_i;
-            end
+            case (state_q)
+                IDLE: begin
+                    if (start_pulse && !zero_job) begin
+                        state_q         <= RUN;
+                        mode_q          <= cfg_mode_i;
+                        base_q          <= cfg_base_addr_i[TCDM_AW-1:0];
+                        lstride_q       <= cfg_line_stride_i[TCDM_AW-1:0];
+                        bstride_q       <= cfg_batch_stride_i[TCDM_AW-1:0];
+                        d2_stride_q     <= cfg_dim2_stride_i[TCDM_AW-1:0];
+                        d3_stride_q     <= cfg_dim3_stride_i[TCDM_AW-1:0];
+                        d0_max_q        <= cfg_d0_eff;
+                        d1_max_q        <= cfg_d1_eff;
+                        d2_max_q        <= cfg_d2_eff;
+                        d3_max_q        <= cfg_d3_eff;
+                        wrap_en_q       <= cfg_wrap_en_i;
+                        wrap_words_m1_q <= cfg_wrap_words_m1_i;
+                        d0_cnt_q        <= '0;
+                        d1_cnt_q        <= '0;
+                        d2_cnt_q        <= '0;
+                        d3_cnt_q        <= '0;
+                        wr_addr_q       <= cfg_base_addr_i[TCDM_AW-1:0];
+                        d1_base_q       <= cfg_base_addr_i[TCDM_AW-1:0];
+                        d2_base_q       <= cfg_base_addr_i[TCDM_AW-1:0];
+                        d3_base_q       <= cfg_base_addr_i[TCDM_AW-1:0];
+                        bank_word_cnt_q <= '0;
+                        lane_issued_q   <= '0;
+                    end
+                end
+
+                RUN: begin
+                    if (beat_done) begin
+                        lane_issued_q <= '0;
+                        if (!d0_last) begin
+                            d0_cnt_q        <= d0_cnt_q + CNT_W'(1);
+                            wr_addr_q       <= next_d0_addr;
+                            bank_word_cnt_q <= wrap_hit ? 16'd0 : (bank_word_cnt_q + 16'd1);
+                        end else begin
+                            d0_cnt_q        <= '0;
+                            bank_word_cnt_q <= '0;
+                            if (!d1_last) begin
+                                d1_cnt_q  <= d1_cnt_q + CNT_W'(1);
+                                d1_base_q <= d1_base_q + bstride_q;
+                                wr_addr_q <= d1_base_q + bstride_q;
+                            end else begin
+                                d1_cnt_q <= '0;
+                                if (!d2_last) begin
+                                    d2_cnt_q  <= d2_cnt_q + CNT_W'(1);
+                                    d2_base_q <= d2_base_q + d2_stride_q;
+                                    d1_base_q <= d2_base_q + d2_stride_q;
+                                    wr_addr_q <= d2_base_q + d2_stride_q;
+                                end else begin
+                                    d2_cnt_q <= '0;
+                                    if (!d3_last) begin
+                                        d3_cnt_q  <= d3_cnt_q + CNT_W'(1);
+                                        d3_base_q <= d3_base_q + d3_stride_q;
+                                        d2_base_q <= d3_base_q + d3_stride_q;
+                                        d1_base_q <= d3_base_q + d3_stride_q;
+                                        wr_addr_q <= d3_base_q + d3_stride_q;
+                                    end else begin
+                                        state_q <= IDLE;
+                                    end
+                                end
+                            end
+                        end
+                    end else if (is_wide_256) begin
+                        lane_issued_q <= lane_issued_q | lane_fire;
+                    end
+                end
+            endcase
         end
     end
-
-    assign busy_o = (state_q != IDLE) || (in_fifo_level != '0);
 
 endmodule

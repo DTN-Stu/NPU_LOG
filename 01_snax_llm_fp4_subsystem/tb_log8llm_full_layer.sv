@@ -300,16 +300,19 @@ module tb_log8llm_full_layer;
     endtask
 
     // -------------------------------------------------------------------------
-    // Stage Helper 3: Tiled GEMM with Async Ping-Pong DMA (N-Outer / Decode X-Stat)
-    //   Supports out_fp4=1 (fused through u_slq_encoder [C1]) or out_fp16=1
-    //   Supports do_v_trans=1 (routes through 16x16 u_v_trans -> SLQ [C1] -> Log8-FP4)
+    // Stage Helper 3: Tiled GEMM with Async Ping-Pong DMA + Optional FUSED SFU!
+    //   - fused_sfu_en=1: chains GEMM -> u_sfu_fused_fifo -> u_sfu (RoPE/SwiGLU/Residual)
+    //                     -> (u_slq_encoder [C1] if out_fp4=1) -> u_write_out IN ONE PASS!
+    //   - do_v_trans=1:   routes V_proj -> 16x16 u_v_trans -> SLQ [C1] -> Log8-FP4
     // -------------------------------------------------------------------------
     task automatic run_gemm_layer(
-        input int   M,
-        input int   K,
-        input int   N,
-        input logic out_fp4,
-        input logic do_v_trans
+        input int         M,
+        input int         K,
+        input int         N,
+        input logic       out_fp4,
+        input logic       do_v_trans,
+        input logic       fused_sfu_en,
+        input logic [2:0] fused_sfu_op
     );
         int k_blks     = K / 16;
         int m_tile     = (M >= 16) ? 16 : M;
@@ -325,7 +328,17 @@ module tb_log8llm_full_layer;
 
         // Static CSRs
         csr_write(12'h004, {16'hFFFF, 8'hD0, (do_v_trans ? 2'd1 : 2'd0), 1'b0, 1'b0, 1'b0, 1'b0, 2'd0});
-        csr_write(12'h0B0, 32'd0);
+        if (fused_sfu_en) begin
+            // Fused SFU: Operand A from u_sfu_fused_fifo (fused_a=1), Operand B from u_read_256b (1-stream)
+            csr_write(12'h0B0, {16'd1, 10'd0, fused_sfu_op, !out_fp4, 1'b1, 1'b1});
+            csr_write(12'h060, 32'd0);               // 1-stream Operand B (cos/sin, X_res, or Gate)
+            csr_write(12'h068, nt_per_sub * m_tile); // matches GEMM output vectors
+            csr_write(12'h06C, 32'h40);
+            csr_write(12'h070, 32'd1);
+            csr_write(12'h074, 32'd0);
+        end else begin
+            csr_write(12'h0B0, 32'd0);
+        end
         csr_write(12'h024, m_tile);
         csr_write(12'h028, k_blks);
         csr_write(12'h02C, 32'h100);
@@ -352,6 +365,7 @@ module tb_log8llm_full_layer;
             logic [31:0] cl_w  = (n_blk[0] == 1'b0) ? 32'h00000 : 32'h40000;
             logic [31:0] cl_xy = (n_blk[0] == 1'b0) ? 32'h40000 : 32'h00000;
             csr_write(12'h020, cl_w);
+            if (fused_sfu_en) csr_write(12'h064, cl_xy + 32'h34000); // Operand B slot
 
             if (n_blk > 0 && m_tile > 1) begin
                 run_dma(1'b1, 32'h0200_0000, cl_w + 32'h32000, y_tile_b);
@@ -364,8 +378,10 @@ module tb_log8llm_full_layer;
                 logic [31:0] y_cur  = cl_xy + ((m_blk[0] == 1'b0) ? 32'h30000 : 32'h32000);
                 logic [31:0] y_prev = (m_tile == 1) ? (cl_w + 32'h30000)
                                                     : (cl_xy + ((m_blk[0] == 1'b0) ? 32'h32000 : 32'h30000));
-                logic [31:0] trig_base = do_v_trans ? 32'h0240 : 32'h0200; // bit[6]=v_start if V-trans
-                logic [31:0] wait_mask = do_v_trans ? 32'h0500 : 32'h0400;
+                logic [31:0] trig_base = 32'h0200 | (do_v_trans ? 32'h0040 : 32'd0)
+                                                  | (fused_sfu_en ? 32'h0008 : 32'd0); // bit[3]=rd_start for Op B
+                logic [31:0] wait_mask = 32'h0400 | (do_v_trans ? 32'h0100 : 32'd0)
+                                                  | (fused_sfu_en ? 32'h00E0 : 32'd0); // rd+wo+sfu busy
 
                 csr_write(12'h040, x_cur);
                 csr_write(12'h084, y_cur);
@@ -422,8 +438,9 @@ module tb_log8llm_full_layer;
                 end
             end
         end
-        // Epilogue DMA Write final Y
+        // Epilogue DMA Write final Y & disable SFU
         run_dma(1'b1, 32'h0200_0000, 32'h30000, y_tile_b);
+        csr_write(12'h0B0, 32'd0);
     endtask
 
     // -------------------------------------------------------------------------
@@ -586,72 +603,63 @@ module tb_log8llm_full_layer;
         repeat (2) @(posedge clk);
 
         // =====================================================================
-        // MODE 1: FULL-LAYER PREFILL (M = 64 tokens, Causal N_KV = 64)
+        // MODE 1: FULL-LAYER PREFILL — FUSED SFU MODE (M=64, Causal N_KV=64)
+        //   RoPE(Q/K), Residual 1 & 2, and SwiGLU run FUSED in parallel with GEMM!
         // =====================================================================
         cur_mode = 0;
         prof_en  = 1'b1;
 
-        cur_stage = 0; run_rmsnorm(M_PREFILL, D_MODEL);                     // 1. Input RMSNorm
+        cur_stage = 0; run_rmsnorm(M_PREFILL, D_MODEL);                                    // 1. Input RMSNorm
         cur_stage = 1;
-        run_gemm_layer(M_PREFILL, D_MODEL, D_MODEL, 1'b0, 1'b0);            // 2a. Q_proj (FP16 -> RoPE)
-        run_sfu_elem(3'd3, M_PREFILL * (D_MODEL / 16), 1'b0);               // 2b. RoPE(Q) -> Log8-FP4
-        run_gemm_layer(M_PREFILL, D_MODEL, D_KV,    1'b0, 1'b0);            // 2c. K_proj (FP16 -> RoPE)
-        run_sfu_elem(3'd3, M_PREFILL * (D_KV / 16),    1'b0);               // 2d. RoPE(K) -> Log8-FP4
-        run_gemm_layer(M_PREFILL, D_MODEL, D_KV,    1'b1, 1'b1);            // 2e. V_proj -> u_v_trans -> Log8-FP4!
+        run_gemm_layer(M_PREFILL, D_MODEL, D_MODEL, 1'b1, 1'b0, 1'b1, 3'd3);               // 2a. FUSED Q_proj -> RoPE -> SLQ FP4!
+        run_gemm_layer(M_PREFILL, D_MODEL, D_KV,    1'b1, 1'b0, 1'b1, 3'd3);               // 2b. FUSED K_proj -> RoPE -> SLQ FP4!
+        run_gemm_layer(M_PREFILL, D_MODEL, D_KV,    1'b1, 1'b1, 1'b0, 3'd0);               // 2c. FUSED V_proj -> V-Trans -> SLQ FP4!
 
-        cur_stage = 2; run_flash_attention(M_PREFILL, M_PREFILL, 1'b1);     // 3. Causal FlashAttention (GQA 4:1)
+        cur_stage = 2; run_flash_attention(M_PREFILL, M_PREFILL, 1'b1);                    // 3. Causal FlashAttention (GQA 4:1)
 
         cur_stage = 3;
-        run_gemm_layer(M_PREFILL, D_MODEL, D_MODEL, 1'b0, 1'b0);            // 4a. O_proj
-        run_sfu_elem(3'd1, M_PREFILL * (D_MODEL / 16), 1'b1);               // 4b. Residual Add 1
+        run_gemm_layer(M_PREFILL, D_MODEL, D_MODEL, 1'b0, 1'b0, 1'b1, 3'd1);               // 4. FUSED O_proj -> Residual Add 1!
 
-        cur_stage = 0; run_rmsnorm(M_PREFILL, D_MODEL);                     // 5. Post-Attn RMSNorm
+        cur_stage = 0; run_rmsnorm(M_PREFILL, D_MODEL);                                    // 5. Post-Attn RMSNorm
 
         cur_stage = 4;
-        run_gemm_layer(M_PREFILL, D_MODEL, D_FF,    1'b0, 1'b0);            // 6a. Gate_proj
-        run_gemm_layer(M_PREFILL, D_MODEL, D_FF,    1'b0, 1'b0);            // 6b. Up_proj
-        run_sfu_elem(3'd4, M_PREFILL * (D_FF / 16),    1'b0);               // 6c. SwiGLU -> Log8-FP4
+        run_gemm_layer(M_PREFILL, D_MODEL, D_FF,    1'b0, 1'b0, 1'b0, 3'd0);               // 6a. Gate_proj (FP16)
+        run_gemm_layer(M_PREFILL, D_MODEL, D_FF,    1'b1, 1'b0, 1'b1, 3'd4);               // 6b. FUSED Up_proj -> SwiGLU -> SLQ FP4!
 
         cur_stage = 5;
-        run_gemm_layer(M_PREFILL, D_FF,    D_MODEL, 1'b0, 1'b0);            // 7a. Down_proj
-        run_sfu_elem(3'd1, M_PREFILL * (D_MODEL / 16), 1'b1);               // 7b. Residual Add 2
+        run_gemm_layer(M_PREFILL, D_FF,    D_MODEL, 1'b0, 1'b0, 1'b1, 3'd1);               // 7. FUSED Down_proj -> Residual Add 2!
 
         prof_en = 1'b0;
-        print_layer_report("EDGE LLM FULL LAYER — PREFILL (M=64 tokens, Causal N_KV=64)", 0, M_PREFILL);
+        print_layer_report("EDGE LLM FULL LAYER [FUSED SFU] — PREFILL (M=64, Causal N_KV=64)", 0, M_PREFILL);
 
         // =====================================================================
-        // MODE 2: FULL-LAYER DECODE (M = 1 token, KV-Cache N_KV = 256, GQA 4:1)
+        // MODE 2: FULL-LAYER DECODE — FUSED SFU MODE (M=1, KV-Cache N_KV=256)
         // =====================================================================
         cur_mode = 1;
         prof_en  = 1'b1;
 
-        cur_stage = 0; run_rmsnorm(1, D_MODEL);                             // 1. Input RMSNorm
+        cur_stage = 0; run_rmsnorm(1, D_MODEL);                                            // 1. Input RMSNorm
         cur_stage = 1;
-        run_gemm_layer(1, D_MODEL, D_MODEL, 1'b0, 1'b0);                    // 2a. Q_proj
-        run_sfu_elem(3'd3, D_MODEL / 16,    1'b0);                          // 2b. RoPE(Q) -> Log8-FP4
-        run_gemm_layer(1, D_MODEL, D_KV,    1'b0, 1'b0);                    // 2c. K_proj
-        run_sfu_elem(3'd3, D_KV / 16,       1'b0);                          // 2d. RoPE(K) -> Log8-FP4
-        run_gemm_layer(1, D_MODEL, D_KV,    1'b1, 1'b0);                    // 2e. V_proj -> Log8-FP4
+        run_gemm_layer(1, D_MODEL, D_MODEL, 1'b1, 1'b0, 1'b1, 3'd3);                       // 2a. FUSED Q_proj -> RoPE -> SLQ FP4!
+        run_gemm_layer(1, D_MODEL, D_KV,    1'b1, 1'b0, 1'b1, 3'd3);                       // 2b. FUSED K_proj -> RoPE -> SLQ FP4!
+        run_gemm_layer(1, D_MODEL, D_KV,    1'b1, 1'b0, 1'b0, 3'd0);                       // 2c. V_proj -> SLQ FP4!
 
-        cur_stage = 2; run_flash_attention(1, N_KV_DEC, 1'b0);              // 3. Decode FlashAttn (N_KV=256, GQA 4:1)
+        cur_stage = 2; run_flash_attention(1, N_KV_DEC, 1'b0);                             // 3. Decode FlashAttn (N_KV=256, GQA 4:1)
 
         cur_stage = 3;
-        run_gemm_layer(1, D_MODEL, D_MODEL, 1'b0, 1'b0);                    // 4a. O_proj
-        run_sfu_elem(3'd1, D_MODEL / 16,    1'b1);                          // 4b. Residual Add 1
+        run_gemm_layer(1, D_MODEL, D_MODEL, 1'b0, 1'b0, 1'b1, 3'd1);                       // 4. FUSED O_proj -> Residual Add 1!
 
-        cur_stage = 0; run_rmsnorm(1, D_MODEL);                             // 5. Post-Attn RMSNorm
+        cur_stage = 0; run_rmsnorm(1, D_MODEL);                                            // 5. Post-Attn RMSNorm
 
         cur_stage = 4;
-        run_gemm_layer(1, D_MODEL, D_FF,    1'b0, 1'b0);                    // 6a. Gate_proj
-        run_gemm_layer(1, D_MODEL, D_FF,    1'b0, 1'b0);                    // 6b. Up_proj
-        run_sfu_elem(3'd4, D_FF / 16,       1'b0);                          // 6c. SwiGLU -> Log8-FP4
+        run_gemm_layer(1, D_MODEL, D_FF,    1'b0, 1'b0, 1'b0, 3'd0);                       // 6a. Gate_proj (FP16)
+        run_gemm_layer(1, D_MODEL, D_FF,    1'b1, 1'b0, 1'b1, 3'd4);                       // 6b. FUSED Up_proj -> SwiGLU -> SLQ FP4!
 
         cur_stage = 5;
-        run_gemm_layer(1, D_FF,    D_MODEL, 1'b0, 1'b0);                    // 7a. Down_proj
-        run_sfu_elem(3'd1, D_MODEL / 16,    1'b1);                          // 7b. Residual Add 2
+        run_gemm_layer(1, D_FF,    D_MODEL, 1'b0, 1'b0, 1'b1, 3'd1);                       // 7. FUSED Down_proj -> Residual Add 2!
 
         prof_en = 1'b0;
-        print_layer_report("EDGE LLM FULL LAYER — DECODE  (M=1 token, KV-Cache N_KV=256)", 1, 1);
+        print_layer_report("EDGE LLM FULL LAYER [FUSED SFU] — DECODE  (M=1, KV-Cache N_KV=256)", 1, 1);
 
         $display("\n[PASS] COMPLETE END-TO-END EDGE LLM LAYER (PREFILL + DECODE) FINISHED WITH 0 HANGS!\n");
         $finish;

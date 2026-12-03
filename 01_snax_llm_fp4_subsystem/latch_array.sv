@@ -160,44 +160,35 @@ endmodule
 //   distributed-RAM mapping apply `(* ram_style = "distributed" *)` on
 //   `q_store` in the target flow.
 // =============================================================================
-module latch_array #( 
-    parameter DEPTH = 16,               // number of words (2^k recommended)
-    parameter DW    = 32,               // word width in bits
-    parameter ICG_GROUP = 32,           // max cell CLK pins driven by one ICG cell
-    parameter bit USE_FF = 1'b0,        // 0: D-latch (DHL), 1: D flip-flop (DFF)
-    parameter bit FF_ASYNC_RST = 1'b1,  // 1: DFF with async rst_n, 0: compact DFFHQ (guarded by slot_cleared)
-    localparam AW   = $clog2(DEPTH),    // binary address width
-    localparam NUM_ICG = (DW + ICG_GROUP - 1) / ICG_GROUP
+module latch_array #(
+    parameter int DEPTH        = 16,     // number of words (2^k)
+    parameter int DW           = 512,    // word width in bits (16 lanes x 32b)
+    parameter int ICG_GROUP    = 16,     // 16b per ICG -> 2 ICGs per 32b lane (Lo[15:0] & Hi[31:16])
+    parameter bit USE_FF       = 1'b0,   // 0: D-latch (DHL), 1: D flip-flop (DFF)
+    parameter bit FF_ASYNC_RST = 1'b1,
+    localparam int AW          = $clog2(DEPTH),
+    localparam int NUM_ICG     = (DW + ICG_GROUP - 1) / ICG_GROUP
 ) (
-    input logic                 clk, 
-    input logic                 reset_n,
+    input  logic                 clk,
+    input  logic                 reset_n,
 
-    input logic [AW-1:0]        waddr, 
-    input logic [DW-1:0]        wdata, 
-    input logic                 wen, 
-    input logic                 ren1,
-    input logic                 ren2, 
-    input logic [AW-1:0]        raddr1, 
-    input logic [AW-1:0]        raddr2, 
-    output logic [DW-1:0]       rdata1, 
-    output logic [DW-1:0]       rdata2
-);  
+    input  logic [AW-1:0]        waddr,
+    input  logic [DW-1:0]        wdata,
+    input  logic [NUM_ICG-1:0]   wen_grp,  // Per-group write enable (Lo/Hi 16b per lane)
+    input  logic                 ren1,
+    input  logic                 ren2,
+    input  logic [AW-1:0]        raddr1,
+    input  logic [AW-1:0]        raddr2,
+    output logic [DW-1:0]        rdata1,
+    output logic [DW-1:0]        rdata2
+);
 
-    logic  [DEPTH-1:0][DW-1:0]      q_store;      // shared storage array
-    logic  [DEPTH-1:0]              en_col;       // per-word write enable
-    logic  [DEPTH-1:0][NUM_ICG-1:0] gclk_col;     // per-word, per-group gated clock
-    int    la_i;
+    logic [DEPTH-1:0][DW-1:0]      q_store;
+    logic [DEPTH-1:0][NUM_ICG-1:0] en_col;   // Per-word, per-group ICG enable
+    logic [DEPTH-1:0][NUM_ICG-1:0] gclk_col; // Per-word, per-group gated clock
 
-    // NOTE: the open-source simulator does not evaluate level-sensitive
-    // inferred latches driven by gate-level ICG cells cycle-accurately, so a
-    // build with that tool silently diverges from Questa and from silicon.
-    // It also dislikes the per-bit cell netlist performance-wise, so that tool
-    // gets a plain behavioural array with identical cycle behaviour: the word
-    // is committed on the posedge that starts the next cycle, exactly like the
-    // latch and DFF variants.
 `ifdef VERILATOR
   `ifdef LATCH_ARRAY_FF
-    // Opt back into the per-bit cell netlist (useful to cross-check the model).
     localparam bit USE_FF_EFF = 1'b1;
     localparam bit USE_MODEL  = 1'b0;
   `else
@@ -210,59 +201,57 @@ module latch_array #(
 `endif
 
     // =========================================================================
-    // Storage implementation (elaboration-time select, see header)
+    // Storage implementation (elaboration-time select)
     // =========================================================================
     generate
         if (USE_MODEL) begin : gen_model_storage
             // -----------------------------------------------------------------
-            // Behavioural array: one wide register per word instead of DW
-            // single-bit cells.  Functionally identical to the DFF variant.
+            // Verilator behavioural model (per-group masked write)
             // -----------------------------------------------------------------
             always_ff @(posedge clk or negedge reset_n) begin
                 if (!reset_n) begin
-                    for (la_i = 0; la_i < DEPTH; la_i++) q_store[la_i] <= 'd0;
-                end else if (wen) begin
-                    q_store[waddr] <= wdata;
+                    for (int i = 0; i < DEPTH; i++) q_store[i] <= '0;
+                end else begin
+                    for (int g = 0; g < NUM_ICG; g++) begin
+                        if (wen_grp[g]) begin
+                            for (int j = 0; j < ICG_GROUP; j++) begin
+                                if ((g*ICG_GROUP + j) < DW) begin
+                                    q_store[waddr][g*ICG_GROUP + j] <= wdata[g*ICG_GROUP + j];
+                                end
+                            end
+                        end
+                    end
                 end
             end
 
         end else if (USE_FF_EFF) begin : gen_ff_storage
             // -----------------------------------------------------------------
-            // Flip-flop implementation
-            //   - no `wdata_q` retiming stage: the D input is the combinational
-            //     `wdata`, so the word is committed at the posedge that starts
-            //     the next cycle (same latency as the latch version).
-            //   - reset is asynchronous (inside `dff`), so the address decode
-            //     does not need the `~reset_n` term.
+            // Flip-flop implementation (per-group ICG)
             // -----------------------------------------------------------------
-            always_comb begin
-                for (la_i = 0; la_i < DEPTH; la_i++) begin
-                    en_col[la_i] = wen & (waddr == AW'(la_i));
-                end
-            end
+            for (genvar i = 0; i < DEPTH; i++) begin : col_gen
+                for (genvar g = 0; g < NUM_ICG; g++) begin : icg_gen
+                    assign en_col[i][g] = wen_grp[g] & (waddr == AW'(i));
 
-            for (genvar i=0; i < DEPTH; i++) begin: col_gen
-                for (genvar g=0; g < NUM_ICG; g++) begin: icg_gen
                     icg_cell u_icg_cell (
-                        .clk        (clk),
-                        .en         (en_col[i]),
-                        .gclk       (gclk_col[i][g])
+                        .clk  (clk),
+                        .en   (en_col[i][g]),
+                        .gclk (gclk_col[i][g])
                     );
 
-                    for (genvar j=0; j<ICG_GROUP; j++) begin: row_gen
-                        if ((g*ICG_GROUP + j) < DW) begin: bit_gen
+                    for (genvar j = 0; j < ICG_GROUP; j++) begin : row_gen
+                        if ((g*ICG_GROUP + j) < DW) begin : bit_gen
                             if (FF_ASYNC_RST) begin : gen_rst_dff
                                 dff u_dff (
-                                    .clk    (gclk_col[i][g]),
-                                    .rst_n  (reset_n),
-                                    .d      (wdata[g*ICG_GROUP + j]),
-                                    .q      (q_store[i][g*ICG_GROUP + j])
+                                    .clk   (gclk_col[i][g]),
+                                    .rst_n (reset_n),
+                                    .d     (wdata[g*ICG_GROUP + j]),
+                                    .q     (q_store[i][g*ICG_GROUP + j])
                                 );
                             end else begin : gen_compact_dff
                                 dff_no_rst u_dff (
-                                    .clk    (gclk_col[i][g]),
-                                    .d      (wdata[g*ICG_GROUP + j]),
-                                    .q      (q_store[i][g*ICG_GROUP + j])
+                                    .clk (gclk_col[i][g]),
+                                    .d   (wdata[g*ICG_GROUP + j]),
+                                    .q   (q_store[i][g*ICG_GROUP + j])
                                 );
                             end
                         end
@@ -272,35 +261,43 @@ module latch_array #(
 
         end else begin : gen_latch_storage
             // -----------------------------------------------------------------
-            // Transparent-high D-latch implementation (original)
+            // Transparent-high D-latch implementation (ASAP7 target)
+            //   - Per-group gated `wdata_q`: upper 16b FFs ALSO stay idle when
+            //     sign-extension gating turns off `wen_grp[2*lane + 1]`!
             // -----------------------------------------------------------------
             logic [DW-1:0] wdata_q;
-            always_ff @( posedge clk or negedge reset_n) begin
+            always_ff @(posedge clk or negedge reset_n) begin
                 if (!reset_n) begin
-                    wdata_q <=  'd0;
-                end
-                else begin
-                    if (wen) wdata_q <= wdata;
+                    wdata_q <= '0;
+                end else begin
+                    for (int g = 0; g < NUM_ICG; g++) begin
+                        if (wen_grp[g]) begin
+                            for (int j = 0; j < ICG_GROUP; j++) begin
+                                if ((g*ICG_GROUP + j) < DW) begin
+                                    wdata_q[g*ICG_GROUP + j] <= wdata[g*ICG_GROUP + j];
+                                end
+                            end
+                        end
+                    end
                 end
             end
 
-            for (genvar i=0; i < DEPTH; i++) begin: col_gen
+            for (genvar i = 0; i < DEPTH; i++) begin : col_gen
+                for (genvar g = 0; g < NUM_ICG; g++) begin : icg_gen
+                    assign en_col[i][g] = (~reset_n) | (wen_grp[g] & (waddr == AW'(i)));
 
-                assign en_col[i] = (~reset_n) | (wen & (waddr == i));
-
-                for (genvar g=0; g < NUM_ICG; g++) begin: icg_gen
                     icg_cell u_icg_cell (
-                        .clk        (clk),
-                        .en         (en_col[i]),
-                        .gclk       (gclk_col[i][g])
+                        .clk  (clk),
+                        .en   (en_col[i][g]),
+                        .gclk (gclk_col[i][g])
                     );
 
-                    for (genvar j=0; j<ICG_GROUP; j++) begin: row_gen
-                        if ((g*ICG_GROUP + j) < DW) begin: bit_gen
+                    for (genvar j = 0; j < ICG_GROUP; j++) begin : row_gen
+                        if ((g*ICG_GROUP + j) < DW) begin : bit_gen
                             dlatch u_dlatch (
-                                .clk    (gclk_col[i][g]),
-                                .d      (wdata_q[g*ICG_GROUP + j]),
-                                .q      (q_store[i][g*ICG_GROUP + j])
+                                .clk (gclk_col[i][g]),
+                                .d   (wdata_q[g*ICG_GROUP + j]),
+                                .q   (q_store[i][g*ICG_GROUP + j])
                             );
                         end
                     end
@@ -309,11 +306,9 @@ module latch_array #(
         end
     endgenerate
 
-
     wire [AW-1:0] raddr1_eff = ren1 ? raddr1 : '0;
     wire [AW-1:0] raddr2_eff = ren2 ? raddr2 : '0;
-    assign rdata1 = ren1 ? q_store[raddr1_eff] : 'd0 ;
-    assign rdata2 = ren2 ? q_store[raddr2_eff] : 'd0 ;
+    assign rdata1 = ren1 ? q_store[raddr1_eff] : '0;
+    assign rdata2 = ren2 ? q_store[raddr2_eff] : '0;
 
-    
 endmodule

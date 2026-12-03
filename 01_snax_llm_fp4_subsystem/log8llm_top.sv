@@ -749,11 +749,11 @@ module log8llm_top #(
 
     logic [255:0] fused_fifo_data;
     logic         fused_fifo_valid, fused_fifo_ready;
-    logic [3:0]   fused_fifo_level;
+    logic [4:0]   fused_fifo_level;
 
     skid_buffer #(
         .DATA_WIDTH (256),
-        .DEPTH      (8)
+        .DEPTH      (16)
     ) u_sfu_fused_fifo (
         .clk      (clk),
         .rst_n    (rst_n),
@@ -765,7 +765,8 @@ module log8llm_top #(
         .valid    (fused_fifo_valid),
         .level    (fused_fifo_level)
     );
-    assign sfu_fifo_headroom = (fused_fifo_level <= 4'd4);
+    // 5-cycle pipeline latency from mac_fire -> core_vec_valid: 8 free slots guarantees 0 overflow!
+    assign sfu_fifo_headroom = (fused_fifo_level <= 5'd8);
 
     // Operand A: Fused from Core via 8-entry FIFO (csr_sfu_fused_a_q=1) or TCDM Read Stream A
     wire [255:0] sfu_in_a_data  = csr_sfu_fused_a_q ? fused_fifo_data  : rd_a_data;
