@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "description": "ASAP7 7nm @ 600 MHz (Vdd=0.7V) physical hardware parameters for Log8LLM IEEE TCAS-I evaluation",
+    "clock_freq_hz": 600000000,
+    "macs_per_cycle": 256,
+    "vdd_volts": 0.7
+  },
+  "sram_288kb": {
+    "status": "measured_asap7_7nm",
+    "capacity_bytes": 294912,
+    "e_rd_pJ_per_bit": 0.0602,
+    "e_wr_pJ_per_bit": 0.0667,
+    "p_leak_mw": 1.60,
+    "notes": "4.3311 pJ/72b rd and 4.80 pJ/72b wr; 32 banks x 50 uW leakage = 1.60 mW"
+  },
+  "dram_standards": {
+    "lpddr5_6400": {
+      "status": "standard_jedec_edge",
+      "bw_gbps": 25.6,
+      "e_pJ_per_bit": 9.0
+    },
+    "lpddr4x_3200": {
+      "status": "standard_jedec_edge",
+      "bw_gbps": 16.0,
+      "e_pJ_per_bit": 16.0
+    }
+  },
+  "mac_arrays_iso256": {
+    "log8_csd_latch": {
+      "status": "measured_asap7_7nm",
+      "area_um2": 8418.6,
+      "power_mw": 7.03,
+      "notes": "Scaled linearly from 5.856 mW @ 500 MHz to 600 MHz"
+    },
+    "nvfp4_fp32_ff": {
+      "status": "measured_asap7_7nm",
+      "area_um2": 10692.3,
+      "power_mw": 9.47,
+      "notes": "Scaled linearly from 7.893 mW @ 500 MHz to 600 MHz"
+    },
+    "mxfp4_fp32_ff": {
+      "status": "measured_asap7_7nm",
+      "area_um2": 9747.7,
+      "power_mw": 7.12,
+      "notes": "Scaled linearly from 5.932 mW @ 500 MHz to 600 MHz"
+    },
+    "int8_int32_ff": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 14500.0,
+      "power_mw": 11.50
+    },
+    "fp16_fp32_ff": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 52000.0,
+      "power_mw": 32.00
+    }
+  },
+  "quantizers_16lane": {
+    "slq_encoder_log8": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 420.0,
+      "power_mw": 0.35,
+      "latency_cycles": 2,
+      "notes": "0 mul, 0 div, 0 barrel shifter"
+    },
+    "nvfp4_dyn_quantizer": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 3850.0,
+      "power_mw": 3.10,
+      "latency_cycles": 2,
+      "notes": "17 mul, 16 barrel shifters, 1 LUT"
+    },
+    "int8_dyn_quantizer": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 1800.0,
+      "power_mw": 1.40,
+      "latency_cycles": 2
+    }
+  },
+  "softmax_units_16lane": {
+    "exp_free_log8_c3": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 4200.0,
+      "power_mw": 2.80,
+      "nr_div_cycles": 4
+    },
+    "softex_bf16_16lane": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 11500.0,
+      "power_mw": 9.50,
+      "nr_div_cycles": 16,
+      "notes": "16-lane BF16 SoftEx 3-pass TCDM + FP32 FMA Newton-Raphson"
+    }
+  },
+  "sfu_units": {
+    "custom_fp20_8lane": {
+      "status": "measured_asap7_7nm",
+      "area_um2": 6500.0,
+      "power_mw": 1.35,
+      "lanes": 8,
+      "notes": "Power scaled linearly from 1.126 mW @ 500 MHz to 600 MHz"
+    },
+    "fp16_unfused_sfu": {
+      "status": "placeholder_pending_syn",
+      "area_um2": 9200.0,
+      "power_mw": 2.40,
+      "lanes": 8
+    }
+  },
+  "uncore_and_timing": {
+    "status": "placeholder_pending_syn",
+    "interconnect_dma_ctrl_mw": 8.50,
+    "tile_overhead_cycles": 12,
+    "pingpong_prologue_epilogue_cycles": 24,
+    "cpu_dv_irq_stall_cycles": 24
+  },
+  "ep_skip_rates": {
+    "status": "placeholder_pending_eval",
+    "threshold_log8": -48,
+    "prefill": {
+      "64": 0.15,
+      "128": 0.28,
+      "256": 0.42,
+      "512": 0.56,
+      "1024": 0.68,
+      "2048": 0.76,
+      "4096": 0.82
+    },
+    "decode": {
+      "64": 0.18,
+      "128": 0.32,
+      "256": 0.48,
+      "512": 0.62,
+      "1024": 0.72,
+      "2048": 0.80,
+      "4096": 0.86
+    }
+  },
+  "rtl_calibration_targets": {
+    "status": "placeholder_pending_rtl_log",
+    "tb_log8llm_full_layer": {
+      "freq_hz": 500000000,
+      "dram_bw_gbps": 25.6,
+      "prefill_m64_nkv64": {
+        "0_RMSNorm": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "1_QKV_RoPE_VTrans": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "2_Attention": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "3_Oproj_Res1": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "4_FFN_GateUp_SwiGLU": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "5_Down_Res2": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "TOTAL": {"cycles": null, "dram_bytes": null, "tcdm_words": null}
+      },
+      "decode_m1_nkv256": {
+        "0_RMSNorm": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "1_QKV_RoPE_VTrans": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "2_Attention": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "3_Oproj_Res1": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "4_FFN_GateUp_SwiGLU": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "5_Down_Res2": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
+        "TOTAL": {"cycles": null, "dram_bytes": null, "tcdm_words": null}
+      }
+    },
+    "tb_log8llm_llm_bench": {
+      "freq_hz": 500000000,
+      "dram_bw_gbps": 32.0,
+      "gemm_prefill_m64_k2048_n2048": {"cycles": null, "dram_bytes": null, "mac_util_pct": null},
+      "gemm_decode_m1_k2048_n2048": {"cycles": null, "dram_bytes": null, "mac_util_pct": null}
+    }
+  }
+}
