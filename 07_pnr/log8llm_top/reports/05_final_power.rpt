@@ -1,0 +1,221 @@
+
+Power Net Detected:
+    Voltage	    Name
+    0.00V	    VSS
+    0.70V	    VDD
+#################################################################################
+# Design Stage: PostRoute
+# Design Name: log8llm_top
+# Design Mode: 90nm
+# Analysis Mode: MMMC Non-OCV 
+# Parasitics Mode: SPEF/RCDB
+# Signoff Settings: SI Off 
+#################################################################################
+Calculate delays in Single mode...
+End delay calculation. (MEM=5590.46 CPU=0:01:10 REAL=0:00:12.0)
+*** CDM Built up (cpu=0:01:26  real=0:00:17.0  mem= 5590.5M) ***
+Load RC corner of view view_func_tt
+
+Begin Power Analysis
+
+    0.00V	    VSS
+    0.70V	    VDD
+
+Begin Processing Timing Library for Power Calculation
+
+Begin Processing Timing Library for Power Calculation
+
+
+
+Begin Processing Power Net/Grid for Power Calculation
+
+Ended Processing Power Net/Grid for Power Calculation: (cpu=0:00:00, real=0:00:00, mem(process/total)=4186.63MB/4186.63MB)
+
+Begin Processing Timing Window Data for Power Calculation
+
+clk(500MHz) CK: assigning clock clk to net clk
+Ended Processing Timing Window Data for Power Calculation: (cpu=0:00:01, real=0:00:01, mem(process/total)=4265.82MB/4265.82MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total)=4265.86MB/4265.86MB)
+
+Begin Processing Signal Activity
+
+
+Starting Levelizing
+2026-Dec-04 02:15:14 (2026-Dec-04 10:15:14 GMT)
+2026-Dec-04 02:15:15 (2026-Dec-04 10:15:15 GMT): 10%
+2026-Dec-04 02:15:15 (2026-Dec-04 10:15:15 GMT): 20%
+2026-Dec-04 02:15:15 (2026-Dec-04 10:15:15 GMT): 30%
+2026-Dec-04 02:15:15 (2026-Dec-04 10:15:15 GMT): 40%
+2026-Dec-04 02:15:16 (2026-Dec-04 10:15:16 GMT): 50%
+2026-Dec-04 02:15:16 (2026-Dec-04 10:15:16 GMT): 60%
+2026-Dec-04 02:15:16 (2026-Dec-04 10:15:16 GMT): 70%
+2026-Dec-04 02:15:16 (2026-Dec-04 10:15:16 GMT): 80%
+2026-Dec-04 02:15:16 (2026-Dec-04 10:15:16 GMT): 90%
+
+Finished Levelizing
+2026-Dec-04 02:15:17 (2026-Dec-04 10:15:17 GMT)
+
+Starting Activity Propagation
+2026-Dec-04 02:15:17 (2026-Dec-04 10:15:17 GMT)
+** INFO:  (VOLTUS_POWR-1356): No default input activity has been set. Defaulting to 0.2.
+Use 'set_default_switching_activity -input_activity' command to change the default activity value.
+
+2026-Dec-04 02:15:20 (2026-Dec-04 10:15:20 GMT): 10%
+2026-Dec-04 02:15:21 (2026-Dec-04 10:15:21 GMT): 20%
+2026-Dec-04 02:15:22 (2026-Dec-04 10:15:22 GMT): 30%
+
+Finished Activity Propagation
+2026-Dec-04 02:15:26 (2026-Dec-04 10:15:26 GMT)
+Ended Processing Signal Activity: (cpu=0:00:13, real=0:00:12, mem(process/total)=4301.22MB/4301.22MB)
+
+Begin Power Computation
+
+      ----------------------------------------------------------
+      # of cell(s) missing both power/leakage table: 0
+      # of cell(s) missing power table: 2
+      # of cell(s) missing leakage table: 0
+      # of MSMV cell(s) missing power_level: 0
+      ----------------------------------------------------------
+CellName                                  Missing Table(s)
+TIEHIx1_ASAP7_75t_L                       internal power, 
+TIELOx1_ASAP7_75t_L                       internal power, 
+
+
+
+Starting Calculating power
+2026-Dec-04 02:15:26 (2026-Dec-04 10:15:26 GMT)
+2026-Dec-04 02:15:31 (2026-Dec-04 10:15:31 GMT): 10%
+2026-Dec-04 02:15:32 (2026-Dec-04 10:15:32 GMT): 20%
+2026-Dec-04 02:15:34 (2026-Dec-04 10:15:34 GMT): 30%
+2026-Dec-04 02:15:35 (2026-Dec-04 10:15:35 GMT): 40%
+2026-Dec-04 02:15:36 (2026-Dec-04 10:15:36 GMT): 50%
+2026-Dec-04 02:15:37 (2026-Dec-04 10:15:37 GMT): 60%
+2026-Dec-04 02:15:38 (2026-Dec-04 10:15:38 GMT): 70%
+2026-Dec-04 02:15:39 (2026-Dec-04 10:15:39 GMT): 80%
+2026-Dec-04 02:15:40 (2026-Dec-04 10:15:40 GMT): 90%
+
+Finished Calculating power
+2026-Dec-04 02:15:41 (2026-Dec-04 10:15:41 GMT)
+Ended Power Computation: (cpu=0:01:25, real=0:00:14, mem(process/total)=4407.32MB/4407.32MB)
+
+Begin Processing User Attributes
+
+Ended Processing User Attributes: (cpu=0:00:00, real=0:00:00, mem(process/total)=4407.35MB/4407.35MB)
+
+Ended Power Analysis: (cpu=0:01:40, real=0:00:29, mem(process/total)=4407.36MB/4407.36MB)
+
+Begin Static Power Report Generation
+*----------------------------------------------------------------------------------------
+*	Innovus 15.20-p005_1 (64bit) 11/11/2015 11:16 (Linux 2.6.18-194.el5)
+*	
+*
+* 	Date & Time:	2026-Dec-04 02:15:41 (2026-Dec-04 10:15:41 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: log8llm_top
+*
+*	Liberty Libraries used:
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_AO_LVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_INVBUF_LVT_TT_nldm_220122.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_OA_LVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_SEQ_LVT_TT_nldm_220123.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_AO_SLVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_INVBUF_SLVT_TT_nldm_220122.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_OA_SLVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_SEQ_SLVT_TT_nldm_220123.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib
+*	        view_func_tt: /home/ICer/log8llm_pnr/out/04_cts.enc.dat/libs/mmmc/srambank_256x4x72_6t122.lib
+*
+*	Power Domain used:
+*		Rail:        VDD 	Voltage:        0.7
+*
+*       Power View : view_func_tt
+*
+*       User-Defined Activity : N.A.
+*
+*       Activity File: N.A.
+*
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: 0.200000
+*
+*       Primary Input Activity: 0.200000
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-12 secs
+*
+*       report_power
+*
+-----------------------------------------------------------------------------------------
+
+
+Total Power
+-----------------------------------------------------------------------------------------
+Total Internal Power:      103.14764939 	   73.3687%
+Total Switching Power:      35.65797423 	   25.3634%
+Total Leakage Power:         1.78248884 	    1.2679%
+Total Power:               140.58811331
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                         17.61       1.127      0.0244       18.76       13.35
+Macro                              68.97      0.1958           0       69.17        49.2
+IO                                     0           0   1.216e-06   1.216e-06   8.651e-07
+Combinational                      14.07          28       1.751       43.82       31.17
+Clock (Combinational)              2.062       5.271    0.005334       7.338        5.22
+Clock (Sequential)                0.4387       1.064    0.001354       1.504        1.07
+-----------------------------------------------------------------------------------------
+Total                              103.1       35.66       1.782       140.6         100
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                       0.7      103.1       35.66       1.782       140.6         100
+
+
+Clock                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+clk                                  2.5       6.335    0.006688       8.842        6.29
+-----------------------------------------------------------------------------------------
+Total                                2.5       6.335    0.006688       8.842        6.29
+-----------------------------------------------------------------------------------------
+ 
+ 
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+* 		Highest Average Power: u_tcdm/GEN_BANKS_8__u_bank/u_sram_macro (srambank_256x4x72_6t122): 	     2.166
+* 		Highest Leakage Power: u_sfu/FE_COEC1384_u_sfu_n3411 (BUFx24_ASAP7_75t_SL): 	 0.0001437
+* 		Total Cap: 	1.06962e-09 F
+* 		Total instances in design: 352182
+* 		Total instances in design with no power:     0
+*                Total instances in design with no activty:     0
+
+* 		Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+ 
+Ended Static Power Report Generation: (cpu=0:00:01, real=0:00:02,
+mem(process/total)=4416.00MB/4416.00MB)
+

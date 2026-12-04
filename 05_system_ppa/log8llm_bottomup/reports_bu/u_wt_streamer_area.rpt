@@ -1,0 +1,74 @@
+ 
+****************************************
+Report : area
+Design : log8llm_stream_wt_16ch_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16
+Version: O-2018.06-SP1
+Date   : Thu Dec  3 12:29:16 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Warning: Design 'log8llm_stream_wt_16ch_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16' contains 1 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Library(s) Used:
+
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+    asap7sc7p5t_INVBUF_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db)
+
+Number of ports:                         5525
+Number of nets:                         13936
+Number of cells:                        10228
+Number of combinational cells:           6457
+Number of sequential cells:              3755
+Number of macros/black boxes:               0
+Number of buf/inv:                        693
+Number of references:                      69
+
+Combinational area:                642.686406
+Buf/Inv area:                       37.747620
+Noncombinational area:            1121.114481
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  1763.800887
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  --------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-    Noncombi-  Black-
+                                  Total      Total    national  national   boxes   Design
+--------------------------------  ---------  -------  --------  ---------  ------  --------------------------------
+log8llm_stream_wt_16ch_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16
+                                  1763.8009    100.0   86.8531    76.9532  0.0000  log8llm_stream_wt_16ch_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16
+GEN_SKID_BUFFERS[0].u_skid_buffer  100.0917      5.7   34.8316    65.2601  0.0000  skid_buffer_00000048_00000003_15
+GEN_SKID_BUFFERS[10].u_skid_buffer
+                                    99.9605      5.7   34.7004    65.2601  0.0000  skid_buffer_00000048_00000003_5
+GEN_SKID_BUFFERS[11].u_skid_buffer
+                                    99.9751      5.7   34.7150    65.2601  0.0000  skid_buffer_00000048_00000003_4
+GEN_SKID_BUFFERS[12].u_skid_buffer
+                                   100.0188      5.7   34.7587    65.2601  0.0000  skid_buffer_00000048_00000003_3
+GEN_SKID_BUFFERS[13].u_skid_buffer
+                                    99.9313      5.7   34.6712    65.2601  0.0000  skid_buffer_00000048_00000003_2
+GEN_SKID_BUFFERS[14].u_skid_buffer
+                                    99.9605      5.7   34.7004    65.2601  0.0000  skid_buffer_00000048_00000003_1
+GEN_SKID_BUFFERS[15].u_skid_buffer
+                                    99.9751      5.7   34.7150    65.2601  0.0000  skid_buffer_00000048_00000003_0
+GEN_SKID_BUFFERS[1].u_skid_buffer  100.0625      5.7   34.8025    65.2601  0.0000  skid_buffer_00000048_00000003_14
+GEN_SKID_BUFFERS[2].u_skid_buffer  100.1209      5.7   34.8608    65.2601  0.0000  skid_buffer_00000048_00000003_13
+GEN_SKID_BUFFERS[3].u_skid_buffer  100.0480      5.7   34.7879    65.2601  0.0000  skid_buffer_00000048_00000003_12
+GEN_SKID_BUFFERS[4].u_skid_buffer  100.1354      5.7   34.8754    65.2601  0.0000  skid_buffer_00000048_00000003_11
+GEN_SKID_BUFFERS[5].u_skid_buffer   99.8438      5.7   34.5838    65.2601  0.0000  skid_buffer_00000048_00000003_10
+GEN_SKID_BUFFERS[6].u_skid_buffer   99.9751      5.7   34.7150    65.2601  0.0000  skid_buffer_00000048_00000003_9
+GEN_SKID_BUFFERS[7].u_skid_buffer  100.0625      5.7   34.8025    65.2601  0.0000  skid_buffer_00000048_00000003_8
+GEN_SKID_BUFFERS[8].u_skid_buffer   99.9751      5.7   34.7150    65.2601  0.0000  skid_buffer_00000048_00000003_7
+GEN_SKID_BUFFERS[9].u_skid_buffer   99.8584      5.7   34.5983    65.2601  0.0000  skid_buffer_00000048_00000003_6
+--------------------------------  ---------  -------  --------  ---------  ------  --------------------------------
+Total                                                 642.6864  1121.1145  0.0000
+
+1

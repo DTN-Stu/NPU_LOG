@@ -1,0 +1,54 @@
+ 
+****************************************
+Report : area
+Design : log8llm_stream_write_out_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16_STRB_WIDTH9
+Version: O-2018.06-SP1
+Date   : Thu Dec  3 12:29:03 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Warning: Design 'log8llm_stream_write_out_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16_STRB_WIDTH9' contains 1 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Library(s) Used:
+
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_OA_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db)
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+
+Number of ports:                         1626
+Number of nets:                          6410
+Number of cells:                         5376
+Number of combinational cells:           4013
+Number of sequential cells:              1362
+Number of macros/black boxes:               0
+Number of buf/inv:                        419
+Number of references:                      63
+
+Combinational area:                318.981242
+Buf/Inv area:                       20.689020
+Noncombinational area:             426.727428
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                   745.708670
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  --------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-    Noncombi-  Black-
+                                  Total      Total    national  national   boxes   Design
+--------------------------------  ---------  -------  --------  ---------  ------  -----------------------------
+log8llm_stream_write_out_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16_STRB_WIDTH9
+                                   745.7087    100.0  161.9692   125.4755  0.0000  log8llm_stream_write_out_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16_STRB_WIDTH9
+u_in_fifo                          458.2640     61.5  157.0120   301.2519  0.0000  skid_buffer_00000100_00000004
+--------------------------------  ---------  -------  --------  ---------  ------  -----------------------------
+Total                                                 318.9812   426.7274  0.0000
+
+1

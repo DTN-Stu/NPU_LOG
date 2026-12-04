@@ -1,0 +1,51 @@
+ 
+****************************************
+Report : area
+Design : log8llm_tile_fsm_ADDR_WIDTH32_NUM_LANES16_ACC_DEPTH16
+Version: O-2018.06-SP1
+Date   : Thu Dec  3 12:41:54 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Library(s) Used:
+
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+
+Number of ports:                          415
+Number of nets:                          2188
+Number of cells:                         1924
+Number of combinational cells:           1601
+Number of sequential cells:               323
+Number of macros/black boxes:               0
+Number of buf/inv:                        500
+Number of references:                      54
+
+Combinational area:                112.645080
+Buf/Inv area:                       22.496940
+Noncombinational area:             122.442839
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                   235.087919
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  --------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-    Noncombi-  Black-
+                                  Total      Total    national  national   boxes   Design
+--------------------------------  ---------  -------  --------  ---------  ------  ---------
+log8llm_tile_fsm_ADDR_WIDTH32_NUM_LANES16_ACC_DEPTH16
+                                   235.0879    100.0  112.6451   122.4428  0.0000  log8llm_tile_fsm_ADDR_WIDTH32_NUM_LANES16_ACC_DEPTH16
+--------------------------------  ---------  -------  --------  ---------  ------  ---------
+Total                                                 112.6451   122.4428  0.0000
+
+1

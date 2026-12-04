@@ -1,0 +1,1109 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 10
+        -transition_time
+Design : log8llm_stream_wt_16ch_DATA_WIDTH72_ADDR_WIDTH32_NUM_LANES16
+Version: O-2018.06-SP1
+Date   : Thu Dec  3 12:29:17 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: PVT_0P7V_25C   Library: asap7sc7p5t_AO_RVT_TT_nldm_211120
+Wire Load Model Mode: top
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[18]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          32.35     23.31     702.42 f
+  n1443 (net)                                   2                   0.00     702.42 f
+  U1669/Y (AO22x1_ASAP7_75t_R)                           15.60     34.86     737.28 f
+  n1438 (net)                                   2                   0.00     737.28 f
+  U1670/Y (AO22x1_ASAP7_75t_R)                           15.60     29.80     767.08 f
+  n1433 (net)                                   2                   0.00     767.08 f
+  U1671/Y (AO22x1_ASAP7_75t_R)                           15.60     29.80     796.87 f
+  n1429 (net)                                   2                   0.00     796.87 f
+  U1672/Y (AO22x1_ASAP7_75t_R)                           15.60     29.80     826.67 f
+  n1425 (net)                                   2                   0.00     826.67 f
+  U1673/Y (AO22x1_ASAP7_75t_R)                           15.60     29.80     856.46 f
+  n1421 (net)                                   2                   0.00     856.46 f
+  U1674/Y (AO22x1_ASAP7_75t_R)                           15.60     29.80     886.26 f
+  n1417 (net)                                   2                   0.00     886.26 f
+  U1675/Y (AO22x1_ASAP7_75t_R)                           15.60     29.80     916.05 f
+  n1452 (net)                                   2                   0.00     916.05 f
+  U1676/Y (AO22x1_ASAP7_75t_R)                           16.30     29.80     945.85 f
+  n1412 (net)                                   2                   0.00     945.85 f
+  U1677/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02     975.87 f
+  n1407 (net)                                   2                   0.00     975.87 f
+  U1678/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02    1005.88 f
+  n1402 (net)                                   2                   0.00    1005.88 f
+  U1679/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02    1035.90 f
+  n1397 (net)                                   2                   0.00    1035.90 f
+  U1680/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02    1065.92 f
+  n1392 (net)                                   2                   0.00    1065.92 f
+  U1681/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02    1095.93 f
+  n1387 (net)                                   2                   0.00    1095.93 f
+  U1682/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02    1125.95 f
+  n1382 (net)                                   2                   0.00    1125.95 f
+  U1683/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02    1155.96 f
+  n1377 (net)                                   2                   0.00    1155.96 f
+  U1684/Y (AO22x1_ASAP7_75t_R)                           16.30     30.02    1185.98 f
+  n1372 (net)                                   2                   0.00    1185.98 f
+  U1685/Y (AO22x1_ASAP7_75t_R)                           13.57     28.08    1214.06 f
+  n1367 (net)                                   1                   0.00    1214.06 f
+  U1686/Y (XOR2xp5_ASAP7_75t_R)                          19.95     12.70    1226.76 r
+  n1369 (net)                                   1                   0.00    1226.76 r
+  U1687/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.17    1239.93 f
+  n1371 (net)                                   1                   0.00    1239.93 f
+  U1689/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1257.10 r
+  n630 (net)                                    1                   0.00    1257.10 r
+  f_addr_q_reg[18]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1257.10 r
+  data arrival time                                                         1257.10
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[18]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1257.10
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                309.17
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[17]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1678/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1005.46 r
+  n1402 (net)                                   2                   0.00    1005.46 r
+  U1679/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1034.01 r
+  n1397 (net)                                   2                   0.00    1034.01 r
+  U1680/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1062.56 r
+  n1392 (net)                                   2                   0.00    1062.56 r
+  U1681/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1091.10 r
+  n1387 (net)                                   2                   0.00    1091.10 r
+  U1682/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1119.65 r
+  n1382 (net)                                   2                   0.00    1119.65 r
+  U1683/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1148.19 r
+  n1377 (net)                                   2                   0.00    1148.19 r
+  U1684/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1176.74 r
+  n1372 (net)                                   2                   0.00    1176.74 r
+  U1690/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61    1199.35 r
+  n1374 (net)                                   1                   0.00    1199.35 r
+  U1691/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1212.69 f
+  n1376 (net)                                   1                   0.00    1212.69 f
+  U1693/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1229.87 r
+  n631 (net)                                    1                   0.00    1229.87 r
+  f_addr_q_reg[17]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1229.87 r
+  data arrival time                                                         1229.87
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[17]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1229.87
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                336.40
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[16]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1678/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1005.46 r
+  n1402 (net)                                   2                   0.00    1005.46 r
+  U1679/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1034.01 r
+  n1397 (net)                                   2                   0.00    1034.01 r
+  U1680/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1062.56 r
+  n1392 (net)                                   2                   0.00    1062.56 r
+  U1681/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1091.10 r
+  n1387 (net)                                   2                   0.00    1091.10 r
+  U1682/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1119.65 r
+  n1382 (net)                                   2                   0.00    1119.65 r
+  U1683/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1148.19 r
+  n1377 (net)                                   2                   0.00    1148.19 r
+  U1694/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61    1170.81 r
+  n1379 (net)                                   1                   0.00    1170.81 r
+  U1695/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1184.15 f
+  n1381 (net)                                   1                   0.00    1184.15 f
+  U1697/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1201.33 r
+  n632 (net)                                    1                   0.00    1201.33 r
+  f_addr_q_reg[16]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1201.33 r
+  data arrival time                                                         1201.33
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[16]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1201.33
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                364.95
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[15]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1678/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1005.46 r
+  n1402 (net)                                   2                   0.00    1005.46 r
+  U1679/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1034.01 r
+  n1397 (net)                                   2                   0.00    1034.01 r
+  U1680/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1062.56 r
+  n1392 (net)                                   2                   0.00    1062.56 r
+  U1681/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1091.10 r
+  n1387 (net)                                   2                   0.00    1091.10 r
+  U1682/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1119.65 r
+  n1382 (net)                                   2                   0.00    1119.65 r
+  U1698/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61    1142.26 r
+  n1384 (net)                                   1                   0.00    1142.26 r
+  U1699/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1155.60 f
+  n1386 (net)                                   1                   0.00    1155.60 f
+  U1701/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1172.78 r
+  n633 (net)                                    1                   0.00    1172.78 r
+  f_addr_q_reg[15]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1172.78 r
+  data arrival time                                                         1172.78
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[15]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1172.78
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                393.50
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[14]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1678/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1005.46 r
+  n1402 (net)                                   2                   0.00    1005.46 r
+  U1679/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1034.01 r
+  n1397 (net)                                   2                   0.00    1034.01 r
+  U1680/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1062.56 r
+  n1392 (net)                                   2                   0.00    1062.56 r
+  U1681/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1091.10 r
+  n1387 (net)                                   2                   0.00    1091.10 r
+  U1702/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61    1113.72 r
+  n1389 (net)                                   1                   0.00    1113.72 r
+  U1703/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1127.06 f
+  n1391 (net)                                   1                   0.00    1127.06 f
+  U1705/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1144.24 r
+  n634 (net)                                    1                   0.00    1144.24 r
+  f_addr_q_reg[14]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1144.24 r
+  data arrival time                                                         1144.24
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[14]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1144.24
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                422.04
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[13]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1678/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1005.46 r
+  n1402 (net)                                   2                   0.00    1005.46 r
+  U1679/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1034.01 r
+  n1397 (net)                                   2                   0.00    1034.01 r
+  U1680/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1062.56 r
+  n1392 (net)                                   2                   0.00    1062.56 r
+  U1706/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61    1085.17 r
+  n1394 (net)                                   1                   0.00    1085.17 r
+  U1707/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1098.51 f
+  n1396 (net)                                   1                   0.00    1098.51 f
+  U1709/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1115.69 r
+  n635 (net)                                    1                   0.00    1115.69 r
+  f_addr_q_reg[13]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1115.69 r
+  data arrival time                                                         1115.69
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[13]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1115.69
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                450.59
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[12]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1678/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1005.46 r
+  n1402 (net)                                   2                   0.00    1005.46 r
+  U1679/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1034.01 r
+  n1397 (net)                                   2                   0.00    1034.01 r
+  U1710/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61    1056.62 r
+  n1399 (net)                                   1                   0.00    1056.62 r
+  U1711/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1069.97 f
+  n1401 (net)                                   1                   0.00    1069.97 f
+  U1713/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1087.15 r
+  n636 (net)                                    1                   0.00    1087.15 r
+  f_addr_q_reg[12]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1087.15 r
+  data arrival time                                                         1087.15
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[12]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1087.15
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                479.13
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[11]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1678/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55    1005.46 r
+  n1402 (net)                                   2                   0.00    1005.46 r
+  U1714/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.62    1028.08 r
+  n1404 (net)                                   1                   0.00    1028.08 r
+  U1715/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1041.42 f
+  n1406 (net)                                   1                   0.00    1041.42 f
+  U1717/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1058.60 r
+  n637 (net)                                    1                   0.00    1058.60 r
+  f_addr_q_reg[11]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1058.60 r
+  data arrival time                                                         1058.60
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[11]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1058.60
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                507.68
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[10]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1677/Y (AO22x1_ASAP7_75t_R)                           20.08     28.55     976.92 r
+  n1407 (net)                                   2                   0.00     976.92 r
+  U1718/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61     999.53 r
+  n1409 (net)                                   1                   0.00     999.53 r
+  U1719/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34    1012.88 f
+  n1411 (net)                                   1                   0.00    1012.88 f
+  U1721/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1030.06 r
+  n638 (net)                                    1                   0.00    1030.06 r
+  f_addr_q_reg[10]/D (DFFASRHQNx1_ASAP7_75t_R)           38.76      0.00    1030.06 r
+  data arrival time                                                         1030.06
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[10]/CLK (DFFASRHQNx1_ASAP7_75t_R)                    0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1030.06
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                536.22
+
+
+  Startpoint: k_blocks_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: f_addr_q_reg[9]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  k_blocks_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)        25.00      0.00 #     0.00 r
+  k_blocks_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)         24.48     61.63      61.63 r
+  k_blocks_q[0] (net)                           2                   0.00      61.63 r
+  U994/Y (INVxp33_ASAP7_75t_R)                           19.33     17.15      78.78 f
+  n993 (net)                                    2                   0.00      78.78 f
+  U1307/Y (NAND2xp33_ASAP7_75t_R)                        37.74     26.11     104.89 r
+  n1045 (net)                                   3                   0.00     104.89 r
+  U1309/Y (NOR2xp33_ASAP7_75t_R)                         44.50     35.17     140.06 f
+  n1043 (net)                                   4                   0.00     140.06 f
+  U1310/Y (AND2x2_ASAP7_75t_R)                           10.17     32.52     172.58 f
+  n1057 (net)                                   3                   0.00     172.58 f
+  U1311/Y (NAND2xp33_ASAP7_75t_R)                        28.15     17.97     190.54 r
+  n1042 (net)                                   2                   0.00     190.54 r
+  U756/Y (INVxp33_ASAP7_75t_R)                           39.93     29.57     220.11 f
+  n1061 (net)                                   4                   0.00     220.11 f
+  U1312/Y (AND2x2_ASAP7_75t_R)                            9.17     30.80     250.91 f
+  n1013 (net)                                   2                   0.00     250.91 f
+  U770/Y (NAND2xp5_ASAP7_75t_R)                          17.10     11.39     262.31 r
+  n1012 (net)                                   2                   0.00     262.31 r
+  U755/Y (INVxp33_ASAP7_75t_R)                           29.33     21.17     283.47 f
+  n1014 (net)                                   3                   0.00     283.47 f
+  U1313/Y (AND2x2_ASAP7_75t_R)                           11.39     29.17     312.65 f
+  n1034 (net)                                   4                   0.00     312.65 f
+  U1314/Y (AND2x2_ASAP7_75t_R)                            9.09     20.30     332.95 f
+  n1062 (net)                                   3                   0.00     332.95 f
+  U757/Y (NAND2xp33_ASAP7_75t_R)                         37.25     20.49     353.44 r
+  n1030 (net)                                   3                   0.00     353.44 r
+  U1315/Y (NOR2xp33_ASAP7_75t_R)                         47.15     35.71     389.14 f
+  n1033 (net)                                   4                   0.00     389.14 f
+  U1316/Y (AND2x2_ASAP7_75t_R)                            8.87     30.79     419.94 f
+  n1026 (net)                                   2                   0.00     419.94 f
+  U760/Y (INVxp33_ASAP7_75t_R)                           35.45     20.85     440.78 r
+  n1074 (net)                                   3                   0.00     440.78 r
+  U1317/Y (NOR2xp33_ASAP7_75t_R)                         32.66     27.91     468.69 f
+  n1006 (net)                                   3                   0.00     468.69 f
+  U1318/Y (NAND2xp33_ASAP7_75t_R)                        36.45     27.92     496.61 r
+  n1010 (net)                                   2                   0.00     496.61 r
+  U1325/Y (OAI211xp5_ASAP7_75t_R)                        26.53     19.73     516.34 f
+  n1008 (net)                                   1                   0.00     516.34 f
+  U1332/Y (O2A1O1Ixp33_ASAP7_75t_R)                      24.18     18.77     535.11 r
+  n1076 (net)                                   1                   0.00     535.11 r
+  U763/Y (NAND2xp33_ASAP7_75t_R)                         25.27     17.73     552.84 f
+  n1347 (net)                                   3                   0.00     552.84 f
+  U764/Y (INVxp33_ASAP7_75t_R)                           60.76     37.90     590.74 r
+  n1309 (net)                                   2                   0.00     590.74 r
+  U798/Y (INVx2_ASAP7_75t_R)                             61.93     47.96     638.70 f
+  n738 (net)                                   38                   0.00     638.70 f
+  U907/Y (OAI21xp33_ASAP7_75t_R)                         51.66     40.41     679.11 r
+  n1350 (net)                                   2                   0.00     679.11 r
+  U1668/Y (XOR2xp5_ASAP7_75t_R)                          37.62     38.17     717.28 r
+  n1443 (net)                                   2                   0.00     717.28 r
+  U1669/Y (AO22x1_ASAP7_75t_R)                           19.20     33.12     750.40 r
+  n1438 (net)                                   2                   0.00     750.40 r
+  U1670/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     778.68 r
+  n1433 (net)                                   2                   0.00     778.68 r
+  U1671/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     806.97 r
+  n1429 (net)                                   2                   0.00     806.97 r
+  U1672/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     835.25 r
+  n1425 (net)                                   2                   0.00     835.25 r
+  U1673/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     863.53 r
+  n1421 (net)                                   2                   0.00     863.53 r
+  U1674/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     891.81 r
+  n1417 (net)                                   2                   0.00     891.81 r
+  U1675/Y (AO22x1_ASAP7_75t_R)                           19.20     28.28     920.09 r
+  n1452 (net)                                   2                   0.00     920.09 r
+  U1676/Y (AO22x1_ASAP7_75t_R)                           20.08     28.28     948.37 r
+  n1412 (net)                                   2                   0.00     948.37 r
+  U1722/Y (XOR2xp5_ASAP7_75t_R)                          20.87     22.61     970.99 r
+  n1414 (net)                                   1                   0.00     970.99 r
+  U1723/Y (NAND2xp33_ASAP7_75t_R)                        23.12     13.34     984.33 f
+  n1416 (net)                                   1                   0.00     984.33 f
+  U1725/Y (OAI211xp5_ASAP7_75t_R)                        38.76     17.18    1001.51 r
+  n639 (net)                                    1                   0.00    1001.51 r
+  f_addr_q_reg[9]/D (DFFASRHQNx1_ASAP7_75t_R)            38.76      0.00    1001.51 r
+  data arrival time                                                         1001.51
+
+  clock clk (rise edge)                                          1666.70    1666.70
+  clock network delay (ideal)                                       0.00    1666.70
+  clock uncertainty                                               -83.30    1583.40
+  f_addr_q_reg[9]/CLK (DFFASRHQNx1_ASAP7_75t_R)                     0.00    1583.40 r
+  library setup time                                              -17.12    1566.28
+  data required time                                                        1566.28
+  ------------------------------------------------------------------------------------
+  data required time                                                        1566.28
+  data arrival time                                                        -1001.51
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                564.77
+
+
+1

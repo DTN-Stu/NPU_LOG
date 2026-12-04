@@ -1,0 +1,615 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 10
+        -transition_time
+Design : tcdm_interconnect_llm_DATA_WIDTH72_STRB_WIDTH9_ADDR_WIDTH32_NUM_BANKS32_BANK_DEPTH1024
+Version: O-2018.06-SP1
+Date   : Thu Dec  3 11:45:02 2026
+****************************************
+
+Operating Conditions: PVT_0P7V_25C   Library: asap7sc7p5t_AO_RVT_TT_nldm_211120
+Wire Load Model Mode: top
+
+  Startpoint: wo_req_addr_i[3][4]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[31][3]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_addr_i[3][4] (in)                 9.32      0.69     334.03 f
+  wo_req_addr_i[3][4] (net)      1                   0.00     334.03 f
+  U16857/Y (AND3x1_ASAP7_75t_R)           42.38     34.56     368.58 f
+  wo_req_ready_o[3] (net)        3                   0.00     368.58 f
+  U18201/Y (NAND2xp5_ASAP7_75t_R)         37.92     31.40     399.98 r
+  n13012 (net)                   4                   0.00     399.98 r
+  U25205/Y (NOR3xp33_ASAP7_75t_R)         34.65     29.35     429.33 f
+  n21772 (net)                   6                   0.00     429.33 f
+  U16911/Y (BUFx2_ASAP7_75t_R)            55.86     53.14     482.46 f
+  n21774 (net)                  42                   0.00     482.46 f
+  U16856/Y (BUFx2_ASAP7_75t_R)            65.51     63.28     545.74 f
+  n12191 (net)                  48                   0.00     545.74 f
+  U17511/Y (AOI21xp5_ASAP7_75t_R)         51.51     40.80     586.54 r
+  n12963 (net)                   2                   0.00     586.54 r
+  U25206/Y (OAI31xp33_ASAP7_75t_R)        48.87     39.31     625.85 f
+  n12968 (net)                   2                   0.00     625.85 f
+  U16966/Y (INVx1_ASAP7_75t_R)            17.58     15.67     641.52 r
+  n12962 (net)                   1                   0.00     641.52 r
+  U17322/Y (OAI21xp5_ASAP7_75t_R)         22.23     14.14     655.67 f
+  n12965 (net)                   2                   0.00     655.67 f
+  U17124/Y (AOI21xp5_ASAP7_75t_R)         35.04     20.97     676.63 r
+  n20110 (net)                   2                   0.00     676.63 r
+  U25207/Y (NAND4xp25_ASAP7_75t_R)        77.79     46.22     722.86 f
+  n20530 (net)                   4                   0.00     722.86 f
+  U16912/Y (INVx2_ASAP7_75t_R)            96.04     69.30     792.16 r
+  n21740 (net)                  48                   0.00     792.16 r
+  U17069/Y (BUFx2_ASAP7_75t_R)            84.03     71.69     863.85 r
+  n24385 (net)                  45                   0.00     863.85 r
+  U24989/Y (AOI22xp33_ASAP7_75t_R)        25.75     20.17     884.02 f
+  n24355 (net)                   1                   0.00     884.02 f
+  U17730/Y (OA211x2_ASAP7_75t_R)          12.40     41.49     925.51 f
+  n24540 (net)                   1                   0.00     925.51 f
+  U21325/Y (INVxp67_ASAP7_75t_R)          67.75     36.63     962.13 r
+  b_addr_o[31][3] (net)          1                   0.00     962.13 r
+  b_addr_o[31][3] (out)                   67.75      0.00     962.13 r
+  data arrival time                                           962.13
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -962.13
+  ---------------------------------------------------------------------
+  slack (MET)                                                 287.93
+
+
+  Startpoint: wo_req_addr_i[3][4]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[31][1]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_addr_i[3][4] (in)                 9.32      0.69     334.03 f
+  wo_req_addr_i[3][4] (net)      1                   0.00     334.03 f
+  U16857/Y (AND3x1_ASAP7_75t_R)           42.38     34.56     368.58 f
+  wo_req_ready_o[3] (net)        3                   0.00     368.58 f
+  U18201/Y (NAND2xp5_ASAP7_75t_R)         37.92     31.40     399.98 r
+  n13012 (net)                   4                   0.00     399.98 r
+  U25205/Y (NOR3xp33_ASAP7_75t_R)         34.65     29.35     429.33 f
+  n21772 (net)                   6                   0.00     429.33 f
+  U16911/Y (BUFx2_ASAP7_75t_R)            55.86     53.14     482.46 f
+  n21774 (net)                  42                   0.00     482.46 f
+  U16856/Y (BUFx2_ASAP7_75t_R)            65.51     63.28     545.74 f
+  n12191 (net)                  48                   0.00     545.74 f
+  U17511/Y (AOI21xp5_ASAP7_75t_R)         51.51     40.80     586.54 r
+  n12963 (net)                   2                   0.00     586.54 r
+  U25206/Y (OAI31xp33_ASAP7_75t_R)        48.87     39.31     625.85 f
+  n12968 (net)                   2                   0.00     625.85 f
+  U16966/Y (INVx1_ASAP7_75t_R)            17.58     15.67     641.52 r
+  n12962 (net)                   1                   0.00     641.52 r
+  U17322/Y (OAI21xp5_ASAP7_75t_R)         22.23     14.14     655.67 f
+  n12965 (net)                   2                   0.00     655.67 f
+  U17124/Y (AOI21xp5_ASAP7_75t_R)         35.04     20.97     676.63 r
+  n20110 (net)                   2                   0.00     676.63 r
+  U25207/Y (NAND4xp25_ASAP7_75t_R)        77.79     46.22     722.86 f
+  n20530 (net)                   4                   0.00     722.86 f
+  U16912/Y (INVx2_ASAP7_75t_R)            96.04     69.30     792.16 r
+  n21740 (net)                  48                   0.00     792.16 r
+  U17069/Y (BUFx2_ASAP7_75t_R)            84.03     71.69     863.85 r
+  n24385 (net)                  45                   0.00     863.85 r
+  U24987/Y (AOI22xp33_ASAP7_75t_R)        25.75     20.17     884.02 f
+  n24345 (net)                   1                   0.00     884.02 f
+  U17731/Y (OA211x2_ASAP7_75t_R)          12.22     41.49     925.51 f
+  n24542 (net)                   1                   0.00     925.51 f
+  U21322/Y (INVxp67_ASAP7_75t_R)          67.75     36.56     962.06 r
+  b_addr_o[31][1] (net)          1                   0.00     962.06 r
+  b_addr_o[31][1] (out)                   67.75      0.00     962.06 r
+  data arrival time                                           962.06
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -962.06
+  ---------------------------------------------------------------------
+  slack (MET)                                                 287.99
+
+
+  Startpoint: wo_req_addr_i[3][4]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[31][6]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_addr_i[3][4] (in)                 9.32      0.69     334.03 f
+  wo_req_addr_i[3][4] (net)      1                   0.00     334.03 f
+  U16857/Y (AND3x1_ASAP7_75t_R)           42.38     34.56     368.58 f
+  wo_req_ready_o[3] (net)        3                   0.00     368.58 f
+  U18201/Y (NAND2xp5_ASAP7_75t_R)         37.92     31.40     399.98 r
+  n13012 (net)                   4                   0.00     399.98 r
+  U25205/Y (NOR3xp33_ASAP7_75t_R)         34.65     29.35     429.33 f
+  n21772 (net)                   6                   0.00     429.33 f
+  U16911/Y (BUFx2_ASAP7_75t_R)            55.86     53.14     482.46 f
+  n21774 (net)                  42                   0.00     482.46 f
+  U16856/Y (BUFx2_ASAP7_75t_R)            65.51     63.28     545.74 f
+  n12191 (net)                  48                   0.00     545.74 f
+  U17511/Y (AOI21xp5_ASAP7_75t_R)         51.51     40.80     586.54 r
+  n12963 (net)                   2                   0.00     586.54 r
+  U25206/Y (OAI31xp33_ASAP7_75t_R)        48.87     39.31     625.85 f
+  n12968 (net)                   2                   0.00     625.85 f
+  U16966/Y (INVx1_ASAP7_75t_R)            17.58     15.67     641.52 r
+  n12962 (net)                   1                   0.00     641.52 r
+  U17322/Y (OAI21xp5_ASAP7_75t_R)         22.23     14.14     655.67 f
+  n12965 (net)                   2                   0.00     655.67 f
+  U17124/Y (AOI21xp5_ASAP7_75t_R)         35.04     20.97     676.63 r
+  n20110 (net)                   2                   0.00     676.63 r
+  U25207/Y (NAND4xp25_ASAP7_75t_R)        77.79     46.22     722.86 f
+  n20530 (net)                   4                   0.00     722.86 f
+  U16912/Y (INVx2_ASAP7_75t_R)            96.04     69.30     792.16 r
+  n21740 (net)                  48                   0.00     792.16 r
+  U17069/Y (BUFx2_ASAP7_75t_R)            84.03     71.69     863.85 r
+  n24385 (net)                  45                   0.00     863.85 r
+  U18252/Y (AOI22xp33_ASAP7_75t_R)        25.75     20.17     884.02 f
+  n24370 (net)                   1                   0.00     884.02 f
+  U17728/Y (OA211x2_ASAP7_75t_R)          12.17     41.49     925.51 f
+  n24537 (net)                   1                   0.00     925.51 f
+  U21330/Y (INVxp67_ASAP7_75t_R)          67.75     36.54     962.04 r
+  b_addr_o[31][6] (net)          1                   0.00     962.04 r
+  b_addr_o[31][6] (out)                   67.75      0.00     962.04 r
+  data arrival time                                           962.04
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -962.04
+  ---------------------------------------------------------------------
+  slack (MET)                                                 288.02
+
+
+  Startpoint: wo_req_addr_i[3][4]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[31][5]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_addr_i[3][4] (in)                 9.32      0.69     334.03 f
+  wo_req_addr_i[3][4] (net)      1                   0.00     334.03 f
+  U16857/Y (AND3x1_ASAP7_75t_R)           42.38     34.56     368.58 f
+  wo_req_ready_o[3] (net)        3                   0.00     368.58 f
+  U18201/Y (NAND2xp5_ASAP7_75t_R)         37.92     31.40     399.98 r
+  n13012 (net)                   4                   0.00     399.98 r
+  U25205/Y (NOR3xp33_ASAP7_75t_R)         34.65     29.35     429.33 f
+  n21772 (net)                   6                   0.00     429.33 f
+  U16911/Y (BUFx2_ASAP7_75t_R)            55.86     53.14     482.46 f
+  n21774 (net)                  42                   0.00     482.46 f
+  U16856/Y (BUFx2_ASAP7_75t_R)            65.51     63.28     545.74 f
+  n12191 (net)                  48                   0.00     545.74 f
+  U17511/Y (AOI21xp5_ASAP7_75t_R)         51.51     40.80     586.54 r
+  n12963 (net)                   2                   0.00     586.54 r
+  U25206/Y (OAI31xp33_ASAP7_75t_R)        48.87     39.31     625.85 f
+  n12968 (net)                   2                   0.00     625.85 f
+  U16966/Y (INVx1_ASAP7_75t_R)            17.58     15.67     641.52 r
+  n12962 (net)                   1                   0.00     641.52 r
+  U17322/Y (OAI21xp5_ASAP7_75t_R)         22.23     14.14     655.67 f
+  n12965 (net)                   2                   0.00     655.67 f
+  U17124/Y (AOI21xp5_ASAP7_75t_R)         35.04     20.97     676.63 r
+  n20110 (net)                   2                   0.00     676.63 r
+  U25207/Y (NAND4xp25_ASAP7_75t_R)        77.79     46.22     722.86 f
+  n20530 (net)                   4                   0.00     722.86 f
+  U16912/Y (INVx2_ASAP7_75t_R)            96.04     69.30     792.16 r
+  n21740 (net)                  48                   0.00     792.16 r
+  U17069/Y (BUFx2_ASAP7_75t_R)            84.03     71.69     863.85 r
+  n24385 (net)                  45                   0.00     863.85 r
+  U24991/Y (AOI22xp33_ASAP7_75t_R)        25.75     20.17     884.02 f
+  n24365 (net)                   1                   0.00     884.02 f
+  U17729/Y (OA211x2_ASAP7_75t_R)          12.17     41.49     925.51 f
+  n24538 (net)                   1                   0.00     925.51 f
+  U21328/Y (INVxp67_ASAP7_75t_R)          67.75     36.54     962.04 r
+  b_addr_o[31][5] (net)          1                   0.00     962.04 r
+  b_addr_o[31][5] (out)                   67.75      0.00     962.04 r
+  data arrival time                                           962.04
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -962.04
+  ---------------------------------------------------------------------
+  slack (MET)                                                 288.02
+
+
+  Startpoint: wo_req_valid_i[0]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[16][3]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_valid_i[0] (in)                   8.88      0.35     333.69 f
+  wo_req_valid_i[0] (net)        1                   0.00     333.69 f
+  U16940/Y (INVxp33_ASAP7_75t_R)          34.21     20.27     353.96 r
+  n12970 (net)                   1                   0.00     353.96 r
+  U25215/Y (NOR3x1_ASAP7_75t_R)           54.91     40.84     394.80 f
+  wo_req_ready_o[0] (net)        4                   0.00     394.80 f
+  U18199/Y (NAND2xp5_ASAP7_75t_R)         40.38     34.25     429.05 r
+  n19675 (net)                   4                   0.00     429.05 r
+  U31303/Y (NOR3xp33_ASAP7_75t_R)         35.88     28.11     457.16 f
+  n22807 (net)                   5                   0.00     457.16 f
+  U16846/Y (BUFx2_ASAP7_75t_R)            58.29     54.74     511.89 f
+  n22819 (net)                  44                   0.00     511.89 f
+  U16835/Y (BUFx2_ASAP7_75t_R)            64.36     63.26     575.16 f
+  n12177 (net)                  47                   0.00     575.16 f
+  U17481/Y (AOI21xp5_ASAP7_75t_R)         36.49     30.58     605.74 r
+  n19686 (net)                   2                   0.00     605.74 r
+  U31304/Y (OAI31xp33_ASAP7_75t_R)        34.22     28.68     634.42 f
+  n19680 (net)                   3                   0.00     634.42 f
+  U31305/Y (AOI211xp5_ASAP7_75t_R)        51.13     29.40     663.82 r
+  n20482 (net)                   2                   0.00     663.82 r
+  U31306/Y (NAND4xp25_ASAP7_75t_R)        86.42     48.04     711.86 f
+  n22146 (net)                   4                   0.00     711.86 f
+  U17985/Y (INVx2_ASAP7_75t_R)            96.53     71.35     783.21 r
+  n22789 (net)                  47                   0.00     783.21 r
+  U17081/Y (BUFx2_ASAP7_75t_R)            84.92     72.16     855.36 r
+  n23837 (net)                  46                   0.00     855.36 r
+  U24949/Y (AOI22xp33_ASAP7_75t_R)        29.32     20.23     875.59 f
+  n23818 (net)                   1                   0.00     875.59 f
+  U17841/Y (OA211x2_ASAP7_75t_R)          12.40     42.86     918.45 f
+  n24627 (net)                   1                   0.00     918.45 f
+  U21128/Y (INVxp67_ASAP7_75t_R)          67.75     36.63     955.08 r
+  b_addr_o[16][3] (net)          1                   0.00     955.08 r
+  b_addr_o[16][3] (out)                   67.75      0.00     955.08 r
+  data arrival time                                           955.08
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -955.08
+  ---------------------------------------------------------------------
+  slack (MET)                                                 294.98
+
+
+  Startpoint: wo_req_valid_i[0]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[16][1]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_valid_i[0] (in)                   8.88      0.35     333.69 f
+  wo_req_valid_i[0] (net)        1                   0.00     333.69 f
+  U16940/Y (INVxp33_ASAP7_75t_R)          34.21     20.27     353.96 r
+  n12970 (net)                   1                   0.00     353.96 r
+  U25215/Y (NOR3x1_ASAP7_75t_R)           54.91     40.84     394.80 f
+  wo_req_ready_o[0] (net)        4                   0.00     394.80 f
+  U18199/Y (NAND2xp5_ASAP7_75t_R)         40.38     34.25     429.05 r
+  n19675 (net)                   4                   0.00     429.05 r
+  U31303/Y (NOR3xp33_ASAP7_75t_R)         35.88     28.11     457.16 f
+  n22807 (net)                   5                   0.00     457.16 f
+  U16846/Y (BUFx2_ASAP7_75t_R)            58.29     54.74     511.89 f
+  n22819 (net)                  44                   0.00     511.89 f
+  U16835/Y (BUFx2_ASAP7_75t_R)            64.36     63.26     575.16 f
+  n12177 (net)                  47                   0.00     575.16 f
+  U17481/Y (AOI21xp5_ASAP7_75t_R)         36.49     30.58     605.74 r
+  n19686 (net)                   2                   0.00     605.74 r
+  U31304/Y (OAI31xp33_ASAP7_75t_R)        34.22     28.68     634.42 f
+  n19680 (net)                   3                   0.00     634.42 f
+  U31305/Y (AOI211xp5_ASAP7_75t_R)        51.13     29.40     663.82 r
+  n20482 (net)                   2                   0.00     663.82 r
+  U31306/Y (NAND4xp25_ASAP7_75t_R)        86.42     48.04     711.86 f
+  n22146 (net)                   4                   0.00     711.86 f
+  U17985/Y (INVx2_ASAP7_75t_R)            96.53     71.35     783.21 r
+  n22789 (net)                  47                   0.00     783.21 r
+  U17081/Y (BUFx2_ASAP7_75t_R)            84.92     72.16     855.36 r
+  n23837 (net)                  46                   0.00     855.36 r
+  U24947/Y (AOI22xp33_ASAP7_75t_R)        29.32     20.23     875.59 f
+  n23812 (net)                   1                   0.00     875.59 f
+  U17827/Y (OA211x2_ASAP7_75t_R)          12.22     42.86     918.45 f
+  n24629 (net)                   1                   0.00     918.45 f
+  U21124/Y (INVxp67_ASAP7_75t_R)          67.75     36.56     955.01 r
+  b_addr_o[16][1] (net)          1                   0.00     955.01 r
+  b_addr_o[16][1] (out)                   67.75      0.00     955.01 r
+  data arrival time                                           955.01
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -955.01
+  ---------------------------------------------------------------------
+  slack (MET)                                                 295.05
+
+
+  Startpoint: wo_req_valid_i[0]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[16][5]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_valid_i[0] (in)                   8.88      0.35     333.69 f
+  wo_req_valid_i[0] (net)        1                   0.00     333.69 f
+  U16940/Y (INVxp33_ASAP7_75t_R)          34.21     20.27     353.96 r
+  n12970 (net)                   1                   0.00     353.96 r
+  U25215/Y (NOR3x1_ASAP7_75t_R)           54.91     40.84     394.80 f
+  wo_req_ready_o[0] (net)        4                   0.00     394.80 f
+  U18199/Y (NAND2xp5_ASAP7_75t_R)         40.38     34.25     429.05 r
+  n19675 (net)                   4                   0.00     429.05 r
+  U31303/Y (NOR3xp33_ASAP7_75t_R)         35.88     28.11     457.16 f
+  n22807 (net)                   5                   0.00     457.16 f
+  U16846/Y (BUFx2_ASAP7_75t_R)            58.29     54.74     511.89 f
+  n22819 (net)                  44                   0.00     511.89 f
+  U16835/Y (BUFx2_ASAP7_75t_R)            64.36     63.26     575.16 f
+  n12177 (net)                  47                   0.00     575.16 f
+  U17481/Y (AOI21xp5_ASAP7_75t_R)         36.49     30.58     605.74 r
+  n19686 (net)                   2                   0.00     605.74 r
+  U31304/Y (OAI31xp33_ASAP7_75t_R)        34.22     28.68     634.42 f
+  n19680 (net)                   3                   0.00     634.42 f
+  U31305/Y (AOI211xp5_ASAP7_75t_R)        51.13     29.40     663.82 r
+  n20482 (net)                   2                   0.00     663.82 r
+  U31306/Y (NAND4xp25_ASAP7_75t_R)        86.42     48.04     711.86 f
+  n22146 (net)                   4                   0.00     711.86 f
+  U17985/Y (INVx2_ASAP7_75t_R)            96.53     71.35     783.21 r
+  n22789 (net)                  47                   0.00     783.21 r
+  U17081/Y (BUFx2_ASAP7_75t_R)            84.92     72.16     855.36 r
+  n23837 (net)                  46                   0.00     855.36 r
+  U18242/Y (AOI22xp33_ASAP7_75t_R)        29.32     20.23     875.59 f
+  n23824 (net)                   1                   0.00     875.59 f
+  U17837/Y (OA211x2_ASAP7_75t_R)          12.17     42.86     918.45 f
+  n24625 (net)                   1                   0.00     918.45 f
+  U21132/Y (INVxp67_ASAP7_75t_R)          67.75     36.54     954.99 r
+  b_addr_o[16][5] (net)          1                   0.00     954.99 r
+  b_addr_o[16][5] (out)                   67.75      0.00     954.99 r
+  data arrival time                                           954.99
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -954.99
+  ---------------------------------------------------------------------
+  slack (MET)                                                 295.07
+
+
+  Startpoint: wo_req_valid_i[0]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[16][4]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_valid_i[0] (in)                   8.88      0.35     333.69 f
+  wo_req_valid_i[0] (net)        1                   0.00     333.69 f
+  U16940/Y (INVxp33_ASAP7_75t_R)          34.21     20.27     353.96 r
+  n12970 (net)                   1                   0.00     353.96 r
+  U25215/Y (NOR3x1_ASAP7_75t_R)           54.91     40.84     394.80 f
+  wo_req_ready_o[0] (net)        4                   0.00     394.80 f
+  U18199/Y (NAND2xp5_ASAP7_75t_R)         40.38     34.25     429.05 r
+  n19675 (net)                   4                   0.00     429.05 r
+  U31303/Y (NOR3xp33_ASAP7_75t_R)         35.88     28.11     457.16 f
+  n22807 (net)                   5                   0.00     457.16 f
+  U16846/Y (BUFx2_ASAP7_75t_R)            58.29     54.74     511.89 f
+  n22819 (net)                  44                   0.00     511.89 f
+  U16835/Y (BUFx2_ASAP7_75t_R)            64.36     63.26     575.16 f
+  n12177 (net)                  47                   0.00     575.16 f
+  U17481/Y (AOI21xp5_ASAP7_75t_R)         36.49     30.58     605.74 r
+  n19686 (net)                   2                   0.00     605.74 r
+  U31304/Y (OAI31xp33_ASAP7_75t_R)        34.22     28.68     634.42 f
+  n19680 (net)                   3                   0.00     634.42 f
+  U31305/Y (AOI211xp5_ASAP7_75t_R)        51.13     29.40     663.82 r
+  n20482 (net)                   2                   0.00     663.82 r
+  U31306/Y (NAND4xp25_ASAP7_75t_R)        86.42     48.04     711.86 f
+  n22146 (net)                   4                   0.00     711.86 f
+  U17985/Y (INVx2_ASAP7_75t_R)            96.53     71.35     783.21 r
+  n22789 (net)                  47                   0.00     783.21 r
+  U17081/Y (BUFx2_ASAP7_75t_R)            84.92     72.16     855.36 r
+  n23837 (net)                  46                   0.00     855.36 r
+  U24950/Y (AOI22xp33_ASAP7_75t_R)        29.32     20.23     875.59 f
+  n23821 (net)                   1                   0.00     875.59 f
+  U17835/Y (OA211x2_ASAP7_75t_R)          12.17     42.86     918.45 f
+  n24626 (net)                   1                   0.00     918.45 f
+  U21130/Y (INVxp67_ASAP7_75t_R)          67.75     36.54     954.99 r
+  b_addr_o[16][4] (net)          1                   0.00     954.99 r
+  b_addr_o[16][4] (out)                   67.75      0.00     954.99 r
+  data arrival time                                           954.99
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -954.99
+  ---------------------------------------------------------------------
+  slack (MET)                                                 295.07
+
+
+  Startpoint: wo_req_valid_i[0]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[16][2]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_valid_i[0] (in)                   8.88      0.35     333.69 f
+  wo_req_valid_i[0] (net)        1                   0.00     333.69 f
+  U16940/Y (INVxp33_ASAP7_75t_R)          34.21     20.27     353.96 r
+  n12970 (net)                   1                   0.00     353.96 r
+  U25215/Y (NOR3x1_ASAP7_75t_R)           54.91     40.84     394.80 f
+  wo_req_ready_o[0] (net)        4                   0.00     394.80 f
+  U18199/Y (NAND2xp5_ASAP7_75t_R)         40.38     34.25     429.05 r
+  n19675 (net)                   4                   0.00     429.05 r
+  U31303/Y (NOR3xp33_ASAP7_75t_R)         35.88     28.11     457.16 f
+  n22807 (net)                   5                   0.00     457.16 f
+  U16846/Y (BUFx2_ASAP7_75t_R)            58.29     54.74     511.89 f
+  n22819 (net)                  44                   0.00     511.89 f
+  U16835/Y (BUFx2_ASAP7_75t_R)            64.36     63.26     575.16 f
+  n12177 (net)                  47                   0.00     575.16 f
+  U17481/Y (AOI21xp5_ASAP7_75t_R)         36.49     30.58     605.74 r
+  n19686 (net)                   2                   0.00     605.74 r
+  U31304/Y (OAI31xp33_ASAP7_75t_R)        34.22     28.68     634.42 f
+  n19680 (net)                   3                   0.00     634.42 f
+  U31305/Y (AOI211xp5_ASAP7_75t_R)        51.13     29.40     663.82 r
+  n20482 (net)                   2                   0.00     663.82 r
+  U31306/Y (NAND4xp25_ASAP7_75t_R)        86.42     48.04     711.86 f
+  n22146 (net)                   4                   0.00     711.86 f
+  U17985/Y (INVx2_ASAP7_75t_R)            96.53     71.35     783.21 r
+  n22789 (net)                  47                   0.00     783.21 r
+  U17081/Y (BUFx2_ASAP7_75t_R)            84.92     72.16     855.36 r
+  n23837 (net)                  46                   0.00     855.36 r
+  U24948/Y (AOI22xp33_ASAP7_75t_R)        29.32     20.23     875.59 f
+  n23815 (net)                   1                   0.00     875.59 f
+  U17829/Y (OA211x2_ASAP7_75t_R)          12.17     42.86     918.45 f
+  n24628 (net)                   1                   0.00     918.45 f
+  U21126/Y (INVxp67_ASAP7_75t_R)          67.75     36.54     954.99 r
+  b_addr_o[16][2] (net)          1                   0.00     954.99 r
+  b_addr_o[16][2] (out)                   67.75      0.00     954.99 r
+  data arrival time                                           954.99
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -954.99
+  ---------------------------------------------------------------------
+  slack (MET)                                                 295.07
+
+
+  Startpoint: wo_req_valid_i[0]
+              (input port clocked by clk)
+  Endpoint: b_addr_o[16][0]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                        Fanout     Trans      Incr       Path
+  ---------------------------------------------------------------------
+  clock clk (rise edge)                              0.00       0.00
+  clock network delay (ideal)                        0.00       0.00
+  input external delay                             333.34     333.34 f
+  wo_req_valid_i[0] (in)                   8.88      0.35     333.69 f
+  wo_req_valid_i[0] (net)        1                   0.00     333.69 f
+  U16940/Y (INVxp33_ASAP7_75t_R)          34.21     20.27     353.96 r
+  n12970 (net)                   1                   0.00     353.96 r
+  U25215/Y (NOR3x1_ASAP7_75t_R)           54.91     40.84     394.80 f
+  wo_req_ready_o[0] (net)        4                   0.00     394.80 f
+  U18199/Y (NAND2xp5_ASAP7_75t_R)         40.38     34.25     429.05 r
+  n19675 (net)                   4                   0.00     429.05 r
+  U31303/Y (NOR3xp33_ASAP7_75t_R)         35.88     28.11     457.16 f
+  n22807 (net)                   5                   0.00     457.16 f
+  U16846/Y (BUFx2_ASAP7_75t_R)            58.29     54.74     511.89 f
+  n22819 (net)                  44                   0.00     511.89 f
+  U16835/Y (BUFx2_ASAP7_75t_R)            64.36     63.26     575.16 f
+  n12177 (net)                  47                   0.00     575.16 f
+  U17481/Y (AOI21xp5_ASAP7_75t_R)         36.49     30.58     605.74 r
+  n19686 (net)                   2                   0.00     605.74 r
+  U31304/Y (OAI31xp33_ASAP7_75t_R)        34.22     28.68     634.42 f
+  n19680 (net)                   3                   0.00     634.42 f
+  U31305/Y (AOI211xp5_ASAP7_75t_R)        51.13     29.40     663.82 r
+  n20482 (net)                   2                   0.00     663.82 r
+  U31306/Y (NAND4xp25_ASAP7_75t_R)        86.42     48.04     711.86 f
+  n22146 (net)                   4                   0.00     711.86 f
+  U17985/Y (INVx2_ASAP7_75t_R)            96.53     71.35     783.21 r
+  n22789 (net)                  47                   0.00     783.21 r
+  U17081/Y (BUFx2_ASAP7_75t_R)            84.92     72.16     855.36 r
+  n23837 (net)                  46                   0.00     855.36 r
+  U24946/Y (AOI22xp33_ASAP7_75t_R)        29.32     20.23     875.59 f
+  n23809 (net)                   1                   0.00     875.59 f
+  U17832/Y (OA211x2_ASAP7_75t_R)          12.17     42.86     918.45 f
+  n24630 (net)                   1                   0.00     918.45 f
+  U21122/Y (INVxp67_ASAP7_75t_R)          67.75     36.54     954.99 r
+  b_addr_o[16][0] (net)          1                   0.00     954.99 r
+  b_addr_o[16][0] (out)                   67.75      0.00     954.99 r
+  data arrival time                                           954.99
+
+  clock clk (rise edge)                           1666.70    1666.70
+  clock network delay (ideal)                        0.00    1666.70
+  clock uncertainty                                -83.30    1583.40
+  output external delay                           -333.34    1250.06
+  data required time                                         1250.06
+  ---------------------------------------------------------------------
+  data required time                                         1250.06
+  data arrival time                                          -954.99
+  ---------------------------------------------------------------------
+  slack (MET)                                                 295.07
+
+
+1

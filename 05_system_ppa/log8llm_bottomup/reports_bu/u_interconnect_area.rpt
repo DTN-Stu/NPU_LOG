@@ -1,0 +1,53 @@
+ 
+****************************************
+Report : area
+Design : tcdm_interconnect_llm_DATA_WIDTH72_STRB_WIDTH9_ADDR_WIDTH32_NUM_BANKS32_BANK_DEPTH1024
+Version: O-2018.06-SP1
+Date   : Thu Dec  3 11:45:00 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Library(s) Used:
+
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db)
+    asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+
+Number of ports:                         9722
+Number of nets:                         21774
+Number of cells:                        17830
+Number of combinational cells:          17702
+Number of sequential cells:               128
+Number of macros/black boxes:               0
+Number of buf/inv:                       2458
+Number of references:                      68
+
+Combinational area:               1417.584242
+Buf/Inv area:                      122.792760
+Noncombinational area:              48.522240
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  1466.106482
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  ---------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-     Noncombi-  Black-
+                                  Total      Total    national   national   boxes   Design
+--------------------------------  ---------  -------  ---------  ---------  ------  ---------
+tcdm_interconnect_llm_DATA_WIDTH72_STRB_WIDTH9_ADDR_WIDTH32_NUM_BANKS32_BANK_DEPTH1024
+                                  1466.1065    100.0  1417.5842    48.5222  0.0000  tcdm_interconnect_llm_DATA_WIDTH72_STRB_WIDTH9_ADDR_WIDTH32_NUM_BANKS32_BANK_DEPTH1024
+--------------------------------  ---------  -------  ---------  ---------  ------  ---------
+Total                                                 1417.5842    48.5222  0.0000
+
+1
