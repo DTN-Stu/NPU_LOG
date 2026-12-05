@@ -70,6 +70,7 @@ module log8llm_tile_fsm #(
     output logic                    attn_row_start_o,
     output logic [NUM_LANES-1:0]    attn_key_mask_o,
     output logic [SLOT_AW-1:0]      acc_slot_idx_o,
+    output logic [2:0]              k_blk_idx_o,
     output logic [NUM_LANES-1:0]    lane_mask_o,
 
     output logic                    tile_drain_req_o,
@@ -156,6 +157,7 @@ module log8llm_tile_fsm #(
     assign wo_start_o       = (state_q == ST_LAUNCH);
 
     assign acc_slot_idx_o   = tok_cnt_q[SLOT_AW-1:0];
+    assign k_blk_idx_o      = k_cnt_q[2:0];
     assign lane_mask_o      = nt_last ? last_lane_mask_q : {NUM_LANES{1'b1}};
     assign mac_allow_o      = (state_q == ST_RUN) && !(k_last && !is_raw_o32 && !drain_headroom_ok_i);
 

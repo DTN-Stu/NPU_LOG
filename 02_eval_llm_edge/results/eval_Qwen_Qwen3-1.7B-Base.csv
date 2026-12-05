@@ -1,0 +1,11 @@
+model,config,ppl_wikitext2,ppl_c4
+Qwen/Qwen3-1.7B-Base,fp16,9.388,15.26
+Qwen/Qwen3-1.7B-Base,mxfp4_g32_floor,50.263,76.67
+Qwen/Qwen3-1.7B-Base,mxfp4_g16_floor,22.383,36.486
+Qwen/Qwen3-1.7B-Base,mxfp4_g16_ceil,24.475,39.715
+Qwen/Qwen3-1.7B-Base,nvfp4_no_fp32,13.103,21.228
+Qwen/Qwen3-1.7B-Base,nvfp4,12.732,20.464
+Qwen/Qwen3-1.7B-Base,log8_fp4_exact,12.784,20.592
+Qwen/Qwen3-1.7B-Base,log8_fp4,12.943,21.233
+Qwen/Qwen3-1.7B-Base,log8_fp4_csd,12.969,21.195
+Qwen/Qwen3-1.7B-Base,log8_fp4_expfree,13.036,21.462

@@ -1,0 +1,228 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    font=\sffamily\scriptsize,
+    line cap=round,
+    line join=round,
+    % Color-coded architectural signal paths
+    wquant/.style={draw=teal!65!black, line width=0.95pt, ->},
+    wquantn/.style={draw=teal!65!black, line width=0.95pt},
+    wscore/.style={draw=blue!68!black, line width=0.95pt, ->},
+    wscoren/.style={draw=blue!68!black, line width=0.95pt},
+    wnorm/.style={draw=orange!82!black, line width=0.95pt, ->},
+    wnormn/.style={draw=orange!82!black, line width=0.95pt},
+    wctrl/.style={draw=black!65, dashed, line width=0.65pt, ->},
+    % Standard VLSI primitives
+    opblock/.style={draw=black!85, fill=white, line width=0.68pt, minimum height=0.50cm, inner sep=2.5pt, align=center, font=\scriptsize},
+    aluop/.style={draw=black!85, fill=white, circle, line width=0.72pt, minimum size=0.44cm, inner sep=0pt, font=\bfseries\footnotesize},
+]
+
+% Vector lane stack card (x8 lanes for SFU)
+\newcommand{\lanestackeight}[4]{%
+    \fill[cyan!12!blue!7,  draw=blue!45!black, line width=0.45pt] (#1-0.14,#2+0.14) rectangle (#3-0.14,#4+0.14);
+    \fill[cyan!15!blue!10, draw=blue!50!black, line width=0.45pt] (#1-0.09,#2+0.09) rectangle (#3-0.09,#4+0.09);
+    \fill[cyan!18!blue!12, draw=blue!55!black, line width=0.45pt] (#1-0.045,#2+0.045) rectangle (#3-0.045,#4+0.045);
+    \fill[cyan!20!blue!15, draw=blue!65!black, line width=0.75pt] (#1,#2) rectangle (#3,#4);
+}
+% Trapezoid MUX (wide left, narrow right)
+\newcommand{\muxLR}[6]{%
+    \begin{scope}[shift={(#2,#3)}]
+        \fill[black!12, draw=black!85, line width=0.7pt]
+            (-#4/2,#5/2) -- (#4/2,#5*0.30) -- (#4/2,-#5*0.30) -- (-#4/2,-#5/2) -- cycle;
+        \node[font=\tiny\bfseries] at (0,0) {#6};
+        \coordinate (#1_IN1) at (-#4/2,#5*0.26);
+        \coordinate (#1_IN2) at (-#4/2,-#5*0.26);
+        \coordinate (#1_OUT) at (#4/2,0);
+        \coordinate (#1_SEL) at (0,#5*0.40);
+    \end{scope}
+}
+% Bus width diagonal slash + bit label
+\newcommand{\busslash}[4]{%
+    \draw[black!85, line width=0.6pt] (#1-0.06,#2-0.08) -- (#1+0.06,#2+0.08);
+    \node[#4, font=\tiny\bfseries, inner sep=1pt] at (#1,#2) {#3};
+}
+
+% =============================================================================
+% PANEL (a): 8-LANE PIPELINED CUSTOM-FP20 SFU [C4]
+% =============================================================================
+\fill[white, draw=brown!65!black, line width=0.8pt] (0.0,0.0) rectangle (16.85,8.65);
+\node[font=\footnotesize\bfseries, anchor=west] at (0.20,8.32) {(a) 8-Lane Pipelined Custom-FP20 SFU ($1\text{S} + 8\text{E} + 11\text{M}$) [C4]};
+
+% Inputs: Stream A, Stream B (256b = 16x16b FP16) -> 2-Chunk Mux -> FP16->FP20 Unpack
+\node[font=\scriptsize\bfseries, align=right, anchor=east] at (1.18,6.15) {Stream A\\[-1pt]{\tiny (16$\times$FP16)}};
+\node[font=\scriptsize\bfseries, align=right, anchor=east] at (1.18,4.15) {Stream B\\[-1pt]{\tiny (16$\times$FP16)}};
+\draw[wscoren] (1.22,6.15) -- (1.82,6.15);
+\draw[wquantn] (1.22,4.15) -- (1.82,4.15);
+\busslash{1.52}{6.15}{256}{above}
+\busslash{1.52}{4.15}{256}{above}
+
+% 2-Chunk Time-Multiplex (16 lanes -> 8 ALU lanes)
+\muxLR{muxcha}{2.08}{6.15}{0.38}{0.76}{MUX}
+\muxLR{muxchb}{2.08}{4.15}{0.38}{0.76}{MUX}
+\draw[wscore] (1.82,6.15) |- (muxcha_IN1);
+\draw[wscore] (1.82,6.15) |- (muxcha_IN2);
+\draw[wquant] (1.82,4.15) |- (muxchb_IN1);
+\draw[wquant] (1.82,4.15) |- (muxchb_IN2);
+\draw[wctrl] (2.08,6.92) node[anchor=south, font=\tiny] {chunk} -- (muxcha_SEL);
+\draw[wctrl] (2.08,4.92) node[anchor=south, font=\tiny] {chunk} -- (muxchb_SEL);
+
+% FP16 -> FP20 Unpack (Bias 127, Exp=8b, Mant=11b)
+\node[opblock, minimum width=1.42cm, minimum height=0.82cm] (unpa) at (3.62,6.15) {\textbf{FP16$\to$FP20}\\[-1pt]{\tiny Unpack (8$\times$20b)}};
+\node[opblock, minimum width=1.42cm, minimum height=0.82cm] (unpb) at (3.62,4.15) {\textbf{FP16$\to$FP20}\\[-1pt]{\tiny Unpack (8$\times$20b)}};
+\draw[wscore] (muxcha_OUT) -- (unpa.west);
+\busslash{2.58}{6.15}{128}{above}
+\draw[wquant] (muxchb_OUT) -- (unpb.west);
+\busslash{2.58}{4.15}{128}{above}
+
+% Center x8 Stacked Parallel ALU Card (8x Mul + 8x AddSub Reused)
+\lanestackeight{5.10}{2.95}{12.00}{7.55}
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=blue!65!black] at (5.18,7.50) {SHARED FP20 ALU ($\times$8 LANES \textbullet\ REUSED BY RMSNORM / ROPE / RES / SWIGLU)};
+
+% Operand Muxes feeding Shared Mul & AddSub
+\muxLR{muxmul_a}{6.02}{6.35}{0.40}{0.88}{MUX}
+\muxLR{muxmul_b}{6.02}{5.20}{0.40}{0.88}{MUX}
+\draw[wscore] (unpa.east) -| (4.82,6.48) -- (muxmul_a_IN1);
+\busslash{4.58}{6.15}{8$\times$20}{above}
+\draw[wquant] (unpb.east) -| (4.82,5.32) -- (muxmul_b_IN1);
+\busslash{4.58}{4.15}{8$\times$20}{below}
+
+% Shared FP20 Multiplier (12x12 mantissa mul = ~4x smaller than FP32)
+\node[aluop, minimum size=0.52cm] (fp20mul) at (7.38,5.78) {$\times$};
+\node[font=\tiny\bfseries, align=center] at (7.38,6.32) {FP20 Mul\\[-1pt]{\tiny $12{\times}12$ Mant.}};
+\draw[wscore] (muxmul_a_OUT) -| (6.65,5.92) -- (fp20mul.west |- 0,5.92);
+\draw[wquant] (muxmul_b_OUT) -| (6.65,5.64) -- (fp20mul.west |- 0,5.64);
+
+% Shared FP20 Add/Sub
+\muxLR{muxadd_a}{8.58}{4.65}{0.40}{0.88}{MUX}
+\muxLR{muxadd_b}{8.58}{3.55}{0.40}{0.88}{MUX}
+\node[aluop, minimum size=0.52cm] (fp20add) at (9.88,4.10) {$+$};
+\node[font=\tiny\bfseries, align=center] at (9.88,4.68) {FP20 AddSub\\[-1pt]{\tiny $\pm$ / Pass1-Acc}};
+\draw[wscore] (fp20mul.east) -| (8.05,4.82) -- (muxadd_a_IN1);
+\draw[wscore] (unpa.east) |- (7.85,3.72) -- (muxadd_b_IN1);
+\draw[wscore] (muxadd_a_OUT) -| (9.22,4.24) -- (fp20add.west |- 0,4.24);
+\draw[wnorm]  (muxadd_b_OUT) -| (9.22,3.96) -- (fp20add.west |- 0,3.96);
+
+% Iterative loop wire (RoPE / NR / SwiGLU reuse)
+\draw[wnormn] (fp20add.east) -- (10.55,4.10);
+\fill[orange!82!black] (10.55,4.10) circle (1.3pt);
+\draw[wnorm] (10.55,4.10) |- (10.55,6.88) -| (5.52,5.02) -- (muxmul_b_IN2);
+\node[font=\tiny\bfseries, text=orange!80!black, fill=cyan!18!blue!12, inner sep=1pt] at (8.20,6.88) {Multi-Cycle ALU Feedback (RoPE / 1-Step NR / SwiGLU)};
+
+% Pack Out Mux (from Mul vs AddSub)
+\muxLR{muxpk}{11.35}{5.20}{0.40}{0.92}{MUX}
+\draw[wscore] (fp20mul.east) -| (10.85,5.42) -- (muxpk_IN1);
+\draw[wnorm]  (10.55,4.10) |- (muxpk_IN2);
+\draw[wctrl] (11.35,6.02) node[anchor=south, font=\tiny] {op\_sel} -- (muxpk_SEL);
+
+% Bottom Dashed Box: MULTIPLIER-LESS PWL SIGMOID & SHARED 1/sqrt(x) LUT (Zero Overlaps!)
+\fill[orange!12, draw=black!55, dashed, line width=0.65pt] (5.00,0.68) rectangle (12.10,2.52);
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=orange!75!black] at (5.08,2.47) {NON-LINEAR AUXILIARY UNITS (0 EXTRA MULTIPLIERS)};
+
+\node[opblock, minimum width=3.15cm, minimum height=1.18cm, fill=white, draw=green!50!black] (pwlsig) at (6.75,1.42) {%
+    \textbf{4-Seg.\ Multiplier-Less PWL $\sigma(x)$}\\[1pt]
+    {\tiny Breakpoints: $1.0,\; 2.5,\; 4.5$}\\[-1pt]
+    {\tiny Exp-Shift Slopes $\{2^{-2}, 2^{-3}, 2^{-5}\}$}
+};
+\node[opblock, minimum width=2.80cm, minimum height=1.18cm, fill=white, draw=orange!65!black] (rsqlut) at (10.45,1.42) {%
+    \textbf{4b Exp $1/\sqrt{x}$ LUT}\\[1pt]
+    {\tiny 16-Entry ROM + Exp Bias}\\[-1pt]
+    {\tiny + 1-Step NR via Shared ALU}
+};
+
+% Connections between AUX & Shared ALU
+\draw[wscore] (unpa.east) |- (4.82,1.42) -- (pwlsig.west);
+\draw[wnorm] (pwlsig.north) |- (8.18,3.38) -- (muxadd_b_IN2);
+\draw[wnorm] (rsqlut.north) |- (8.02,3.12) -| (5.52,6.12) -- (muxmul_a_IN2);
+
+% Right Side: FP20 -> FP16 Pack + Bypass + Direct SLQ Tap (Wide Slash Margin!)
+\node[opblock, minimum width=1.42cm, minimum height=0.88cm] (pk16) at (13.38,5.20) {\textbf{FP20$\to$FP16}\\[-1pt]{\tiny Pack + RNE}};
+\draw[wquant] (muxpk_OUT) -- (pk16.west);
+\busslash{12.18}{5.20}{8$\times$20}{above}
+
+% Direct Output & Bypass Mux + SLQ Tap
+\muxLR{muxsfuo}{15.12}{5.20}{0.42}{1.05}{MUX}
+\draw[wquant] (pk16.east) -- (muxsfuo_IN1);
+\busslash{14.50}{5.20}{256}{above}
+\draw[wscore] (1.82,6.15) |- (14.15,7.92) -| (14.62,4.90) -- (muxsfuo_IN2);
+\draw[wctrl] (15.12,6.15) node[anchor=south, font=\tiny] {bypass} -- (muxsfuo_SEL);
+
+\draw[wquant] (muxsfuo_OUT) -- (16.75,5.20);
+\busslash{15.85}{5.20}{256}{above}
+\node[font=\tiny\bfseries, align=right, anchor=south east] at (16.72,5.32) {to SLQ [C2]\\[-1pt]\& Write-Out};
+
+\node[font=\tiny, text=black!70] at (8.42,0.30) {Post-Route Area: 2,231\,$\mu\mathrm{m}^2$ (1.8\% SoC) \textbullet\ 4$\times$ Smaller Mul vs.\ FP32 \textbullet\ Zero $x^2$ RMSNorm Overflow};
+
+% =============================================================================
+% PANEL (b): DOUBLE-BUFFERED 16x16 V-TRANSPOSE ENGINE [C4]
+% =============================================================================
+\fill[white, draw=brown!65!black, line width=0.8pt] (17.10,0.0) rectangle (26.60,8.65);
+\node[font=\footnotesize\bfseries, anchor=west] at (17.30,8.32) {(b) Double-Buffered $16\times 16$ V-Transpose [C4]};
+
+% Input V_proj Row Write (256b = 16x16b)
+\node[font=\scriptsize\bfseries, align=center, anchor=south] at (18.08,5.35) {$V_{\text{proj}}$ Rows\\[-1pt]{\tiny (16$\times$FP16)}};
+\draw[wscore] (18.08,5.30) -- (18.08,4.45) -- (18.85,4.45);
+\busslash{18.08}{4.88}{256}{right}
+
+% Write Ping-Pong Mux -> Two Architectural Transpose Matrix Banks
+\muxLR{muxvwr}{19.08}{4.45}{0.42}{1.15}{MUX}
+\draw[wctrl] (19.08,5.38) node[anchor=south, font=\tiny] {ping} -- (muxvwr_SEL);
+
+% Ping Bank 0 & Pong Bank 1 (True 16x16x16b Architectural Transpose Memory)
+\fill[orange!11, draw=black!55, dashed, line width=0.65pt] (19.75,1.25) rectangle (23.80,7.45);
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=orange!75!black] at (19.82,7.40) {PING-PONG MATRIX SRAM/REG};
+
+\node[opblock, minimum width=3.20cm, minimum height=2.15cm, fill=white, draw=orange!70!black, line width=0.8pt] (ping0) at (21.78,5.72) {%
+    \textbf{Ping Bank 0 ($16{\times}16{\times}16\text{b}$)}\\[3pt]
+    {\tiny Row-Write $\rightarrow$ ($M$-Axis Tokens)}\\[-1pt]
+    {\tiny Col-Read $\downarrow$ ($K$-Axis Transposed $V^\top$)}\\[2pt]
+    {\tiny \textbf{\textcolor{teal!70!black}{Tile $t$: Col-Drain $\to$ SLQ}}}
+};
+
+\node[opblock, minimum width=3.20cm, minimum height=2.15cm, fill=white, draw=orange!70!black, line width=0.8pt] (pong1) at (21.78,2.75) {%
+    \textbf{Pong Bank 1 ($16{\times}16{\times}16\text{b}$)}\\[3pt]
+    {\tiny Row-Write $\rightarrow$ ($M$-Axis Tokens)}\\[-1pt]
+    {\tiny Col-Read $\downarrow$ ($K$-Axis Transposed $V^\top$)}\\[2pt]
+    {\tiny \textbf{\textcolor{blue!70!black}{Tile $t$: Row-Fill $\leftarrow$ $V_{\text{proj}}$}}}
+};
+
+\draw[wscore] (muxvwr_OUT) -| (19.55,5.72) -- (ping0.west);
+\draw[wscore] (muxvwr_OUT) -| (19.55,2.75) -- (pong1.west);
+
+% Read Ping-Pong Mux -> SLQ [C2] -> 72b TCDM
+\muxLR{muxvrd}{24.38}{4.45}{0.42}{1.15}{MUX}
+\draw[wquant] (ping0.east) -| (24.00,4.72) -- (muxvrd_IN1);
+\draw[wquant] (pong1.east) -| (24.00,4.18) -- (muxvrd_IN2);
+\draw[wctrl] (24.38,5.38) node[anchor=south, font=\tiny] {$\neg$ping} -- (muxvrd_SEL);
+
+\node[opblock, minimum width=1.45cm, minimum height=1.25cm, fill=teal!12, draw=teal!65!black, line width=0.8pt] (slq_t) at (25.68,4.45) {\textbf{SLQ [C2]}\\[-1pt]{\tiny 72b $V^\top$}\\[-1pt]{\tiny $\to$ TCDM}};
+\draw[wquant] (muxvrd_OUT) -- (slq_t.west);
+\busslash{24.78}{4.45}{256}{above}
+
+% Bottom annotation
+\node[font=\tiny, text=black!70, align=center] at (21.85,0.48) {Zero-Stall Ping-Pong Swap \textbullet\ Aligns $V$ Columns with 16-Elem.\ $K$-Reduction\\[-1pt]Total Area (Buffer + Ctrl): 1,514\,$\mu\mathrm{m}^2$ Post-Route (1.3\% of SoC)};
+
+% =============================================================================
+% COMPACT STREAM LEGEND BAR
+% =============================================================================
+\fill[black!10, draw=black!65, line width=0.65pt] (0.0,-0.88) rectangle (19.80,-0.22);
+\node[font=\scriptsize\bfseries, anchor=west] at (0.16,-0.55) {Signal Streams:};
+\draw[wscore] (2.25,-0.55) -- (2.95,-0.55);
+\node[anchor=west, font=\scriptsize] at (3.02,-0.55) {FP16 / FP20 Primary ($A$ / $V_{\text{proj}}$)};
+\draw[wquant] (7.45,-0.55) -- (8.15,-0.55);
+\node[anchor=west, font=\scriptsize] at (8.22,-0.55) {Secondary ($B$) / Packed Out ($V^\top$)};
+\draw[wnorm] (12.80,-0.55) -- (13.50,-0.55);
+\node[anchor=west, font=\scriptsize] at (13.57,-0.55) {ALU Feedback / Aux};
+\draw[wctrl] (17.15,-0.55) -- (17.85,-0.55);
+\node[anchor=west, font=\scriptsize] at (17.92,-0.55) {Mode / Ctrl};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,272 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    font=\sffamily\scriptsize,
+    line cap=round,
+    line join=round,
+    % Vivid active phase streams
+    wgemm/.style={draw=teal!68!black, line width=1.05pt, ->},
+    wgemmn/.style={draw=teal!68!black, line width=1.05pt},
+    wscore/.style={draw=blue!72!black, line width=1.00pt, ->},
+    wscoren/.style={draw=blue!72!black, line width=1.00pt},
+    wresc/.style={draw=red!78!black, line width=1.00pt, ->},
+    wrescn/.style={draw=red!78!black, line width=1.00pt},
+    wquant/.style={draw=teal!68!black, line width=1.00pt, ->},
+    wquantn/.style={draw=teal!68!black, line width=1.00pt},
+    wnorm/.style={draw=orange!82!black, line width=1.00pt, ->},
+    wnormn/.style={draw=orange!82!black, line width=1.00pt},
+    % Dimmed (inactive in current mode) streams & blocks
+    wdim/.style={draw=black!25, line width=0.65pt, ->},
+    wdimn/.style={draw=black!25, line width=0.65pt},
+    opact/.style={draw=black!85, fill=white, line width=0.72pt, inner sep=2pt, align=center, font=\scriptsize},
+    opdim/.style={draw=black!32, fill=black!5, text=black!38, line width=0.58pt, inner sep=2pt, align=center, font=\scriptsize},
+]
+
+% Trapezoid MUX helper: #1=name, #2=x, #3=y, #4=w, #5=h, #6=fill, #7=draw/text, #8=label
+\newcommand{\muxLR}[8]{%
+    \begin{scope}[shift={(#2,#3)}]
+        \fill[#6, draw=#7, line width=0.68pt]
+            (-#4/2,#5/2) -- (#4/2,#5*0.30) -- (#4/2,-#5*0.30) -- (-#4/2,-#5/2) -- cycle;
+        \node[font=\tiny\bfseries, text=#7] at (0,0) {#8};
+        \coordinate (#1_IN1) at (-#4/2,#5*0.26);
+        \coordinate (#1_IN2) at (-#4/2,-#5*0.26);
+        \coordinate (#1_OUT) at (#4/2,0);
+    \end{scope}
+}
+
+% =============================================================================
+% REUSABLE IDENTICAL ARCHITECTURE PANEL MACRO (\drawModePanel{x0}{isAttn})
+% #1 = horizontal offset (0.0 for Panel a, 13.45 for Panel b)
+% #2 = 0 (GEMM Mode) or 1 (Exp-Free FlashAttention Mode)
+% =============================================================================
+\newcommand{\drawModePanel}[2]{%
+\begin{scope}[shift={(#1,0)}]
+
+% Outer frame & panel header
+\fill[white, draw=brown!65!black, line width=0.8pt] (0.0,0.0) rectangle (12.95,9.35);
+\ifnum#2=0
+    \node[font=\footnotesize\bfseries, anchor=west] at (0.20,9.02) {(a) Linear / GEMM Mode (In-Line SFU \& $V$-Transpose)};
+\else
+    \node[font=\footnotesize\bfseries, anchor=west] at (0.20,9.02) {(b) 4-Phase Exp-Free FlashAttention Mode (Zero Score Spill)};
+\fi
+
+% --- Shared Row 0: On-Chip 288-KB SRAM Foundation (taller to house top port badges cleanly) ---
+\node[opact, minimum width=12.25cm, minimum height=1.08cm, fill=green!10, draw=green!50!black, line width=0.8pt] (sram) at (6.48,0.82) {};
+\node[font=\scriptsize\bfseries, anchor=south] at (6.48,0.36) {On-Chip Unified SRAM (288\,KB Dual-Buffer) {\tiny \textbullet\ Log8-FP4 Weights, Activations, KV-Cache \& $O$ Storage}};
+
+% Clean port badges INSIDE top border of SRAM (y=1.16, clear margins)
+\ifnum#2=0
+    \node[font=\tiny\bfseries, text=black!80] at (0.85,1.16) {Wt};
+    \node[font=\tiny\bfseries, text=black!80] at (1.60,1.16) {Act};
+    \node[font=\tiny\bfseries, text=black!38] at (2.02,1.16) {$P$};
+    \node[font=\tiny\bfseries, text=black!38] at (5.62,1.16) {$O_{32\mathrm{b}}$ Rd};
+    \node[font=\tiny\bfseries, text=black!38] at (8.30,1.16) {$P$ Wr};
+    \node[font=\tiny\bfseries, text=black!80] at (11.02,1.16) {Log8 Out};
+    \node[font=\tiny\bfseries, text=black!38] at (12.14,1.16) {Raw $O_{32\mathrm{b}}$};
+\else
+    \node[font=\tiny\bfseries, text=blue!72!black]   at (0.82,1.16) {$K$};
+    \node[font=\tiny\bfseries, text=teal!68!black]   at (1.20,1.16) {$V^\top$};
+    \node[font=\tiny\bfseries, text=blue!72!black]   at (1.60,1.16) {$Q$};
+    \node[font=\tiny\bfseries, text=teal!68!black]   at (2.02,1.16) {$P$};
+    \node[font=\tiny\bfseries, text=red!78!black]    at (5.62,1.16) {$O_{32\mathrm{b}}$ Rd};
+    \node[font=\tiny\bfseries, text=blue!72!black]   at (8.30,1.16) {$P$ Wr};
+    \node[font=\tiny\bfseries, text=orange!82!black] at (11.02,1.16) {$O_{\text{attn}}$};
+    \node[font=\tiny\bfseries, text=orange!82!black] at (12.14,1.16) {Raw $O_{32\mathrm{b}}$};
+\fi
+
+% --- Upper Core Row (Shared MAC Array + D-Latch) ---
+\ifnum#2=0
+    \muxLR{mxwt}{2.42}{7.65}{0.38}{0.76}{black!10}{black!80}{MUX}
+    \muxLR{mxact}{2.42}{6.42}{0.38}{0.76}{black!10}{black!80}{MUX}
+\else
+    \muxLR{mxwt}{2.42}{7.65}{0.38}{0.76}{cyan!16}{blue!65!black}{MUX}
+    \muxLR{mxact}{2.42}{6.42}{0.38}{0.76}{cyan!16}{blue!65!black}{MUX}
+\fi
+
+% Log8-FP4 MAC Array (always active)
+\fill[cyan!12!blue!7,  draw=blue!45!black, line width=0.45pt] (2.90,6.22) rectangle (5.34,7.92);
+\fill[cyan!18!blue!12, draw=blue!55!black, line width=0.45pt] (2.95,6.17) rectangle (5.39,7.87);
+\node[opact, minimum width=2.44cm, minimum height=1.70cm, fill=cyan!16, draw=blue!65!black, line width=0.8pt] (mac) at (4.22,6.98) {%
+    \textbf{Log8-FP4 MAC}\\[-1pt]
+    \textbf{Array (256/cyc)}\\[2pt]
+    {\tiny Int.\ Scale + 3-Term CSD}\\[-1pt]
+    {\tiny 0 Scale Multipliers}%
+};
+
+% Pre-Load MUX
+\ifnum#2=0
+    \muxLR{mxlat}{6.24}{6.98}{0.36}{0.86}{black!10}{black!60}{MUX}
+\else
+    \muxLR{mxlat}{6.24}{6.98}{0.36}{0.86}{red!14}{red!70!black}{MUX}
+\fi
+
+% 1 KB 1W2R D-Latch (always active)
+\node[opact, minimum width=2.40cm, minimum height=1.70cm, fill=orange!11, draw=orange!65!black, line width=0.8pt] (latch) at (7.98,6.98) {%
+    \textbf{1\,KB 1W2R}\\[-1pt]
+    \textbf{D-Latch Acc.}\\[2pt]
+    {\tiny INT32 Accumulation}\\[-1pt]
+    {\tiny Split-MSB Clock Gate}%
+};
+
+% --- Attention-Only Sub-Blocks (generous gap between ores @ 5.62 and sm/lacc @ 8.30!) ---
+\ifnum#2=0
+    \node[opdim, minimum width=2.15cm, minimum height=0.98cm] (ores) at (5.62,2.65) {%
+        \textbf{8-Lane CSD}\\[-1pt]\textbf{$O$-Rescaler}\\[-1pt]{\tiny $O' = O \cdot 2^{\Delta m / 8}$}%
+    };
+    \node[opdim, minimum width=2.10cm, minimum height=1.12cm] (sm) at (8.30,2.65) {%
+        \textbf{Exp-Free Softmax}\\[-1pt]{\tiny 7 Thresh.\ (0 EXPU)}\\[-1pt]{\tiny No Score Spill}%
+    };
+    \node[opdim, minimum width=2.10cm, minimum height=0.92cm] (lacc) at (8.30,4.48) {%
+        \textbf{$\ell$-Accum \& $1/\ell$ LUT}\\[-1pt]{\tiny CSD $\ell$ / 32-Ent.\ LUT}%
+    };
+\else
+    \node[opact, minimum width=2.15cm, minimum height=0.98cm, fill=red!10, draw=red!72!black, line width=0.78pt] (ores) at (5.62,2.65) {%
+        \textbf{8-Lane CSD}\\[-1pt]\textbf{$O$-Rescaler}\\[-1pt]{\tiny $O' = O \cdot 2^{\Delta m / 8}$}%
+    };
+    \node[opact, minimum width=2.10cm, minimum height=1.12cm, fill=blue!10, draw=blue!68!black, line width=0.78pt] (sm) at (8.30,2.65) {%
+        \textbf{Exp-Free Softmax}\\[-1pt]{\tiny 7 Thresh.\ (0 EXPU)}\\[-1pt]{\tiny \textbf{\textcolor{blue!72!black}{No Score Spill}}}%
+    };
+    \node[opact, minimum width=2.10cm, minimum height=0.92cm, fill=blue!7, draw=blue!60!black, line width=0.75pt] (lacc) at (8.30,4.48) {%
+        \textbf{$\ell$-Accum \& $1/\ell$ LUT}\\[-1pt]{\tiny CSD $\ell$ / 32-Ent.\ LUT}%
+    };
+\fi
+
+% --- Right Cascade: Lazy FP16 Drain -> SFU/V-Trans (dim in b!) -> 1-Pass SLQ ---
+\node[opact, minimum width=2.04cm, minimum height=0.92cm, fill=orange!10, draw=orange!72!black, line width=0.78pt] (drain) at (11.02,7.55) {%
+    \textbf{Lazy FP16 Drain}\\[-1pt]
+    {\tiny \ifnum#2=0 Norm (RNE) \else $\times\,1/\ell$ (Last) + Norm \fi}%
+};
+
+\ifnum#2=0
+    \node[opact, minimum width=2.04cm, minimum height=1.08cm, fill=teal!10, draw=teal!65!black, line width=0.78pt] (sfu) at (11.02,5.68) {%
+        \textbf{In-Line SFU / $V$-Tr.}\\[-1pt]
+        {\tiny RMSNorm, RoPE, SwiGLU}\\[-1pt]
+        {\tiny \& $16{\times}16$ $V$-Transpose}%
+    };
+\else
+    \node[opdim, minimum width=2.04cm, minimum height=1.08cm] (sfu) at (11.02,5.68) {%
+        \textbf{In-Line SFU / $V$-Tr.}\\[-1pt]
+        {\tiny RMSNorm, RoPE, SwiGLU}\\[-1pt]
+        {\tiny \& $16{\times}16$ $V$-Transpose}%
+    };
+\fi
+
+\node[opact, minimum width=2.04cm, minimum height=0.95cm, fill=teal!12, draw=teal!65!black, line width=0.78pt] (slq) at (11.02,3.82) {%
+    \textbf{1-Pass SLQ}\\[-1pt]
+    {\tiny FP16 $\to$ Log8-FP4}\\[-1pt]
+    {\tiny 0 Mul / Div / Shift}%
+};
+
+% =============================================================================
+% DATAFLOW WIRING BY MODE (ZERO COLLISIONS, IDENTICAL IN BOTH PANELS)
+% =============================================================================
+\ifnum#2=0
+    % --- PANEL (a) WIRING: GEMM ACTIVE, ATTENTION DIMMED ---
+    \draw[wdim] (5.62,1.36) -- (5.62,2.16);
+    \draw[wdim] (ores.north) |- (mxlat_IN2);
+    \draw[wdim] (9.60,6.98) |- (sm.east);
+    \draw[wdim] (sm.west) -- (ores.east);
+    \draw[wdim] (sm.north) -- (lacc.south);
+    \draw[wdim] (lacc.east) -- (9.80,4.48) -- (9.80,7.32) -- (10.00,7.32);
+    \draw[wdim] (sm.south) -- (8.30,1.36);
+    \draw[wdim] (2.02,1.36) |- (mxact_IN2);
+    \draw[wdim] (1.20,1.36) |- (mxwt_IN2);
+    \draw[wdim] (drain.east) -- (12.30,7.55) -- (12.30,3.82) -- (slq.east);
+    \draw[wdim] (9.50,6.98) -- (9.50,8.42) -- (12.56,8.42) -- (12.56,1.95) -| (12.14,1.36);
+
+    % Active GEMM Path (vivid teal)
+    \draw[wgemm] (0.85,1.36) |- (mxwt_IN1);
+    \draw[wgemm] (1.60,1.36) |- (mxact_IN1);
+    \draw[wgemm] (mxwt_OUT) -- (3.00,7.65);
+    \draw[wgemm] (mxact_OUT) -- (3.00,6.42);
+    \draw[wgemm] (mac.east |- mxlat_IN1) -- (mxlat_IN1);
+    \draw[wgemm] (mxlat_OUT) -- (latch.west);
+    \draw[wgemm] (latch.east) -- (9.50,6.98) |- (10.00,7.74);
+    \draw[wgemm] (drain.south) -- (sfu.north);
+    \draw[wgemm] (sfu.south) -- (slq.north);
+    \draw[wgemm] (slq.south) -- (11.02,1.36);
+    \node[font=\tiny\bfseries, text=teal!68!black, fill=white, inner sep=1pt] at (11.02,2.38) {Log8-FP4};
+
+\else
+    % --- PANEL (b) WIRING: 4-PHASE EXP-FREE FLASHATTENTION ---
+    \draw[wdim] (drain.south) -- (sfu.north);
+    \draw[wdim] (sfu.south) -- (slq.north);
+
+    % Phase 1 (Blue): SRAM(Q, K) -> MAC -> D-Latch -> S (x=9.60 outside lacc!) -> Softmax -> l-Accum & 1/l -> Drain
+    \draw[wscore] (0.82,1.36) |- (mxwt_IN1);
+    \draw[wscore] (1.60,1.36) |- (mxact_IN1);
+    \draw[wscore] (mxwt_OUT) -- (3.00,7.65);
+    \draw[wscore] (mxact_OUT) -- (3.00,6.42);
+    \draw[wscore] (mac.east |- mxlat_IN1) -- (mxlat_IN1);
+    \draw[wscore] (mxlat_OUT) -- (latch.west);
+    \draw[wscoren] (latch.east) -- (9.60,6.98);
+    \fill[black] (9.50,6.98) circle (1.4pt);
+    \fill[black] (9.60,6.98) circle (1.4pt);
+    \draw[wscore] (9.60,6.98) |- (sm.east);
+    \node[font=\tiny\bfseries, text=blue!72!black, fill=white, inner sep=1pt] at (9.60,5.65) {$S$};
+    \draw[wscore] (sm.north) -- (lacc.south);
+    \draw[wscore] (lacc.east) -- (9.80,4.48) -- (9.80,7.32) -- (10.00,7.32);
+    \node[font=\tiny\bfseries, text=blue!72!black, anchor=west] at (9.82,6.42) {$1/\ell$};
+
+    % P_tile from Softmax -> On-Chip SRAM (zero DRAM spill)
+    \draw[wscore] (sm.south) -- (8.30,1.36);
+    \node[font=\tiny\bfseries, text=blue!72!black, fill=white, inner sep=1pt] at (8.30,1.72) {$P$};
+
+    % Phase 2 (Red): SRAM(O_32b Rd) -> CSD O-Rescaler (with \Delta m in wide gap) -> Pre-Load MUX
+    \draw[wresc] (5.62,1.36) -- (5.62,2.16);
+    \draw[wresc] (sm.west) -- (ores.east);
+    \node[font=\tiny\bfseries, text=red!78!black, fill=white, inner sep=1pt, anchor=south] at (6.97,2.70) {$\Delta m$};
+    \draw[wresc] (ores.north) |- (mxlat_IN2);
+    \node[font=\tiny\bfseries, text=red!78!black, fill=white, inner sep=1pt] at (5.62,5.20) {$O'_{32\mathrm{b}}$};
+
+    % Phase 3 (Teal): SRAM(P, V^T) -> MAC
+    \draw[wquant] (2.02,1.36) |- (mxact_IN2);
+    \draw[wquant] (1.20,1.36) |- (mxwt_IN2);
+    \node[font=\tiny\bfseries, text=teal!68!black, fill=white, inner sep=1pt] at (1.20,3.15) {$V^\top$};
+    \node[font=\tiny\bfseries, text=teal!68!black, fill=white, inner sep=1pt] at (2.02,3.15) {$P$};
+
+    % Phase 4 (Orange): Conditional Drain
+    \draw[wnorm] (9.50,6.98) |- (10.00,7.74);
+    \draw[wnorm] (drain.east) -- (12.30,7.55) -- (12.30,3.82) -- (slq.east);
+    \draw[wnorm] (slq.south) -- (11.02,1.36);
+    \node[font=\tiny\bfseries, text=orange!82!black, fill=white, inner sep=1pt] at (11.02,2.38) {$O_{\text{attn}}$ (Last)};
+
+    % Raw O_32b bypass direct along x=12.56 -> SRAM
+    \draw[wnorm] (9.50,6.98) -- (9.50,8.42) -- (12.56,8.42) -- (12.56,1.95) -| (12.14,1.36);
+    \node[font=\tiny\bfseries, text=orange!82!black, fill=white, inner sep=1pt] at (11.02,8.42) {Raw $O_{32\mathrm{b}}$ (Interm.)};
+\fi
+
+\end{scope}
+}
+
+% Render Panel (a) GEMM & Panel (b) Attention side-by-side!
+\drawModePanel{0.0}{0}
+\drawModePanel{13.45}{1}
+
+% =============================================================================
+% COMPACT STREAM LEGEND BAR
+% =============================================================================
+\fill[black!10, draw=black!65, line width=0.65pt] (0.0,-0.82) rectangle (26.40,-0.16);
+\node[font=\scriptsize\bfseries, anchor=west] at (0.18,-0.49) {Operating Modes / Phases:};
+\draw[wgemm] (3.85,-0.49) -- (4.50,-0.49);
+\node[anchor=west, font=\scriptsize] at (4.56,-0.49) {GEMM / $P{\cdot}V^\top$ (Phase 3)};
+\draw[wscore] (8.65,-0.49) -- (9.30,-0.49);
+\node[anchor=west, font=\scriptsize] at (9.36,-0.49) {Phase 1 ($QK^\top$ + Exp-Free SM + $1/\ell$)};
+\draw[wresc] (14.40,-0.49) -- (15.05,-0.49);
+\node[anchor=west, font=\scriptsize] at (15.11,-0.49) {Phase 2 ($O_{32\mathrm{b}}$ CSD Pre-Load)};
+\draw[wnorm] (19.35,-0.49) -- (20.00,-0.49);
+\node[anchor=west, font=\scriptsize] at (20.06,-0.49) {Phase 4 (Cond.\ Drain)};
+\fill[black!5, draw=black!32, line width=0.55pt] (23.35,-0.63) rectangle (23.85,-0.35);
+\node[anchor=west, font=\scriptsize] at (23.92,-0.49) {Inactive Unit};
+
+\end{tikzpicture}
+\end{document}

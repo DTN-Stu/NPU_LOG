@@ -50,6 +50,7 @@ module log8llm_core #(
 
     input  logic [NUM_LANES_P-1:0]              lane_mask_i,          // Active lane mask
     input  logic [SLOT_AW-1:0]                  acc_slot_idx_i,       // Target accumulator slot 0..15
+    input  logic [2:0]                          pv_k_idx_i,           // Current P*V k-block index (B_K > 16)
     input  logic                                mac_allow_i,          // Credit-based Stage-1A pacing
     output logic                                mac_fire_o,           // Stage-1A fire pulse to Tile FSM
 
@@ -100,8 +101,17 @@ module log8llm_core #(
     assign act_ready_o = all_wt_valid && !preload_en_i && mac_allow_i;
     assign wt_ready_o  = {NUM_LANES_P{act_valid_i && !preload_en_i && mac_allow_i}};
 
-    // Bonus C3: Skip P*V MAC & D-Latch write when e_P < threshold (67-78% skipped, lossless)
-    wire signed [7:0] act_exp = signed'(act_data_i[71:64]);
+    // On-the-fly 8-bit p_blk scale patch for multi-block FlashAttention (B_K = 32/64/128)
+    logic signed [10:0] pv_p_dm;
+    wire signed [11:0]  act_exp_patched_raw = $signed({{4{act_data_i[71]}}, act_data_i[71:64]}) +
+                                              $signed({pv_p_dm[10], pv_p_dm});
+    wire signed [7:0]   act_exp = !is_attn_pv ? signed'(act_data_i[71:64]) :
+                                  (act_exp_patched_raw < -12'sd128) ? 8'sh80 :
+                                  (act_exp_patched_raw >  12'sd127) ? 8'sd127 :
+                                                                      act_exp_patched_raw[7:0];
+    wire [PKT_W-1:0]    act_data_eff = is_attn_pv ? {act_exp, act_data_i[63:0]} : act_data_i;
+
+    // Bonus C3: Skip P*V MAC & D-Latch write when e_P < threshold (lossless power gating)
     wire ep_underflow_skip    = is_attn_pv && cfg_ep_skip_en_i && (act_exp < cfg_ep_skip_th_i);
 
     wire [NUM_LANES_P-1:0] mac_lane_valid = (mac_fire && !ep_underflow_skip) ? lane_mask_i : '0;
@@ -124,7 +134,7 @@ module log8llm_core #(
         .reset_n             (rst_n),
         .lane_valid_i        (mac_lane_valid),
         .lane_acc_idx_i      (acc_slot_idx_i),
-        .act_broadcast_i     (act_data_i),
+        .act_broadcast_i     (act_data_eff),
         .wt_in_i             (wt_data_i),
         .effective_old_res_i (old_res),
         .lane_valid_q1_o     (lane_valid_q1),
@@ -250,6 +260,7 @@ module log8llm_core #(
     assign p_tile_empty_o = sm_block_empty;
 
     // Align query_idx & rescale sideband from softmax lat-1 -> lat-2 for l_accumulator
+    logic               sm_blk_vld_l1_q;
     logic [SLOT_AW-1:0] sm_q_l1_q, sm_q_l2_q;
     logic               sm_row_start_l2_q;
     logic               sm_resc_valid_l2_q;
@@ -258,6 +269,7 @@ module log8llm_core #(
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
+            sm_blk_vld_l1_q    <= 1'b0;
             sm_q_l1_q          <= '0;
             sm_q_l2_q          <= '0;
             sm_row_start_l2_q  <= 1'b0;
@@ -265,6 +277,7 @@ module log8llm_core #(
             sm_resc_q_l2_q     <= 8'sd0;
             sm_resc_r_l2_q     <= 3'd0;
         end else begin
+            sm_blk_vld_l1_q    <= softmax_in_valid;
             sm_q_l1_q          <= drain_slot_d1_q;
             sm_q_l2_q          <= sm_q_l1_q;
             sm_row_start_l2_q  <= sm_row_start_l1;
@@ -283,10 +296,15 @@ module log8llm_core #(
         .clk             (clk),
         .rst_n           (rst_n),
         .tile_clear_i    (attn_tile_clear_i || attn_clear_i),
+        .qk_sub_valid_i  (sm_blk_vld_l1_q),
+        .qk_sub_query_i  (sm_q_l1_q),
         .resc_valid_i    (sm_resc_valid_l1),
         .resc_query_i    (sm_q_l1_q),
         .resc_q_i        (sm_resc_q_l1),
         .resc_r_i        (sm_resc_r_l1),
+        .pv_query_i      (acc_slot_idx_i),
+        .pv_k_idx_i      (pv_k_idx_i),
+        .pv_p_dm_o       (pv_p_dm),
         .preload_en_i    (preload_en_i),
         .rd_data_i       (preload_rd_data_i),
         .rd_valid_i      (preload_rd_valid_i),

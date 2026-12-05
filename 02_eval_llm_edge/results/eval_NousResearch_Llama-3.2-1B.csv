@@ -1,0 +1,8 @@
+model,config,ppl_wikitext2,ppl_c4
+NousResearch/Llama-3.2-1B,fp16,9.757,13.715
+NousResearch/Llama-3.2-1B,mxfp4_g32_floor,54.84,82.265
+NousResearch/Llama-3.2-1B,mxfp4_g16_floor,48.28,74.589
+NousResearch/Llama-3.2-1B,mxfp4_g16_ceil,30.473,48.573
+NousResearch/Llama-3.2-1B,nvfp4_no_fp32,16.562,24.918
+NousResearch/Llama-3.2-1B,nvfp4,15.488,23.272
+NousResearch/Llama-3.2-1B,log8_fp4_expfree,16.412,25.055

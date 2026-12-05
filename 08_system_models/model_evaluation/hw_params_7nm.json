@@ -44,10 +44,11 @@
       "power_mw": 7.12,
       "notes": "Scaled linearly from 5.932 mW @ 500 MHz to 600 MHz"
     },
-    "int8_int32_ff": {
+    "fp8_e4m3_fp32_ff": {
       "status": "placeholder_pending_syn",
-      "area_um2": 14500.0,
-      "power_mw": 11.50
+      "area_um2": 21000.0,
+      "power_mw": 16.50,
+      "notes": "256x FP8-E4M3 MAC + FP32 FF accumulator (Zero-Shot PTQ)"
     },
     "fp16_fp32_ff": {
       "status": "placeholder_pending_syn",
@@ -70,11 +71,12 @@
       "latency_cycles": 2,
       "notes": "17 mul, 16 barrel shifters, 1 LUT"
     },
-    "int8_dyn_quantizer": {
+    "fp8_dyn_quantizer": {
       "status": "placeholder_pending_syn",
-      "area_um2": 1800.0,
-      "power_mw": 1.40,
-      "latency_cycles": 2
+      "area_um2": 2100.0,
+      "power_mw": 1.60,
+      "latency_cycles": 2,
+      "notes": "16-lane FP16 -> FP8-E4M3 1-pass streaming quantizer"
     }
   },
   "softmax_units_16lane": {
@@ -98,21 +100,22 @@
       "area_um2": 6500.0,
       "power_mw": 1.35,
       "lanes": 8,
-      "notes": "Power scaled linearly from 1.126 mW @ 500 MHz to 600 MHz"
-    },
-    "fp16_unfused_sfu": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 9200.0,
-      "power_mw": 2.40,
-      "lanes": 8
+      "notes": "Shared Iso-SFU across all 4 baselines (power scaled linearly from 1.126 mW @ 500 MHz to 600 MHz)"
     }
   },
   "uncore_and_timing": {
-    "status": "placeholder_pending_syn",
+    "status": "calibrated_verilator_rtl",
     "interconnect_dma_ctrl_mw": 8.50,
+    "dma_efficiency": 0.88,
     "tile_overhead_cycles": 12,
     "pingpong_prologue_epilogue_cycles": 24,
-    "cpu_dv_irq_stall_cycles": 24
+    "cpu_dv_irq_stall_cycles": 24,
+    "sfu_rmsnorm_cyc_per_vec_pass": 11.0,
+    "sfu_rmsnorm_token_overhead_cycles": 25,
+    "sfu_elem_cyc_per_vec": 4.0,
+    "attn_bk": 64,
+    "attn_blk_csr_overhead_cycles": 120,
+    "ep_skip_cycle_mode": false
   },
   "ep_skip_rates": {
     "status": "placeholder_pending_eval",
@@ -137,27 +140,27 @@
     }
   },
   "rtl_calibration_targets": {
-    "status": "placeholder_pending_rtl_log",
+    "status": "measured_verilator_5_032",
     "tb_log8llm_full_layer": {
       "freq_hz": 500000000,
       "dram_bw_gbps": 25.6,
       "prefill_m64_nkv64": {
-        "0_RMSNorm": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "1_QKV_RoPE_VTrans": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "2_Attention": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "3_Oproj_Res1": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "4_FFN_GateUp_SwiGLU": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "5_Down_Res2": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "TOTAL": {"cycles": null, "dram_bytes": null, "tcdm_words": null}
+        "0_RMSNorm": {"cycles": 93058, "dram_bytes": 2304, "tcdm_words": null},
+        "1_QKV_RoPE_VTrans": {"cycles": 114142, "dram_bytes": 304128, "tcdm_words": null},
+        "2_Attention": {"cycles": 16460, "dram_bytes": 46080, "tcdm_words": null},
+        "3_Oproj_Res1": {"cycles": 69162, "dram_bytes": 239616, "tcdm_words": null},
+        "4_FFN_GateUp_SwiGLU": {"cycles": 435522, "dram_bytes": 1198080, "tcdm_words": null},
+        "5_Down_Res2": {"cycles": 203644, "dram_bytes": 571392, "tcdm_words": null},
+        "TOTAL": {"cycles": 931988, "dram_bytes": 2361600, "tcdm_words": null}
       },
       "decode_m1_nkv256": {
-        "0_RMSNorm": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "1_QKV_RoPE_VTrans": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "2_Attention": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "3_Oproj_Res1": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "4_FFN_GateUp_SwiGLU": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "5_Down_Res2": {"cycles": null, "dram_bytes": null, "tcdm_words": null},
-        "TOTAL": {"cycles": null, "dram_bytes": null, "tcdm_words": null}
+        "0_RMSNorm": {"cycles": 1582, "dram_bytes": 2304, "tcdm_words": null},
+        "1_QKV_RoPE_VTrans": {"cycles": 5901, "dram_bytes": 223744, "tcdm_words": null},
+        "2_Attention": {"cycles": 3380, "dram_bytes": 37632, "tcdm_words": null},
+        "3_Oproj_Res1": {"cycles": 3675, "dram_bytes": 149248, "tcdm_words": null},
+        "4_FFN_GateUp_SwiGLU": {"cycles": 19722, "dram_bytes": 890624, "tcdm_words": null},
+        "5_Down_Res2": {"cycles": 9817, "dram_bytes": 445696, "tcdm_words": null},
+        "TOTAL": {"cycles": 44077, "dram_bytes": 1749248, "tcdm_words": null}
       }
     },
     "tb_log8llm_llm_bench": {

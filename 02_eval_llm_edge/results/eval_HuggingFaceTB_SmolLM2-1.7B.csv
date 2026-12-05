@@ -1,0 +1,8 @@
+model,config,ppl_wikitext2,ppl_c4
+HuggingFaceTB/SmolLM2-1.7B,fp16,8.111,12.954
+HuggingFaceTB/SmolLM2-1.7B,mxfp4_g32_floor,170.978,189.331
+HuggingFaceTB/SmolLM2-1.7B,mxfp4_g16_floor,188.844,194.079
+HuggingFaceTB/SmolLM2-1.7B,mxfp4_g16_ceil,33.226,54.152
+HuggingFaceTB/SmolLM2-1.7B,nvfp4_no_fp32,10.832,16.843
+HuggingFaceTB/SmolLM2-1.7B,nvfp4,10.844,16.918
+HuggingFaceTB/SmolLM2-1.7B,log8_fp4_expfree,11.884,18.829

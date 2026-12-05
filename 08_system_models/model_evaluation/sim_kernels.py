@@ -108,22 +108,22 @@ def _finalize_energies(stats: OpStats, arch: ArchConfig, mac_active_cycles: floa
 
 def _optimal_3d_gemm_tiling(
     M: int, K: int, N: int, w_b: float, a_b: float, arch: ArchConfig
-) -> Tuple[float, float, float, float, int]:
-    """Iso-SRAM optimal 3D blocking (M_t, N_t, K_t) under 288 KB SRAM budget.
+) -> Tuple[float, float, float, float, int, float]:
+    """Iso-SRAM optimal 3D blocking (M_t, N_t, K_t) under Cluster-Split (addr[18]) 288 KB TCDM.
 
-    Uses fixed double-buffering reservation (db_mult = 2) across all configs so
-    Log8_Seq vs Log8_PingPong isolates DMA || Compute overlap without altering tiling.
-    Returns (dram_w, dram_a, sram_rd_in, sram_wr_in, num_tiles).
+    Enforces per-cluster SRAM budget (Cluster A = 144 KB, Cluster B = 144 KB) for
+    ping-pong double buffering, and accounts for K-Split O_32b preload/drain cycles.
+    Returns (dram_w, dram_a, sram_rd_in, sram_wr_in, num_tiles, o32_cycles).
     """
-    usable_sram = float(max(32768, arch.sram_bytes - 8192))
-    db_mult = 2.0
+    cluster_sram = float(max(16384, (arch.sram_bytes // 2) - 4096))
+    usable_sram = 2.0 * cluster_sram
     lane_blk = 16
 
     w_total = K * N * w_b
     a_total = M * K * a_b
 
-    # Candidate 0: Both matrices fit entirely inside usable_sram
-    if w_total + a_total <= usable_sram:
+    # Candidate 0: Both matrices fit inside one 140 KB cluster (single-pass DMA)
+    if w_total + a_total <= cluster_sram:
         dram_w = w_total
         dram_a = a_total
         num_m_tiles = math.ceil(M / min(M, lane_blk))
@@ -133,28 +133,28 @@ def _optimal_3d_gemm_tiling(
         else:
             sram_rd_in = a_total * num_n_tiles + w_total
         num_tiles = max(1, num_m_tiles * num_n_tiles)
-        return dram_w, dram_a, sram_rd_in, dram_w + dram_a, num_tiles
+        return dram_w, dram_a, sram_rd_in, dram_w + dram_a, num_tiles, 0.0
 
-    candidates = []  # (total_dram, sram_rd_in, dram_w, dram_a, num_tiles)
+    candidates = []  # (total_dram, sram_rd_in, dram_w, dram_a, num_tiles, o32_cycles)
 
-    # Family 1: N-outer (Weight-stationary, full K)
+    # Family 1: N-outer (Weight-stationary, full K, ping-pong across Cluster A/B)
     m_unit = min(M, lane_blk)
     n_unit = min(N, lane_blk)
-    a_stream_buf = db_mult * (m_unit * K * a_b)
-    if a_stream_buf < usable_sram and (n_unit * K * w_b) <= (usable_sram - a_stream_buf):
-        w_buf = usable_sram - a_stream_buf
+    a_stream_buf = m_unit * K * a_b
+    if a_stream_buf < cluster_sram and (n_unit * K * w_b) <= (cluster_sram - a_stream_buf):
+        w_buf = cluster_sram - a_stream_buf
         cols_per_sub = min(N, max(n_unit, lane_blk * max(1, int(w_buf // max(1.0, lane_blk * K * w_b)))))
         num_n = math.ceil(N / cols_per_sub)
         num_m = math.ceil(M / m_unit)
         dw = w_total
         da = a_total * num_n
         srd = dw * num_m + da
-        candidates.append((dw + da, srd, dw, da, max(1, num_n * num_m)))
+        candidates.append((dw + da, srd, dw, da, max(1, num_n * num_m), 0.0))
 
-    # Family 2: M-outer (Activation-stationary, full K)
-    w_stream_buf = db_mult * (n_unit * K * w_b)
-    if w_stream_buf < usable_sram and (m_unit * K * a_b) <= (usable_sram - w_stream_buf):
-        a_buf = usable_sram - w_stream_buf
+    # Family 2: M-outer (Activation-stationary, full K, ping-pong across Cluster A/B)
+    w_stream_buf = n_unit * K * w_b
+    if w_stream_buf < cluster_sram and (m_unit * K * a_b) <= (cluster_sram - w_stream_buf):
+        a_buf = cluster_sram - w_stream_buf
         if M >= lane_blk:
             rows_per_sub = min(M, max(lane_blk, lane_blk * max(1, int(a_buf // max(1.0, lane_blk * K * a_b)))))
         else:
@@ -164,9 +164,9 @@ def _optimal_3d_gemm_tiling(
         dw = w_total * num_m
         da = a_total
         srd = da * num_n + dw
-        candidates.append((dw + da, srd, dw, da, max(1, num_m * num_n)))
+        candidates.append((dw + da, srd, dw, da, max(1, num_m * num_n), 0.0))
 
-    # Family 3: 3D Output-Stationary K-Split Blocking (M_t, N_t, K_t)
+    # Family 3: 3D Output-Stationary K-Split Blocking (M_t, N_t, K_t) under per-cluster budget
     m_cands = sorted(set([min(M, v) for v in (16, 32, 48, 64, 96, 128, 160, 192, 256, 384, 512) if v <= M] + [M]))
     n_cands = sorted(set([min(N, v) for v in (16, 32, 48, 64, 96, 128, 160, 192, 256, 384, 512) if v <= N] + [N]))
     k_cands = sorted(set([min(K, v) for v in (64, 128, 256, 512, 1024, 2048) if v <= K] + [K]))
@@ -175,34 +175,39 @@ def _optimal_3d_gemm_tiling(
         for nt in n_cands:
             for kt in k_cands:
                 o_buf = (mt * nt * 4.0) if (kt < K and (mt > 16 or nt > 16)) else 0.0
-                in_buf = db_mult * (mt * kt * a_b + kt * nt * w_b)
-                if o_buf + in_buf <= usable_sram:
+                if o_buf > cluster_sram * 0.5:
+                    continue
+                in_buf_per_cluster = mt * kt * a_b + kt * nt * w_b
+                if o_buf + in_buf_per_cluster <= cluster_sram:
                     num_m = math.ceil(M / mt)
                     num_n = math.ceil(N / nt)
                     num_k = math.ceil(K / kt)
                     dw = w_total * num_m
                     da = a_total * num_n
                     o_rmw = (2.0 * M * N * 4.0 * max(0, num_k - 1)) if o_buf > 0.0 else 0.0
+                    # K-Split O_32b preload (2 cyc/slot) + drain (2 cyc/slot) across 16-lane slices
+                    o32_cyc = (
+                        4.0 * math.ceil(M / 16.0) * math.ceil(N / 16.0) * min(16, M) * max(0, num_k - 1)
+                        if o_buf > 0.0 else 0.0
+                    )
                     srd = dw * math.ceil(mt / 16.0) + da * math.ceil(nt / 16.0) + o_rmw
-                    candidates.append((dw + da, srd, dw, da, max(1, num_m * num_n * num_k)))
+                    candidates.append((dw + da, srd, dw, da, max(1, num_m * num_n * num_k), o32_cyc))
 
     if not candidates:
         mt = m_unit
         nt = n_unit
-        kt = min(K, max(16, int(usable_sram // max(1.0, db_mult * (mt * a_b + nt * w_b)))))
+        kt = min(K, max(16, int(cluster_sram // max(1.0, mt * a_b + nt * w_b))))
         num_m = math.ceil(M / mt)
         num_n = math.ceil(N / nt)
         num_k = math.ceil(K / kt)
         dw = w_total * num_m
         da = a_total * num_n
         srd = dw + da
-        candidates.append((dw + da, srd, dw, da, max(1, num_m * num_n * num_k)))
+        candidates.append((dw + da, srd, dw, da, max(1, num_m * num_n * num_k), 0.0))
 
-    _, _, dram_w, dram_a, num_tiles = min(candidates, key=lambda c: (c[0], c[1]))
-    sram_wr_in = dram_w + dram_a
-    # Recompute exact sram_rd_in of the chosen best candidate
     best = min(candidates, key=lambda c: (c[0], c[1]))
-    return best[2], best[3], best[1], sram_wr_in, best[4]
+    sram_wr_in = best[2] + best[3]
+    return best[2], best[3], best[1], sram_wr_in, best[4], best[5]
 
 
 def sim_gemm(
@@ -218,32 +223,35 @@ def sim_gemm(
     macs = M * K * N
     mac_cycles = math.ceil(macs / arch.macs_per_cycle)
 
-    dram_w, dram_a, sram_rd_in, sram_wr_in, num_tiles = _optimal_3d_gemm_tiling(
+    dram_w, dram_a, sram_rd_in, sram_wr_in, num_tiles, o32_cycles = _optimal_3d_gemm_tiling(
         M, K, N, arch.w_bytes, arch.a_bytes, arch
     )
 
     out_elem_bytes = arch.a_bytes if quantize_out else 2.0
     dram_wr_out = M * N * out_elem_bytes
 
-    # Fair 1-pass streaming quantization: no 2-pass SRAM penalty for NVFP4/INT8,
+    # Fair 1-pass streaming quantization: no 2-pass SRAM penalty for NVFP4/FP8,
     # only the streaming quantizer hardware energy/latency when quantize_out=True.
     quant_cycles = math.ceil((M * N) / 16.0) if (quantize_out and arch.quant_power_mw > 0) else 0
     sram_wr_out = M * N * out_elem_bytes
     # If unfused and followed by SFU, SFU will read FP16 separately in sim_sfu_op.
     sram_rd_out = 0.0
 
-    # When fused_with_sfu=True (e.g., Log8LLM gate/up -> SwiGLU), the intermediate GEMM
+    # When fused_with_sfu=True (e.g., Log8LLM up_proj -> SwiGLU), the intermediate GEMM
     # output flows through the on-chip skid FIFO to SFU without TCDM writeback.
     if fused_with_sfu and arch.fused_sfu:
         sram_wr_out = 0.0
         dram_wr_out = 0.0
 
-    compute_cycles = mac_cycles + num_tiles * arch.tile_overhead_cycles + (
-        arch.quant_latency_cycles if quant_cycles > 0 else 0
+    compute_cycles = (
+        mac_cycles
+        + o32_cycles
+        + num_tiles * arch.tile_overhead_cycles
+        + (arch.quant_latency_cycles if quant_cycles > 0 else 0)
     )
     dram_rd_bytes = dram_w + dram_a
     total_dram = dram_rd_bytes + dram_wr_out
-    dma_cycles = total_dram / arch.dram_bytes_per_cycle
+    dma_cycles = total_dram / arch.dram_eff_bytes_per_cycle
 
     if arch.has_pingpong:
         total_cycles = arch.pingpong_prologue_epilogue_cycles + max(compute_cycles, dma_cycles)
@@ -271,16 +279,20 @@ def sim_gemm(
 
 
 def sim_attention_unfused(
-    M_q: int, N_kv: int, model: LLMProfile, arch: ArchConfig, is_decode: bool = False
+    M_q: int, N_kv: int, model: LLMProfile, arch: ArchConfig, is_decode: bool = False, causal: bool = True
 ) -> OpStats:
     """Simulate Unfused Attention (QK^T -> SoftEx 3-Pass Softmax -> P*V) with Fair GQA."""
     hq = model.num_q_heads
     hkv = model.num_kv_heads
     dh = model.head_dim
 
-    # 1. QK^T and P*V MAC cycles
-    qk_macs = hq * M_q * N_kv * dh
-    pv_macs = hq * M_q * N_kv * dh
+    num_q_tiles = max(1, math.ceil(M_q / 16.0))
+    use_causal = causal and (not is_decode) and (M_q == N_kv)
+    causal_frac = ((num_q_tiles + 1) / (2.0 * num_q_tiles)) if use_causal else 1.0
+
+    # 1. QK^T and P*V MAC cycles (causal upper-triangular block mask in Prefill)
+    qk_macs = hq * M_q * N_kv * dh * causal_frac
+    pv_macs = hq * M_q * N_kv * dh * causal_frac
     qk_cycles = math.ceil(qk_macs / arch.macs_per_cycle)
     pv_cycles = math.ceil(pv_macs / arch.macs_per_cycle)
 
@@ -291,8 +303,8 @@ def sim_attention_unfused(
     o_bytes = hq * M_q * dh * arch.a_bytes
 
     # 3. Unfused S (FP16) & P (arch.a_bytes) materialization + Iso-SRAM 288 KB spill
-    s_per_head = M_q * N_kv * 2.0
-    p_per_head = M_q * N_kv * arch.a_bytes
+    s_per_head = M_q * N_kv * causal_frac * 2.0
+    p_per_head = M_q * N_kv * causal_frac * arch.a_bytes
     sram_s_cap = float(arch.sram_bytes - 32 * 1024)  # 256 KB available for score matrix
 
     # S spill: write S to DRAM after QK^T, read S twice for SoftEx Pass 1 & Pass 2
@@ -322,14 +334,14 @@ def sim_attention_unfused(
     sram_rd += dram_s_wr + dram_p_wr
     sram_wr += dram_s_rd + dram_p_rd
 
-    # SoftEx 16-lane cycles: 2 passes over N_kv + Newton-Raphson reciprocal latency
-    softex_cycles = hq * M_q * (2 * math.ceil(N_kv / 16.0) + arch.softmax_nr_div_cycles)
+    # SoftEx 16-lane cycles: 2 passes over active N_kv + Newton-Raphson reciprocal latency
+    softex_cycles = hq * M_q * (2 * math.ceil((N_kv * causal_frac) / 16.0) + arch.softmax_nr_div_cycles)
     quant_cycles = math.ceil((hq * M_q * dh) / 16.0) if arch.quant_power_mw > 0 else 0
 
     compute_cycles = qk_cycles + softex_cycles + pv_cycles + 3 * hq * arch.tile_overhead_cycles
     dram_rd = q_bytes + k_bytes + v_bytes + dram_s_rd + dram_p_rd
     dram_wr = o_bytes + dram_s_wr + dram_p_wr
-    dma_cycles = (dram_rd + dram_wr) / arch.dram_bytes_per_cycle
+    dma_cycles = (dram_rd + dram_wr) / arch.dram_eff_bytes_per_cycle
 
     if arch.has_pingpong:
         total_cycles = arch.pingpong_prologue_epilogue_cycles + max(compute_cycles, dma_cycles)
@@ -357,20 +369,33 @@ def sim_attention_unfused(
 
 
 def sim_attention_log8_flash(
-    M_q: int, N_kv: int, model: LLMProfile, arch: ArchConfig, is_decode: bool = False
+    M_q: int, N_kv: int, model: LLMProfile, arch: ArchConfig, is_decode: bool = False, causal: bool = True
 ) -> OpStats:
-    """Simulate Log8LLM Exp-Free FlashAttention [C3] with Auto-dv and e_P Skip."""
+    """Simulate Log8LLM Exp-Free FlashAttention [C3] with Auto-dv, O_32b Preload/Drain, and e_P Skip."""
     hq = model.num_q_heads
     hkv = model.num_kv_heads
     dh = model.head_dim
 
+    num_q_tiles = max(1, math.ceil(M_q / 16.0))
+    use_causal = causal and (not is_decode) and (M_q == N_kv)
+    causal_frac = ((num_q_tiles + 1) / (2.0 * num_q_tiles)) if use_causal else 1.0
+
     skip_rate = arch.get_ep_skip_rate(N_kv, is_decode)
     pv_keep = 1.0 - skip_rate
 
-    qk_macs = hq * M_q * N_kv * dh
-    pv_macs = hq * M_q * N_kv * dh * pv_keep
+    qk_macs = hq * M_q * N_kv * dh * causal_frac
+    pv_macs_full = hq * M_q * N_kv * dh * causal_frac
     qk_cycles = math.ceil(qk_macs / arch.macs_per_cycle)
-    pv_cycles = math.ceil(pv_macs / arch.macs_per_cycle)
+    pv_cycles_full = math.ceil(pv_macs_full / arch.macs_per_cycle)
+
+    # Current RTL (log8llm_core.sv:105-107): ep_underflow_skip gates mac_lane_valid
+    # (dynamic MAC energy only; 0 cycle skip and 0 TCDM read skip unless FSM block-skip is enabled).
+    if arch.ep_skip_cycle_mode:
+        pv_cycles = math.ceil(pv_cycles_full * pv_keep)
+        sram_keep = pv_keep
+    else:
+        pv_cycles = pv_cycles_full
+        sram_keep = 1.0
 
     # Fair GQA DRAM reads: K and V read only num_kv_heads times; zero S/P DRAM spill!
     q_bytes = hq * M_q * dh * arch.a_bytes
@@ -378,45 +403,58 @@ def sim_attention_log8_flash(
     v_bytes = hkv * N_kv * dh * arch.kv_bytes
     o_bytes = hq * M_q * dh * arch.a_bytes
 
-    # Exp-Free Softmax [C3] runs inline on QK^T drain: 16-lane log-domain req + 1/l norm
-    num_kv_blks = max(1, math.ceil(N_kv / 16.0))
+    bk = max(16, arch.attn_bk)
+    num_kv_blks = max(1, math.ceil(N_kv / float(bk)))
     num_dv = max(1, math.ceil(dh / 16.0))
-    softmax_cycles = hq * M_q * (num_kv_blks + arch.softmax_nr_div_cycles)
+    gqa_groups = hkv if is_decode else hq
+    m_r = model.gqa_ratio if is_decode else min(16, M_q)
+
+    # Active (gqa_group, q_tile, kv_blk) block launches
+    total_blk_launches = gqa_groups * num_q_tiles * num_kv_blks * causal_frac
+    rescaled_blks = max(0.0, total_blk_launches - gqa_groups * num_q_tiles)
+
+    # Exp-Free Softmax [C3] runs inline on QK^T drain: 16-lane log-domain req + final 1/l norm
+    softmax_cycles = hq * M_q * (math.ceil((N_kv * causal_frac) / 16.0) + arch.softmax_nr_div_cycles)
+
+    # O_32b Pre-load (ST_PRELOAD, 2 cyc/slot) + Save (ST_O32_DRAIN, 2 cyc/slot) across all dv slices
+    o32_preload_drain_cycles = rescaled_blks * (4.0 * m_r * num_dv) * sram_keep
 
     # TCDM traffic:
     #   - 0 bytes for S!
-    #   - P_tile (0.5625 B/elem) written after QK^T and read back by PV (0.5625 B/elem for kept blocks)
+    #   - P_tile (0.5625 B/elem) written after QK^T and read back by PV
     #   - Auto-dv O_32b (4 B/elem) preload/save across kv_blk > 0 slices
-    p_bytes = hq * M_q * N_kv * arch.a_bytes
-    o32_rescal_bytes = hq * M_q * dh * 4.0 * max(0, num_kv_blks - 1) * pv_keep
+    p_bytes = hq * M_q * N_kv * causal_frac * arch.a_bytes
+    o32_rescal_bytes = rescaled_blks * (m_r * dh * 4.0) * sram_keep
 
     sram_wr = q_bytes + k_bytes + v_bytes + p_bytes + o32_rescal_bytes + o_bytes
     sram_rd = (
         q_bytes
-        + hq * (N_kv * dh * arch.kv_bytes)
-        + hq * (N_kv * dh * arch.kv_bytes) * pv_keep
-        + p_bytes * pv_keep
+        + hq * (N_kv * dh * causal_frac * arch.kv_bytes)
+        + hq * (N_kv * dh * causal_frac * arch.kv_bytes) * sram_keep
+        + p_bytes * sram_keep
         + o32_rescal_bytes
     )
 
     # CPU stall only when auto_dv=False (ablation step)
-    num_q_tiles = max(1, math.ceil(M_q / 16.0))
-    gqa_groups = hkv if is_decode else hq
     dv_stall_cycles = (
-        0.0 if arch.auto_dv else gqa_groups * num_q_tiles * num_kv_blks * num_dv * arch.cpu_dv_irq_stall_cycles
+        0.0 if arch.auto_dv else total_blk_launches * num_dv * arch.cpu_dv_irq_stall_cycles
     )
+
+    # Per-block CSR/launch/drain overhead calibrated to log8llm_tile_fsm.sv
+    blk_csr_cycles = total_blk_launches * arch.attn_blk_csr_overhead_cycles
 
     quant_cycles = math.ceil((hq * M_q * dh) / 16.0)
     compute_cycles = (
         qk_cycles
         + pv_cycles
         + softmax_cycles
+        + o32_preload_drain_cycles
         + dv_stall_cycles
-        + gqa_groups * num_q_tiles * num_kv_blks * arch.tile_overhead_cycles
+        + blk_csr_cycles
     )
     dram_rd = q_bytes + k_bytes + v_bytes
     dram_wr = o_bytes
-    dma_cycles = (dram_rd + dram_wr) / arch.dram_bytes_per_cycle
+    dma_cycles = (dram_rd + dram_wr) / arch.dram_eff_bytes_per_cycle
 
     if arch.has_pingpong:
         total_cycles = arch.pingpong_prologue_epilogue_cycles + max(compute_cycles, dma_cycles)
@@ -436,7 +474,7 @@ def sim_attention_log8_flash(
     return _finalize_energies(
         stats,
         arch,
-        mac_active_cycles=qk_cycles + pv_cycles,
+        mac_active_cycles=qk_cycles + pv_cycles_full * pv_keep,
         sfu_sm_active_cycles=softmax_cycles,
         sfu_sm_power_mw=arch.softmax_power_mw,
         quant_active_cycles=quant_cycles,
@@ -453,27 +491,54 @@ def sim_sfu_op(
     quantize_out: bool = True,
 ) -> OpStats:
     """Simulate SFU non-linear operations (RMSNorm, RoPE, Residual, SwiGLU)."""
-    elem_cycles = math.ceil((passes_read * M * dim) / arch.sfu_lanes)
+    nvecs = math.ceil(dim / 16.0)
+    if op_name.startswith("rmsnorm"):
+        # Multi-stage 8-lane Custom-FP20 SFU (chunk + tree-sum + rsqrt NR + scale)
+        elem_cycles = M * (
+            passes_read * nvecs * arch.sfu_rmsnorm_cyc_per_vec_pass
+            + arch.sfu_rmsnorm_token_overhead_cycles
+        )
+    else:
+        elem_cycles = math.ceil((M * dim) / 16.0) * arch.sfu_elem_cyc_per_vec
+
     quant_cycles = math.ceil((M * dim) / 16.0) if (quantize_out and arch.quant_power_mw > 0) else 0
 
+    # Activation TCDM capacity (one cluster minus reserve) for intermediate DRAM spill check
+    act_sram_cap = arch.sram_bytes * 0.45
+    out_bytes = (M * dim * arch.a_bytes) if quantize_out else (M * dim * 2.0)
+    in_b_bytes = M * dim * 2.0  # FP16 second operand (e.g., Gate in SwiGLU, X in Residual)
+
     if arch.fused_sfu and can_fuse:
-        # Fused via on-chip skid FIFO: 0 extra TCDM round-trips, only small tail latency
-        sram_rd = 0.0
-        sram_wr = (M * dim * arch.a_bytes) if quantize_out else (M * dim * 2.0)
-        dram_wr = sram_wr if op_name in ("res1", "res2") else 0.0
-        dram_rd = (M * dim * arch.a_bytes) if op_name in ("res1", "res2") else 0.0
-        compute_cycles = math.ceil(0.15 * elem_cycles) + arch.tile_overhead_cycles
+        # Fused via on-chip skid FIFO: primary operand A has 0 TCDM read,
+        # secondary operand B (for 2-input SwiGLU / Residual) still reads from TCDM/DRAM.
+        sram_rd = max(0, passes_read - 1) * in_b_bytes
+        sram_wr = out_bytes
+        dram_wr = out_bytes if (op_name in ("res1", "res2") or out_bytes > act_sram_cap) else 0.0
+        dram_rd = (
+            in_b_bytes
+            if (passes_read > 1 and (op_name in ("res1", "res2") or in_b_bytes > act_sram_cap))
+            else 0.0
+        )
+        compute_cycles = math.ceil(0.08 * elem_cycles) + arch.tile_overhead_cycles
     else:
         # Unfused (or entry RMSNorm): full TCDM read/write of FP16 intermediates
         sram_rd = passes_read * M * dim * 2.0
-        sram_wr = (M * dim * arch.a_bytes) if quantize_out else (M * dim * 2.0)
-        dram_rd = (M * dim * arch.a_bytes) if op_name in ("res1", "res2") else 0.0
-        dram_wr = sram_wr if op_name in ("res1", "res2") else 0.0
+        sram_wr = out_bytes
+        dram_wr = out_bytes if (op_name in ("res1", "res2") or out_bytes > act_sram_cap) else 0.0
+        if op_name.startswith("rmsnorm"):
+            # Gamma vector loaded once from DRAM per RMSNorm
+            dram_rd = nvecs * 4.0 * 9.0
+        else:
+            dram_rd = (
+                in_b_bytes
+                if (op_name in ("res1", "res2") or (passes_read > 1 and in_b_bytes > act_sram_cap))
+                else 0.0
+            )
         compute_cycles = elem_cycles + arch.tile_overhead_cycles + (
             arch.quant_latency_cycles if quant_cycles > 0 else 0
         )
 
-    dma_cycles = (dram_rd + dram_wr) / arch.dram_bytes_per_cycle
+    dma_cycles = (dram_rd + dram_wr) / arch.dram_eff_bytes_per_cycle
     total_cycles = (
         max(compute_cycles, dma_cycles) if (arch.has_pingpong and (dram_rd + dram_wr) > 0)
         else (compute_cycles + dma_cycles)

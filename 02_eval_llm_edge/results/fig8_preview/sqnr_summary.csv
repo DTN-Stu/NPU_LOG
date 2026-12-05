@@ -1,0 +1,5 @@
+format,mean_sqnr_db,median_sqnr_db,p10_sqnr_db,p90_sqnr_db,num_blocks
+mxfp4_g16_floor,19.034,18.954,16.620,21.503,10496
+mxfp4_g16_ceil,19.157,19.050,17.176,21.303,10496
+nvfp4,20.760,20.651,18.665,22.997,10496
+log8_fp4_csd,20.549,20.473,18.309,22.848,10496

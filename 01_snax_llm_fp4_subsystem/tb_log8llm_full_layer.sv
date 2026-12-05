@@ -314,17 +314,29 @@ module tb_log8llm_full_layer;
         input logic       fused_sfu_en,
         input logic [2:0] fused_sfu_op
     );
-        int k_blks     = K / 16;
-        int m_tile     = (M >= 16) ? 16 : M;
-        int num_m_blk  = (M + m_tile - 1) / m_tile;
-        // Max N-tiles per Cluster (~72 KB budget for W_sub)
-        int nt_per_sub = (N / 16 >= 8 && (k_blks * 8 <= 512)) ? 8 :
-                         (N / 16 >= 4 && (k_blks * 4 <= 512)) ? 4 :
-                         (N / 16 >= 2) ? 2 : 1;
-        int num_n_sub  = (N / 16) / nt_per_sub;
-        int w_sub_b    = nt_per_sub * k_blks * 16 * 9;
-        int x_tile_b   = m_tile * k_blks * 9;
-        int y_tile_b   = out_fp4 ? (nt_per_sub * m_tile * 9) : (nt_per_sub * m_tile * 4 * 9);
+        int k_blks      = K / 16;
+        int m_tile      = (M >= 16) ? 16 : M;
+        int num_m_blk   = (M + m_tile - 1) / m_tile;
+        // Max N-tiles per Cluster (~72 KB budget for W_sub; allows nt=16 for K=512, nt=4 for K=1536)
+        int nt_per_sub  = (N / 16 >= 16 && (k_blks * 16 <= 512)) ? 16 :
+                          (N / 16 >= 8  && (k_blks * 8  <= 512)) ? 8  :
+                          (N / 16 >= 4  && (k_blks * 4  <= 512)) ? 4  :
+                          (N / 16 >= 2) ? 2 : 1;
+        int num_n_sub   = (N / 16) / nt_per_sub;
+        int w_sub_b     = nt_per_sub * k_blks * 16 * 9;
+        int x_tile_b    = m_tile * k_blks * 9;
+        int x_all_b     = num_m_blk * x_tile_b;
+        int y_tile_b    = out_fp4 ? (nt_per_sub * m_tile * 9) : (nt_per_sub * m_tile * 4 * 9);
+        int w_addr_span = nt_per_sub * k_blks * 32'h100;
+        int x_tile_addr = m_tile * k_blks * 16; // in TCDM address units (16B/word)
+        int x_all_addr  = num_m_blk * x_tile_addr;
+        // Prefill: pin full X matrix ONCE in Cluster B upper space if W_sub + X_all <= 0x30000
+        // (leaving 0x70000..0x7FFFF free for y_cur/y_prev/Op B), avoiding N-outer DRAM re-reads!
+        logic        can_pin_x  = (m_tile > 1) && ((w_addr_span + x_all_addr) <= 32'h30000);
+        logic [31:0] x_pin_base = 32'h40000 + w_addr_span;
+        logic [31:0] last_cl_xy = ((num_n_sub - 1) % 2 == 0) ? 32'h40000 : 32'h00000;
+        logic [31:0] last_y_off = (m_tile == 1) ? 32'h30000 :
+                                  (((num_m_blk - 1) % 2 == 0) ? 32'h30000 : 32'h34000);
 
         // Static CSRs
         csr_write(12'h004, {16'hFFFF, 8'hD0, (do_v_trans ? 2'd1 : 2'd0), 1'b0, 1'b0, 1'b0, 1'b0, 2'd0});
@@ -356,28 +368,33 @@ module tb_log8llm_full_layer;
         csr_write(12'h0C4, {16'(nt_per_sub), 16'(k_blks)});
         if (do_v_trans) csr_write(12'h0BC, nt_per_sub);
 
-        // Bootstrap W_sub[0] -> Cluster A, X_tile[0] -> Cluster B
+        // Bootstrap W_sub[0] -> Cluster A, X -> TCDM
         run_dma(1'b0, 32'h0000_0000, 32'h00000, w_sub_b);
-        run_dma(1'b0, 32'h0100_0000, 32'h60000, x_tile_b);
-        if (m_tile == 1) run_dma(1'b0, 32'h0100_0000, 32'h20000, x_tile_b); // mirror tiny Decode X
+        if (can_pin_x) begin
+            run_dma(1'b0, 32'h0100_0000, x_pin_base, x_all_b);
+        end else begin
+            run_dma(1'b0, 32'h0100_0000, 32'h60000, x_tile_b);
+            if (m_tile == 1) run_dma(1'b0, 32'h0100_0000, 32'h20000, x_tile_b); // mirror tiny Decode X
+        end
 
         for (int n_blk = 0; n_blk < num_n_sub; n_blk++) begin
             logic [31:0] cl_w  = (n_blk[0] == 1'b0) ? 32'h00000 : 32'h40000;
             logic [31:0] cl_xy = (n_blk[0] == 1'b0) ? 32'h40000 : 32'h00000;
             csr_write(12'h020, cl_w);
-            if (fused_sfu_en) csr_write(12'h064, cl_xy + 32'h34000); // Operand B slot
+            if (fused_sfu_en) csr_write(12'h064, cl_xy + 32'h38000); // Operand B slot
 
             if (n_blk > 0 && m_tile > 1) begin
-                run_dma(1'b1, 32'h0200_0000, cl_w + 32'h32000, y_tile_b);
-                run_dma(1'b0, 32'h0100_0000, cl_xy + 32'h20000, x_tile_b);
+                run_dma(1'b1, 32'h0200_0000, cl_w + last_y_off, y_tile_b);
+                if (!can_pin_x) run_dma(1'b0, 32'h0100_0000, cl_xy + 32'h20000, x_tile_b);
             end
 
             for (int m_blk = 0; m_blk < num_m_blk; m_blk++) begin
-                logic [31:0] x_cur  = cl_xy + ((m_blk[0] == 1'b0) ? 32'h20000 : 32'h28000);
+                logic [31:0] x_cur  = can_pin_x ? (x_pin_base + m_blk * x_tile_addr)
+                                                : (cl_xy + ((m_blk[0] == 1'b0) ? 32'h20000 : 32'h28000));
                 logic [31:0] x_nxt  = cl_xy + ((m_blk[0] == 1'b0) ? 32'h28000 : 32'h20000);
-                logic [31:0] y_cur  = cl_xy + ((m_blk[0] == 1'b0) ? 32'h30000 : 32'h32000);
+                logic [31:0] y_cur  = cl_xy + ((m_blk[0] == 1'b0) ? 32'h30000 : 32'h34000);
                 logic [31:0] y_prev = (m_tile == 1) ? (cl_w + 32'h30000)
-                                                    : (cl_xy + ((m_blk[0] == 1'b0) ? 32'h32000 : 32'h30000));
+                                                    : (cl_xy + ((m_blk[0] == 1'b0) ? 32'h34000 : 32'h30000));
                 logic [31:0] trig_base = 32'h0200 | (do_v_trans ? 32'h0040 : 32'd0)
                                                   | (fused_sfu_en ? 32'h0008 : 32'd0); // bit[3]=rd_start for Op B
                 logic [31:0] wait_mask = 32'h0400 | (do_v_trans ? 32'h0100 : 32'd0)
@@ -397,8 +414,25 @@ module tb_log8llm_full_layer;
                         wait_status_clear(wait_mask, 50000, "Decode GEMM Final");
                     end
                     if (n_blk > 0) run_dma(1'b1, 32'h0200_0000, y_prev, y_tile_b);
+                end else if (can_pin_x) begin
+                    // Prefill with X pinned ONCE in TCDM:
+                    //   m_blk == 0 overlaps DMA Read W_nxt; m_blk > 0 overlaps DMA Write y_prev!
+                    if (m_blk == 0) begin
+                        if (n_blk < num_n_sub - 1) begin
+                            prep_dma(1'b0, (n_blk + 1) * w_sub_b, cl_xy, w_sub_b);
+                            csr_write(12'h000, trig_base | 32'h0001);
+                            wait_status_clear(wait_mask | 32'h0004, 50000, "Prefill PinX m0 || DMA Read W");
+                        end else begin
+                            csr_write(12'h000, trig_base);
+                            wait_status_clear(wait_mask, 50000, "Prefill PinX m0");
+                        end
+                    end else begin
+                        prep_dma(1'b1, 32'h0200_0000, y_prev, y_tile_b);
+                        csr_write(12'h000, trig_base | 32'h0001);
+                        wait_status_clear(wait_mask | 32'h0004, 50000, "Prefill PinX || DMA Write Y");
+                    end
                 end else begin
-                    // Prefill N-Outer: Async Ping-Pong DMA Read + Write
+                    // Prefill N-Outer fallback: Async Ping-Pong DMA Read X + Write Y
                     if (m_blk < num_m_blk - 1) begin
                         if (m_blk > 0) begin
                             prep_dma(1'b1, 32'h0200_0000, y_prev, y_tile_b);
@@ -439,7 +473,7 @@ module tb_log8llm_full_layer;
             end
         end
         // Epilogue DMA Write final Y & disable SFU
-        run_dma(1'b1, 32'h0200_0000, 32'h30000, y_tile_b);
+        run_dma(1'b1, 32'h0200_0000, last_cl_xy + last_y_off, y_tile_b);
         csr_write(12'h0B0, 32'd0);
     endtask
 
@@ -456,6 +490,19 @@ module tb_log8llm_full_layer;
 
         csr_write(12'h0B0, 32'd0); // SFU off
 
+        // Hoist static FlashAttention CSRs outside the kv loop
+        csr_write(12'h024, m_r);
+        csr_write(12'h034, 32'h100);
+        csr_write(12'h044, m_r);
+        csr_write(12'h048, 32'h10);
+        csr_write(12'h060, 32'd0);
+        csr_write(12'h064, 32'h42000);
+        csr_write(12'h068, m_r * 2);
+        csr_write(12'h06C, 32'h40);
+        csr_write(12'h070, 32'd1);
+        csr_write(12'h0C8, 32'h100);
+        csr_write(12'h0CC, m_r * 32'h80);
+
         for (int kv_h = 0; kv_h < H_KV; kv_h++) begin
             // Level-1 KV_PINNED: load K & V for this KV-head ONCE into Cluster A!
             run_dma(1'b0, 32'h0300_0000 + kv_h * 32'h10000, 32'h00000, kv_bytes); // K
@@ -469,63 +516,50 @@ module tb_log8llm_full_layer;
                 run_dma(1'b0, 32'h0400_0000, 32'h40000, m_r * k_blks * 9);
                 csr_write(12'h000, 32'h0080); // attn_clear
 
-                for (int kv = 0; kv < num_kv_blks; kv++) begin
+                // B_K = 64 (4 x 16-key sub-blocks per chunk via 8-bit p_blk patch in log8llm_core!)
+                for (int kv = 0; kv < num_kv_blks; kv += 4) begin
+                    int   blk_n    = ((kv + 4) <= num_kv_blks) ? 4 : (num_kv_blks - kv);
                     logic is_first = (kv == 0);
-                    logic is_last  = (kv == num_kv_blks - 1);
+                    logic is_last  = ((kv + blk_n) >= num_kv_blks);
 
-                    // Launch 1: QK^T + Exp-Free Softmax [C3] -> 72b P_tile @ 0x41000
+                    // Launch 1: QK^T + Exp-Free Softmax [C3] across blk_n*16 keys -> 72b P_tile @ 0x41000
                     csr_write(12'h004, {16'hFFFF, 8'hD0, 2'd0, 1'b1, 1'b0, 1'b0, is_first, 2'd1});
                     csr_write(12'h020, 32'h00000 + kv * 32'h400);
-                    csr_write(12'h024, m_r);
                     csr_write(12'h028, k_blks);
                     csr_write(12'h02C, 32'h100);
-                    csr_write(12'h030, 32'd1);
-                    csr_write(12'h034, 32'h100);
+                    csr_write(12'h030, blk_n);
                     csr_write(12'h040, 32'h40000);
-                    csr_write(12'h044, m_r);
-                    csr_write(12'h048, 32'h10);
                     csr_write(12'h04C, k_blks);
                     csr_write(12'h050, 32'h100);
-                    csr_write(12'h054, 32'd1);
+                    csr_write(12'h054, blk_n);
                     csr_write(12'h080, 32'd0); // MODE_FP4 (72b P_tile)
                     csr_write(12'h084, 32'h41000);
-                    csr_write(12'h088, m_r);
+                    csr_write(12'h088, m_r * blk_n);
                     csr_write(12'h08C, 32'h10);
                     csr_write(12'h0C0, pack_c0(1'b0, 5'd1, is_first, 1'b0, 2'd1, m_r[4:0], 16'hFFFF));
-                    csr_write(12'h0C4, {16'd1, 16'(k_blks)});
+                    csr_write(12'h0C4, {16'(blk_n), 16'(k_blks)});
                     csr_write(12'h000, 32'h0200);
-                    wait_status_clear(32'h0400, 5000, "FA QK");
+                    wait_status_clear(32'h0400, 5000, "FA B_K=64 QK");
 
-                    // Launch 2: Auto-dv=4 P*V (final kv_blk fuses directly through SLQ [C1] -> Log8-FP4!)
+                    // Launch 2: Auto-dv=4 P*V (k_blocks=blk_n, 4x fewer O_32b preload/save!)
                     csr_write(12'h004, {16'hFFFF, 8'hD0, 2'd0, 1'b0, 1'b0, 1'b0, 1'b0, is_last ? 2'd2 : 2'd3});
                     csr_write(12'h020, 32'h10000 + kv * 32'h400);
-                    csr_write(12'h024, m_r);
-                    csr_write(12'h028, 32'd1);
-                    csr_write(12'h02C, 32'h100);
+                    csr_write(12'h028, blk_n);
+                    csr_write(12'h02C, 32'h400);
                     csr_write(12'h030, 32'd1);
-                    csr_write(12'h034, 32'h100);
                     csr_write(12'h040, 32'h41000);
-                    csr_write(12'h044, m_r);
-                    csr_write(12'h048, 32'h10);
-                    csr_write(12'h04C, 32'd1);
-                    csr_write(12'h050, 32'h100);
+                    csr_write(12'h04C, blk_n);
+                    csr_write(12'h050, m_r * 32'h10);
                     csr_write(12'h054, 32'd1);
-                    csr_write(12'h060, 32'd0);
-                    csr_write(12'h064, 32'h42000);
-                    csr_write(12'h068, m_r * 2);
-                    csr_write(12'h06C, 32'h40);
-                    csr_write(12'h070, 32'd1);
-                    csr_write(12'h080, is_last ? 32'd0 : 32'd1); // Final -> Log8-FP4 via SLQ! Inter -> Raw O_32b!
+                    csr_write(12'h080, is_last ? 32'd0 : 32'd1);
                     csr_write(12'h084, is_last ? 32'h46000 : 32'h42000);
                     csr_write(12'h088, is_last ? m_r       : (m_r * 2));
                     csr_write(12'h08C, is_last ? 32'h10    : 32'h40);
-                    csr_write(12'h0C8, 32'h100);
-                    csr_write(12'h0CC, m_r * 32'h80);
                     csr_write(12'h0D0, is_last ? (m_r * 32'h10) : (m_r * 32'h80));
                     csr_write(12'h0C0, pack_c0(!is_first, 5'(num_dv), 1'b0, 1'b1, is_last ? 2'd2 : 2'd3, m_r[4:0], 16'hFFFF));
-                    csr_write(12'h0C4, {16'd1, 16'd1});
+                    csr_write(12'h0C4, {16'd1, 16'(blk_n)});
                     csr_write(12'h000, 32'h0200);
-                    wait_status_clear(32'h0400, 5000, "FA Auto-dv PV");
+                    wait_status_clear(32'h0400, 5000, "FA B_K=64 Auto-dv PV");
                 end
 
                 // Write final O (Log8-FP4) to DRAM
@@ -557,29 +591,30 @@ module tb_log8llm_full_layer;
         avg_bw  = real'(tot_b) / real'(tot_c) * 0.5;
         mac_u   = 100.0 * real'(tot_m) / real'(tot_c);
 
-        $display("\n+================================================================================+");
-        $display("| %-78s |", title);
-        $display("+--------------------------------+-----------+--------+--------+--------+--------+");
-        $display("| Stage                          |    Cycles |  Share |  MAC%%  |  DMA%%  |  SFU%%  |");
-        $display("+--------------------------------+-----------+--------+--------+--------+--------+");
+        $display("\n+==============================================================================================+");
+        $display("| %-92s |", title);
+        $display("+--------------------------------+-----------+--------+--------+--------+--------+-------------+");
+        $display("| Stage                          |    Cycles |  Share |  MAC%%  |  DMA%%  |  SFU%%  |    DRAM (B) |");
+        $display("+--------------------------------+-----------+--------+--------+--------+--------+-------------+");
         for (int s = 0; s < 6; s++) begin
             real c_s = real'(st_cyc[mode_idx][s]);
-            $display("| %-30s | %9d | %5.1f%% | %5.1f%% | %5.1f%% | %5.1f%% |",
+            $display("| %-30s | %9d | %5.1f%% | %5.1f%% | %5.1f%% | %5.1f%% | %11d |",
                      names[s], st_cyc[mode_idx][s],
                      100.0 * c_s / real'(tot_c),
                      (c_s > 0) ? 100.0 * real'(st_mac[mode_idx][s]) / c_s : 0.0,
                      (c_s > 0) ? 100.0 * real'(st_dma[mode_idx][s]) / c_s : 0.0,
-                     (c_s > 0) ? 100.0 * real'(st_sfu[mode_idx][s]) / c_s : 0.0);
+                     (c_s > 0) ? 100.0 * real'(st_sfu[mode_idx][s]) / c_s : 0.0,
+                     st_dram_b[mode_idx][s]);
         end
-        $display("+--------------------------------+-----------+--------+--------+--------+--------+");
-        $display("| TOTAL 1 FULL LAYER             | %9d | 100.0%% | %5.1f%% | %5.1f%% | %5.1f%% |",
-                 tot_c, mac_u, 100.0 * real'(tot_d) / real'(tot_c), 100.0 * real'(tot_s) / real'(tot_c));
-        $display("+--------------------------------------------------------------------------------+");
-        $display("| @ 500 MHz | Layer Time = %.3f ms | %.2f GOPS | Avg DRAM = %.2f GB/s (%.2f MB) |",
-                 time_ms, gops, avg_bw, real'(tot_b) / 1e6);
-        $display("| 16-Layer Edge LLM Est.         | %.2f ms/step | %.1f tok/s (M=%0d)             |",
+        $display("+--------------------------------+-----------+--------+--------+--------+--------+-------------+");
+        $display("| TOTAL 1 FULL LAYER             | %9d | 100.0%% | %5.1f%% | %5.1f%% | %5.1f%% | %11d |",
+                 tot_c, mac_u, 100.0 * real'(tot_d) / real'(tot_c), 100.0 * real'(tot_s) / real'(tot_c), tot_b);
+        $display("+----------------------------------------------------------------------------------------------+");
+        $display("| @ 500 MHz | Layer Time = %.3f ms | %.2f GOPS | Avg DRAM = %.2f GB/s (%0d B / %.2f MB) |",
+                 time_ms, gops, avg_bw, tot_b, real'(tot_b) / 1e6);
+        $display("| 16-Layer Edge LLM Est.         | %.2f ms/step | %.1f tok/s (M=%0d)                        |",
                  time_ms * 16.0, real'(m_toks) / (time_ms * 16.0 / 1000.0), m_toks);
-        $display("+================================================================================+");
+        $display("+==============================================================================================+");
     endtask
 
     // =========================================================================

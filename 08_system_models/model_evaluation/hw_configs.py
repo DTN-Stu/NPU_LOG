@@ -62,6 +62,13 @@ class ArchConfig:
     tile_overhead_cycles: int = 12
     pingpong_prologue_epilogue_cycles: int = 24
     cpu_dv_irq_stall_cycles: int = 24
+    dma_efficiency: float = 0.82
+    sfu_rmsnorm_cyc_per_vec_pass: float = 11.0
+    sfu_rmsnorm_token_overhead_cycles: int = 25
+    sfu_elem_cyc_per_vec: float = 4.0
+    attn_bk: int = 16
+    attn_blk_csr_overhead_cycles: int = 175
+    ep_skip_cycle_mode: bool = False
     ep_skip_prefill: Dict[int, float] = field(default_factory=dict)
     ep_skip_decode: Dict[int, float] = field(default_factory=dict)
 
@@ -80,6 +87,10 @@ class ArchConfig:
     @property
     def dram_bytes_per_cycle(self) -> float:
         return (self.dram_bw_gbps * 1e9) / self.freq_hz
+
+    @property
+    def dram_eff_bytes_per_cycle(self) -> float:
+        return self.dram_bytes_per_cycle * self.dma_efficiency
 
     def get_ep_skip_rate(self, n_kv: int, is_decode: bool) -> float:
         """Return e_P underflow skip fraction in [0, 1) using log-linear interpolation."""
@@ -129,9 +140,16 @@ def _make_common_kwargs(
         "dram_bw_gbps": float(dram_bw_gbps if dram_bw_gbps is not None else dram["bw_gbps"]),
         "dram_e_pJ_per_bit": float(dram_e_pJ_per_bit if dram_e_pJ_per_bit is not None else dram["e_pJ_per_bit"]),
         "uncore_power_mw": float(uncore["interconnect_dma_ctrl_mw"]),
+        "dma_efficiency": float(uncore.get("dma_efficiency", 0.82)),
         "tile_overhead_cycles": int(uncore["tile_overhead_cycles"]),
         "pingpong_prologue_epilogue_cycles": int(uncore["pingpong_prologue_epilogue_cycles"]),
         "cpu_dv_irq_stall_cycles": int(uncore["cpu_dv_irq_stall_cycles"]),
+        "sfu_rmsnorm_cyc_per_vec_pass": float(uncore.get("sfu_rmsnorm_cyc_per_vec_pass", 11.0)),
+        "sfu_rmsnorm_token_overhead_cycles": int(uncore.get("sfu_rmsnorm_token_overhead_cycles", 25)),
+        "sfu_elem_cyc_per_vec": float(uncore.get("sfu_elem_cyc_per_vec", 4.0)),
+        "attn_bk": int(uncore.get("attn_bk", 16)),
+        "attn_blk_csr_overhead_cycles": int(uncore.get("attn_blk_csr_overhead_cycles", 175)),
+        "ep_skip_cycle_mode": bool(uncore.get("ep_skip_cycle_mode", False)),
         "ep_skip_prefill": _parse_skip_table(skip["prefill"]),
         "ep_skip_decode": _parse_skip_table(skip["decode"]),
     }
@@ -169,9 +187,9 @@ def build_iso_resource_baselines(
         softmax_power_mw=float(smax["softex_bf16_16lane"]["power_mw"]),
         softmax_area_um2=float(smax["softex_bf16_16lane"]["area_um2"]),
         softmax_nr_div_cycles=int(smax["softex_bf16_16lane"]["nr_div_cycles"]),
-        sfu_power_mw=float(sfus["fp16_unfused_sfu"]["power_mw"]),
-        sfu_area_um2=float(sfus["fp16_unfused_sfu"]["area_um2"]),
-        sfu_lanes=int(sfus["fp16_unfused_sfu"]["lanes"]),
+        sfu_power_mw=float(sfus["custom_fp20_8lane"]["power_mw"]),
+        sfu_area_um2=float(sfus["custom_fp20_8lane"]["area_um2"]),
+        sfu_lanes=int(sfus["custom_fp20_8lane"]["lanes"]),
         attn_mode="unfused_softex",
         fused_sfu=False,
         has_pingpong=True,
@@ -180,22 +198,22 @@ def build_iso_resource_baselines(
         **common,
     )
 
-    int8 = ArchConfig(
-        name="INT8_Unfused",
+    fp8 = ArchConfig(
+        name="FP8_Unfused",
         w_bits=8.0,
         a_bits=8.0,
         kv_bits=8.0,
-        mac_power_mw=float(macs["int8_int32_ff"]["power_mw"]),
-        mac_area_um2=float(macs["int8_int32_ff"]["area_um2"]),
-        quant_power_mw=float(quants["int8_dyn_quantizer"]["power_mw"]),
-        quant_area_um2=float(quants["int8_dyn_quantizer"]["area_um2"]),
-        quant_latency_cycles=int(quants["int8_dyn_quantizer"]["latency_cycles"]),
+        mac_power_mw=float(macs["fp8_e4m3_fp32_ff"]["power_mw"]),
+        mac_area_um2=float(macs["fp8_e4m3_fp32_ff"]["area_um2"]),
+        quant_power_mw=float(quants["fp8_dyn_quantizer"]["power_mw"]),
+        quant_area_um2=float(quants["fp8_dyn_quantizer"]["area_um2"]),
+        quant_latency_cycles=int(quants["fp8_dyn_quantizer"]["latency_cycles"]),
         softmax_power_mw=float(smax["softex_bf16_16lane"]["power_mw"]),
         softmax_area_um2=float(smax["softex_bf16_16lane"]["area_um2"]),
         softmax_nr_div_cycles=int(smax["softex_bf16_16lane"]["nr_div_cycles"]),
-        sfu_power_mw=float(sfus["fp16_unfused_sfu"]["power_mw"]),
-        sfu_area_um2=float(sfus["fp16_unfused_sfu"]["area_um2"]),
-        sfu_lanes=int(sfus["fp16_unfused_sfu"]["lanes"]),
+        sfu_power_mw=float(sfus["custom_fp20_8lane"]["power_mw"]),
+        sfu_area_um2=float(sfus["custom_fp20_8lane"]["area_um2"]),
+        sfu_lanes=int(sfus["custom_fp20_8lane"]["lanes"]),
         attn_mode="unfused_softex",
         fused_sfu=False,
         has_pingpong=True,
@@ -217,9 +235,9 @@ def build_iso_resource_baselines(
         softmax_power_mw=float(smax["softex_bf16_16lane"]["power_mw"]),
         softmax_area_um2=float(smax["softex_bf16_16lane"]["area_um2"]),
         softmax_nr_div_cycles=int(smax["softex_bf16_16lane"]["nr_div_cycles"]),
-        sfu_power_mw=float(sfus["fp16_unfused_sfu"]["power_mw"]),
-        sfu_area_um2=float(sfus["fp16_unfused_sfu"]["area_um2"]),
-        sfu_lanes=int(sfus["fp16_unfused_sfu"]["lanes"]),
+        sfu_power_mw=float(sfus["custom_fp20_8lane"]["power_mw"]),
+        sfu_area_um2=float(sfus["custom_fp20_8lane"]["area_um2"]),
+        sfu_lanes=int(sfus["custom_fp20_8lane"]["lanes"]),
         attn_mode="unfused_softex",
         fused_sfu=False,
         has_pingpong=True,
@@ -248,11 +266,11 @@ def build_iso_resource_baselines(
         fused_sfu=True,
         has_pingpong=True,
         auto_dv=True,
-        use_ep_skip=True,
+        use_ep_skip=False,
         **common,
     )
 
-    return [fp16, int8, nvfp4, log8_full]
+    return [fp16, fp8, nvfp4, log8_full]
 
 
 def build_rtl_ablation_ladder(
@@ -292,5 +310,4 @@ def build_rtl_ablation_ladder(
         ArchConfig(name="Log8_Seq", fused_sfu=False, has_pingpong=False, auto_dv=False, use_ep_skip=False, **base_hw),
         ArchConfig(name="Log8_PingPong", fused_sfu=False, has_pingpong=True, auto_dv=False, use_ep_skip=False, **base_hw),
         ArchConfig(name="Log8_Fused_AutoDV", fused_sfu=True, has_pingpong=True, auto_dv=True, use_ep_skip=False, **base_hw),
-        ArchConfig(name="Log8_Full_Skip", fused_sfu=True, has_pingpong=True, auto_dv=True, use_ep_skip=True, **base_hw),
     ]

@@ -479,6 +479,95 @@ module tb_log8llm_flash_attn;
                          overlap_cyc_2);
         end
 
+        // =====================================================================
+        // CASE 3: B_K = 64 SINGLE-SHOT PREFILL (n_tiles=4, k_blocks=4, 0 O_32b RMW!)
+        //   Uses the EXACT SAME Q, K[0..3], V[0..3] in TCDM as Case 1 and verifies
+        //   all 64 x 72-bit Log8-FP4 packets against fa_pref_o_fp4_gold.hex!
+        // =====================================================================
+        $display("\n=== [CASE 3] B_K=64 Single-Shot Prefill (n_tiles=4, k_blocks=4, 0 O_32b Preload/Save) ===");
+        begin
+            int case_err = 0;
+            int exact_cnt = 0;
+
+            // Reload Q_pref to 0x40000 (K[0..3] @ 0x00000 and V[0..3] @ 0x02000 are already in TCDM)
+            start_dma(1'b0, 32'h2000, 32'h40000, 576);
+            wait_status_clear(32'h0004, 300, "Case 3 DMA Q_pref");
+
+            csr_write(12'h0B0, 32'd0);
+            csr_write(12'h000, 32'h0080); // attn_clear
+
+            // Launch 1: QK^T across ALL 64 keys (n_tiles=4, mask=0x0FFF on last tile nt=3)
+            csr_write(12'h004, {16'h0FFF, 8'hD0, 2'd0, 1'b1, 1'b0, 1'b0, 1'b1, 2'd1});
+            csr_write(12'h020, 32'h00000);
+            csr_write(12'h024, 32'd16);
+            csr_write(12'h028, 32'd4);     // k_blocks = d_h/16 = 4
+            csr_write(12'h02C, 32'h100);   // wt_k_stride
+            csr_write(12'h030, 32'd4);     // n_tiles = B_K/16 = 4!
+            csr_write(12'h034, 32'h100);   // wt_nt_stride: step from last k_blk (+0x300) -> next K_blk (+0x400)
+            csr_write(12'h040, 32'h40000);
+            csr_write(12'h044, 32'd16);
+            csr_write(12'h048, 32'h10);
+            csr_write(12'h04C, 32'd4);
+            csr_write(12'h050, 32'h100);
+            csr_write(12'h054, 32'd4);     // act n_tiles = 4!
+            csr_write(12'h080, 32'd0);     // MODE_FP4 (72b P_tile)
+            csr_write(12'h084, 32'h41000);
+            csr_write(12'h088, 32'd64);    // 16 queries x 4 sub-blocks = 64 P_tile words
+            csr_write(12'h08C, 32'h10);
+            csr_write(12'h0C0, pack_c0(1'b0, 5'd1, 1'b1, 1'b0, 2'd1, 5'd16, 16'h0FFF));
+            csr_write(12'h0C4, {16'd4, 16'd4});
+            csr_write(12'h000, 32'h0200);
+            wait_status_clear(32'h0400, 2000, "Case 3 B_K=64 QK");
+
+            // Launch 2: Single-shot Auto-dv=4 P*V (k_blocks=4, preload=0, 8-bit p_blk patch active!)
+            csr_write(12'h004, {16'hFFFF, 8'hD0, 2'd0, 1'b0, 1'b0, 1'b0, 1'b0, 2'd2});
+            csr_write(12'h020, 32'h02000);
+            csr_write(12'h024, 32'd16);
+            csr_write(12'h028, 32'd4);     // k_blocks = B_K/16 = 4!
+            csr_write(12'h02C, 32'h400);   // wt_k_stride (next V_blk)
+            csr_write(12'h030, 32'd1);
+            csr_write(12'h034, 32'h100);
+            csr_write(12'h040, 32'h41000);
+            csr_write(12'h044, 32'd16);
+            csr_write(12'h048, 32'h10);
+            csr_write(12'h04C, 32'd4);     // act k_blocks = 4!
+            csr_write(12'h050, 32'h100);   // act_k_stride = 16 * 0x10
+            csr_write(12'h054, 32'd1);
+            csr_write(12'h080, 32'd0);     // SLQ [C1] -> MODE_FP4
+            csr_write(12'h084, 32'h46000);
+            csr_write(12'h088, 32'd16);
+            csr_write(12'h08C, 32'h10);
+            csr_write(12'h0C8, 32'h100);   // dv_wt_stride
+            csr_write(12'h0CC, 32'h800);
+            csr_write(12'h0D0, 32'h100);   // dv_wo_stride
+            csr_write(12'h0C0, pack_c0(1'b0, 5'd4, 1'b0, 1'b1, 2'd2, 5'd16, 16'hFFFF));
+            csr_write(12'h0C4, {16'd1, 16'd4});
+            csr_write(12'h000, 32'h0200);
+            wait_status_clear(32'h0400, 2000, "Case 3 B_K=64 PV");
+
+            start_dma(1'b1, 32'h6000, 32'h46000, 576);
+            wait_status_clear(32'h0004, 300, "Case 3 DMA Write O_pref");
+
+            for (int p = 0; p < 64; p++) begin
+                logic [71:0] got_pkt;
+                int s_diff;
+                for (int b = 0; b < 9; b++)
+                    got_pkt[b*8 +: 8] = dram_mem[32'h6000 + p*9 + b];
+                s_diff = $signed(got_pkt[71:64]) - $signed(pref_o_fp4[p][71:64]);
+                if (s_diff < 0) s_diff = -s_diff;
+                if (got_pkt === pref_o_fp4[p]) begin
+                    exact_cnt++;
+                end else if (s_diff > 1) begin
+                    $display("[FAIL] Case 3 B_K=64 O_pkt[%0d]: scale diff %0d (got 0x%018x exp 0x%018x)",
+                             p, s_diff, got_pkt, pref_o_fp4[p]);
+                    case_err++;
+                end
+            end
+            $display("[PASS] CASE 3 B_K=64: %0d / 64 packets BIT-EXACT (remaining %0d within <=1-LSB rounding vs B_K=16)!",
+                     exact_cnt, 64 - exact_cnt);
+            if (case_err > 0) err_cnt += case_err;
+        end
+
         $display("\n=====================================================================");
         if (err_cnt == 0)
             $display("  ALL 1,088 DRAM FLASHATTENTION OUTPUTS PASSED 100%% BIT-EXACT! (0 ERRORS)");

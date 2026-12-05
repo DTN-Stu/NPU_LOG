@@ -1,0 +1,341 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    font=\sffamily\scriptsize,
+    line cap=round,
+    line join=round,
+    % Color-coded architectural signal paths
+    wquant/.style={draw=teal!65!black, line width=0.95pt, ->},
+    wquantn/.style={draw=teal!65!black, line width=0.95pt},
+    wscore/.style={draw=blue!68!black, line width=0.95pt, ->},
+    wscoren/.style={draw=blue!68!black, line width=0.95pt},
+    wnorm/.style={draw=orange!82!black, line width=0.95pt, ->},
+    wnormn/.style={draw=orange!82!black, line width=0.95pt},
+    wresc/.style={draw=red!75!black, line width=0.95pt, ->},
+    wrescn/.style={draw=red!75!black, line width=0.95pt},
+    wctrl/.style={draw=black!65, dashed, line width=0.65pt, ->},
+    wctrln/.style={draw=black!65, dashed, line width=0.65pt},
+    wgray/.style={draw=black!80, line width=0.8pt, ->},
+    % Standard VLSI primitives
+    cmpbox/.style={draw=black!85, fill=white, line width=0.7pt, minimum width=0.68cm, minimum height=0.46cm, inner sep=1.5pt, align=center, font=\bfseries\scriptsize},
+    opblock/.style={draw=black!85, fill=white, line width=0.68pt, minimum height=0.48cm, inner sep=2.5pt, align=center, font=\scriptsize},
+    aluop/.style={draw=black!85, fill=white, circle, line width=0.72pt, minimum size=0.40cm, inner sep=0pt, font=\bfseries\footnotesize},
+]
+
+% Vector lane stack card macro
+\newcommand{\lanestack}[4]{%
+    \fill[cyan!12!blue!7,  draw=blue!45!black, line width=0.45pt] (#1-0.14,#2+0.14) rectangle (#3-0.14,#4+0.14);
+    \fill[cyan!15!blue!10, draw=blue!50!black, line width=0.45pt] (#1-0.09,#2+0.09) rectangle (#3-0.09,#4+0.09);
+    \fill[cyan!18!blue!12, draw=blue!55!black, line width=0.45pt] (#1-0.045,#2+0.045) rectangle (#3-0.045,#4+0.045);
+    \fill[cyan!20!blue!15, draw=blue!65!black, line width=0.75pt] (#1,#2) rectangle (#3,#4);
+}
+% Latch bank with clock wedge & enable
+\newcommand{\latchbox}[6]{%
+    \begin{scope}[shift={(#2,#3)}]
+        \fill[white, draw=black!85, line width=0.75pt] (-#4/2,-#5/2) rectangle (#4/2,#5/2);
+        \draw[black!85, line width=0.6pt] (-0.08,-#5/2) -- (0,-#5/2+0.11) -- (0.08,-#5/2);
+        \node[font=\scriptsize\bfseries, align=center] at (0,0.08) {#6};
+        \coordinate (#1_W) at (-#4/2,0);
+        \coordinate (#1_E) at (#4/2,0);
+        \coordinate (#1_N) at (0,#5/2);
+        \coordinate (#1_S) at (0,-#5/2);
+    \end{scope}
+}
+% Trapezoid MUX (wide left, narrow right)
+\newcommand{\muxLR}[6]{%
+    \begin{scope}[shift={(#2,#3)}]
+        \fill[black!12, draw=black!85, line width=0.7pt]
+            (-#4/2,#5/2) -- (#4/2,#5*0.30) -- (#4/2,-#5*0.30) -- (-#4/2,-#5/2) -- cycle;
+        \node[font=\tiny\bfseries] at (0,0) {#6};
+        \coordinate (#1_IN1) at (-#4/2,#5*0.26);
+        \coordinate (#1_IN2) at (-#4/2,-#5*0.26);
+        \coordinate (#1_OUT) at (#4/2,0);
+        \coordinate (#1_SEL) at (0,#5*0.40);
+    \end{scope}
+}
+% Trapezoid MUX (wide right, narrow left)
+\newcommand{\muxRL}[6]{%
+    \begin{scope}[shift={(#2,#3)}]
+        \fill[black!12, draw=black!85, line width=0.7pt]
+            (#4/2,#5/2) -- (-#4/2,#5*0.30) -- (-#4/2,-#5*0.30) -- (#4/2,-#5/2) -- cycle;
+        \node[font=\tiny\bfseries] at (0,0) {#6};
+        \coordinate (#1_IN1) at (#4/2,#5*0.26);
+        \coordinate (#1_IN2) at (#4/2,-#5*0.26);
+        \coordinate (#1_OUT) at (-#4/2,0);
+        \coordinate (#1_SEL) at (0,#5*0.40);
+    \end{scope}
+}
+% Bus width slash mark
+\newcommand{\busslash}[4]{%
+    \draw[black!85, line width=0.6pt] (#1-0.06,#2-0.08) -- (#1+0.06,#2+0.08);
+    \node[#4, font=\tiny\bfseries, inner sep=2.6pt] at (#1,#2) {#3};
+}
+
+% =============================================================================
+% OUTER FRAME & PHASE GUIDES
+% =============================================================================
+\fill[white, draw=brown!65!black, line width=0.8pt] (0.0,0.0) rectangle (31.12,8.85);
+\node[font=\footnotesize\bfseries, anchor=west] at (0.20,8.52) {Multiplier-Less Log8-FP4 MAC Core, Split-MSB 1W2R D-Latch \& Lazy Drain [C1]};
+
+% Light dashed phase guides
+\draw[black!22, dashed, line width=0.55pt] (7.55,0.65) -- (7.55,8.20);
+\draw[black!22, dashed, line width=0.55pt] (13.32,0.65) -- (13.32,8.20);
+\draw[black!22, dashed, line width=0.55pt] (23.45,0.65) -- (23.45,8.20);
+\node[font=\tiny\bfseries, text=black!55] at (5.55,8.10) {STAGE 1A (INTRA-BLOCK)};
+\node[font=\tiny\bfseries, text=black!55] at (10.44,8.10) {STAGE 1B (CSD \& SHIFT)};
+\node[font=\tiny\bfseries, text=black!55] at (18.38,8.10) {STAGE 2 (RMW \& D-LATCH)};
+\node[font=\tiny\bfseries, text=black!55] at (26.75,8.10) {PORT-B LAZY DRAIN};
+
+% =============================================================================
+% 1. LEFT INPUT SCALE SYNC (PV MODE EXPONENT OFFSET)
+% =============================================================================
+\fill[violet!9, draw=black!55, dashed, line width=0.65pt] (0.25,1.10) rectangle (3.35,6.55);
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=violet!70!black] at (0.32,6.48) {SCALE SYNC};
+
+\node[font=\scriptsize\bfseries, align=center] (act_in) at (0.72,4.45) {Act /\\[-1pt]$P$};
+\draw[wquantn] (1.12,4.45) -- (1.42,4.45);
+\busslash{1.26}{4.45}{72}{above}
+\fill[teal!65!black] (1.42,4.45) circle (1.3pt);
+
+% Split Act FP4 (64b E2M1) vs Act Log8 Scale (8b)
+% (Continuous 64b E2M1 arrow is drawn after fp4lut & lanestack so it sits cleanly on top)
+\muxLR{muxep}{2.86}{3.02}{0.42}{0.86}{MUX}
+\draw[wscoren] (1.42,4.45) -- (1.42,3.2436) -- (1.95,3.2436); % s_a[7:0]
+\busslash{1.42}{3.86}{8}{right}
+\fill[blue!68!black] (1.95,3.2436) circle (1.3pt);
+
+% PV scale sync: 8b Log8 scale + Delta e_P (11b) -> Mux
+\node[aluop] (patchadd) at (1.95,2.50) {$+$};
+\draw[wscore] (1.95,3.2436) -- (patchadd.north);
+\draw[wresc] (0.55,1.65) -- (1.95,1.65) -- (patchadd.south);
+\node[anchor=south west, font=\tiny\bfseries, text=red!75!black] at (0.45,1.67) {$\Delta e_P$ [C3]};
+\busslash{1.52}{1.65}{11}{below}
+
+\draw[wscore] (1.95,3.2436) -- (muxep_IN1);
+\draw[wscore] (patchadd.east) -- (2.29,2.50) |- (muxep_IN2);
+\draw[wctrl] (2.86,3.88) node[anchor=south, font=\tiny, align=center] {Scale Sync\\[-1pt](PV)} -- (muxep_SEL);
+
+% Weight Vector Input bottom
+\node[font=\scriptsize\bfseries, anchor=north] at (4.35,0.48) {Wt / $K, V$};
+\draw[wquantn] (4.35,0.52) -- (4.35,1.82);
+\busslash{4.35}{0.82}{16$\times$72}{right}
+\fill[teal!65!black] (4.35,1.82) circle (1.3pt);
+
+% =============================================================================
+% 2. PE STACK (x16 PARALLEL LANES = 256 MACs/CYC)
+% =============================================================================
+\lanestack{3.72}{1.15}{14.42}{7.25}
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=blue!65!black] at (3.80,7.20) {LOG8-FP4 PE LANE ($\times$16 LANES = 256 MACs/CYC)};
+
+% --- Stage 1A: 16x FP4 LUT + 4:2 CSA Tree + Scale Adder ---
+\node[opblock, minimum width=1.48cm, minimum height=0.92cm, inner sep=2pt] (fp4lut) at (5.00,5.35) {\textbf{16$\times$FP4 LUT}\\[-1pt]{\tiny 4b$\times$4b $\to$ Q2}};
+\draw[wquant] (1.42,4.45) |- (fp4lut.west |- 0,5.65); % FP4[63:0]
+\busslash{2.42}{5.65}{64b E2M1}{above}
+\draw[wquant] (4.35,1.82) -- (3.88,1.82) |- (fp4lut.west |- 0,4.95);
+\busslash{3.88}{4.15}{64}{right}
+
+\begin{scope}[shift={(6.78,5.35)}]
+    \fill[black!10, draw=black!85, line width=0.7pt] (-0.50,-0.62) -- (0.50,-0.32) -- (0.50,0.32) -- (-0.50,0.62) -- cycle;
+    \node[font=\tiny\bfseries, align=center] at (0,0) {4:2 CSA\\[-1pt]Tree + CPA};
+    \coordinate (CSA_IN) at (-0.50,0);
+    \coordinate (CSA_OUT) at (0.50,0);
+\end{scope}
+\draw[wquant] (fp4lut.east) -- (CSA_IN);
+\busslash{6.00}{5.35}{16$\times$9}{above}
+
+% Scale Adder s_a + s_w -> {q[5:0], r[2:0]}
+\node[aluop] (scadd) at (5.25,2.45) {$+$};
+\draw[wscore] (muxep_OUT) -| (scadd.north);
+\busslash{4.58}{3.02}{8b Log8}{above}
+\draw[wscore] (4.35,1.82) |- (scadd.west);
+\busslash{4.68}{2.45}{8}{above}
+
+\node[opblock, minimum width=1.10cm, minimum height=0.58cm] (qrsplit) at (6.75,2.45) {\textbf{\{$q, r$\} Split}\\[-1pt]{\tiny $s_a{+}s_w=8q{+}r$}};
+\draw[wscore] (scadd.east) -- (qrsplit.west);
+\busslash{5.76}{2.45}{9}{above}
+
+% --- Stage 1B: 3-Term CSD Fractional Scaler (0 Mul) + Bidir Shifter ---
+\fill[orange!10, draw=black!50, dashed, line width=0.6pt] (7.72,4.12) rectangle (11.92,6.68);
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=orange!75!black] at (7.78,6.64) {3-TERM CSD SCALER (0 MUL)};
+
+\draw[wquantn] (CSA_OUT) -- (7.90,5.35);
+\fill[teal!65!black] (7.90,5.35) circle (1.3pt);
+\busslash{7.41}{5.35}{13}{above}
+
+\node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t0b) at (8.90,6.00) {\tiny $\ll 5$ or $\ll 6$};
+\node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t1b) at (8.90,5.35) {\tiny $r$-Shift Term 1};
+\node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t2b) at (8.90,4.70) {\tiny $r$-Shift Term 2};
+
+\draw[wquant] (7.90,5.35) |- (t0b.west);
+\draw[wquant] (7.90,5.35) -- (t1b.west);
+\draw[wquant] (7.90,5.35) |- (t2b.west);
+
+\begin{scope}[shift={(10.55,5.35)}]
+    \fill[black!10, draw=black!85, line width=0.7pt] (-0.42,-0.55) -- (0.42,-0.25) -- (0.42,0.25) -- (-0.42,0.55) -- cycle;
+    \node[font=\tiny\bfseries, align=center] at (0,0) {19b\\[-1pt]3:2 CSA};
+    \coordinate (C32_IN) at (-0.42,0);
+    \coordinate (C32_OUT) at (0.42,0);
+\end{scope}
+\draw[wquant] (t0b.east) -- (9.75,6.00) |- (C32_IN |- 0,5.68);
+\draw[wquant] (t1b.east) -- (C32_IN);
+\draw[wquant] (t2b.east) -- (9.75,4.70) |- (C32_IN |- 0,5.02);
+
+\node[aluop] (cpa19) at (11.54,5.35) {$+$};
+\draw[wquant] (C32_OUT) -- (cpa19.west);
+
+% r[2:0] -> CSD, q[5:0] -> q+9 -> Bidirectional Shifter
+\draw[wscore] (qrsplit.east) -| (t2b.south);
+\fill[blue!68!black] (7.70,2.45) circle (1.3pt);
+\busslash{8.28}{2.45}{3 $r$}{above}
+
+\node[aluop] (q9add) at (9.65,2.20) {$+$};
+\node[font=\tiny\bfseries] at (9.65,1.44) {+9};
+\draw[wgray] (9.65,1.58) -- (q9add.south);
+\draw[wscore] (7.70,2.45) |- (q9add.west);
+\busslash{8.45}{2.20}{6 $q$}{below}
+
+\node[opblock, minimum width=1.46cm, minimum height=0.82cm] (bsh) at (12.42,3.62) {\textbf{Bidir.\ Shifter}\\[-1pt]{\tiny $\ll/\gg$ \& Sat.}};
+\draw[wquant] (cpa19.east) -| (bsh.north);
+\busslash{12.10}{5.35}{19 Q7}{above}
+\draw[wscore] (q9add.east) -| (bsh.south);
+\busslash{10.95}{2.20}{7}{above}
+
+% --- Stage 2: 32b Saturating Accumulator Adder (RMW) ---
+\node[aluop, minimum size=0.46cm] (accadd) at (14.05,3.62) {$+$};
+\node[font=\tiny\bfseries] at (14.05,4.02) {\tiny Sat.};
+\draw[wquant] (bsh.east) -- (accadd.west);
+\busslash{13.58}{3.62}{32}{above}
+
+% =============================================================================
+% 3. 1W2R SPLIT-MSB D-LATCH ACCUMULATOR (1 KB, Split 16b+16b MSB Gating)
+% =============================================================================
+\fill[cyan!9, draw=black!55, dashed, line width=0.65pt] (14.80,1.10) rectangle (23.35,7.80);
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=cyan!55!black] at (14.88,7.75) {SPLIT-MSB 1W2R D-LATCH (1\,KB \textbullet\ 16b+16b ICG)};
+
+% Pre-Load Mux (aligned cleanly with accadd.east)
+\muxLR{muxwr}{15.58}{3.93}{0.44}{1.20}{MUX}
+\draw[wnorm] (accadd.east) |- (muxwr_IN2);
+\busslash{14.62}{3.62}{512}{above}
+\draw[wresc] (14.94,6.85) |- (muxwr_IN1);
+\node[anchor=west, font=\tiny\bfseries, text=red!75!black, align=left] at (15.02,7.02) {$O'_{32\text{b}}$ Pre-Load (512b)};
+\draw[wctrl] (15.58,5.05) node[anchor=south, font=\tiny] {Pre-Load} -- (muxwr_SEL);
+
+% Split W[15:0] (L) and W[31:16] (U) + MSB Sign-Ext Comparator
+\draw[wnormn] (muxwr_OUT) -- (16.08,3.93);
+\fill[orange!82!black] (16.08,3.93) circle (1.3pt);
+
+% Architectural D-Latch Storage Banks (Lower + Upper)
+\latchbox{dhl_hi}{19.75}{4.85}{2.65}{0.84}{Upper 16b Latch [31:16]\\[-1pt]{\tiny $16\times 256\text{b}$}}
+\latchbox{dhl_lo}{19.75}{3.15}{2.65}{0.84}{Lower 16b Latch [15:0]\\[-1pt]{\tiny $16\times 256\text{b}$}}
+
+\draw[wnorm] (16.08,3.93) |- (dhl_hi_W); % U[31:16] -> Upper 16b Latch
+\busslash{17.65}{4.85}{16$\times$16}{above}
+\draw[wnorm] (16.08,3.93) |- (dhl_lo_W); % L[15:0] -> Lower 16b Latch
+\busslash{17.65}{3.15}{16$\times$16}{above}
+
+% Wide, legible MSB Sign-Extension Detector + Upper Clock Gate
+\node[cmpbox, minimum width=2.25cm, minimum height=0.58cm] (sextcmp) at (16.85,5.92) {\textbf{Sign Match?}\\[-1pt]{\tiny Upper == Sign-Ext(Lower)?}};
+\fill[orange!82!black] (16.85,4.85) circle (1.3pt);
+\draw[wnorm] (16.85,4.85) -- (sextcmp.south);
+\node[opblock, minimum width=1.85cm, minimum height=0.46cm, fill=red!8, draw=red!70!black] (icghi) at (19.75,5.92) {\textbf{Upper Clock Gate}\\[-1pt]{\tiny $-43.8\%$ clk}};
+\draw[wctrl] (sextcmp.east) -- (icghi.west);
+
+\draw[wctrl] (icghi.south) -- (dhl_hi_N);
+\draw[wctrl] (19.75,2.34) node[anchor=north, font=\tiny] {Lower Write En.} -- (dhl_lo_S);
+
+% Port A Read Reconstruction (Sign-Ext. Flag + MUX -> RMW loop)
+\node[opblock, minimum width=1.05cm, minimum height=0.44cm] (flagff) at (21.66,5.92) {\tiny Sign-Ext.\\[-1pt]\tiny Flag};
+\draw[wctrl] (sextcmp.north) -- (sextcmp.north |- 0,6.60) -| (flagff.north);
+
+\muxRL{muxrmw}{21.66}{4.00}{0.42}{0.90}{MUX}
+% Port B Collector + clean non-overlapping Port A RMW taps
+\draw[wnormn] (dhl_hi_E) -- (22.64,4.85);
+\draw[wnormn] (dhl_lo_E) -- (22.64,3.15);
+\draw[wnormn] (22.64,3.15) -- (22.64,4.85);
+\fill[orange!82!black] (22.34,4.85) circle (1.3pt);
+\draw[wnorm] (22.34,4.85) |- (muxrmw_IN1);
+\fill[orange!82!black] (22.24,3.15) circle (1.3pt);
+\draw[wnorm] (22.24,3.15) |- (muxrmw_IN2);
+\draw[wctrl] (flagff.south) -- (muxrmw_SEL);
+
+% RMW feedback Partial-Sum back to Stage 2 Adder
+\draw[wnorm] (muxrmw_OUT) -- (21.18,4.00) -- (21.18,2.00) -| (accadd.south);
+\node[font=\tiny\bfseries, text=orange!80!black, anchor=north] at (17.65,1.96) {Port A Partial-Sum RMW (512b)};
+
+% Port B Rolling Drain (split QK->Softmax vs Normalizer)
+\fill[orange!82!black] (22.64,4.05) circle (1.4pt);
+\draw[wnormn] (22.64,4.05) -- (23.80,4.05);
+\busslash{22.92}{4.05}{512}{above}
+\node[font=\tiny\bfseries, text=orange!80!black] at (22.92,4.45) {Port B};
+
+% QK Softmax Tap downward
+\fill[orange!82!black] (23.22,4.05) circle (1.3pt);
+\draw[wscore] (23.22,4.05) -- (23.22,0.42) -- (24.40,0.42);
+\node[font=\tiny\bfseries, text=blue!70!black, anchor=west, fill=white, inner sep=1pt] at (23.30,0.60) {$QK^\top\to$ Exp-Free Softmax [C3]};
+
+% =============================================================================
+% 4. PORT-B LAZY DRAIN NORMALIZER & RAW O_32b BYPASS (1.2% Core Power)
+% =============================================================================
+\fill[green!8, draw=black!55, dashed, line width=0.65pt] (23.60,1.10) rectangle (29.94,7.80);
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=green!45!black] at (23.68,7.75) {LAZY DRAIN (1.2\% PWR)};
+
+% 1/l Scale (Only final PV tile!)
+\node[aluop] (invlmul) at (24.36,5.15) {$\times$};
+\draw[wnormn] (23.80,4.05) -- (23.80,5.15);
+\fill[orange!82!black] (23.80,4.05) circle (1.3pt);
+\draw[wnorm] (23.80,5.15) -- (invlmul.west);
+\draw[wnorm] (24.36,6.28) node[anchor=south, font=\tiny\bfseries, text=orange!80!black, align=center] {$1/\ell$\\[-1pt](21b, Final Tile)} -- (invlmul.north);
+
+\muxLR{muxbyp}{25.38}{4.55}{0.42}{1.10}{MUX}
+\draw[wnorm] (invlmul.east) -- (24.75,5.15) |- (muxbyp_IN1);
+\draw[wnorm] (23.80,4.05) |- (muxbyp_IN2);
+\draw[wctrl] (25.38,5.42) node[anchor=south, font=\tiny] {Bypass} -- (muxbyp_SEL);
+
+% Parallel paths: FP16 LZC+RNE vs Raw O_32b Bypass (zero overlap!)
+\draw[wnormn] (muxbyp_OUT) -- (25.84,4.55);
+\fill[orange!82!black] (25.84,4.55) circle (1.3pt);
+
+\node[opblock, minimum width=1.76cm, minimum height=0.84cm] (fp16norm) at (27.12,5.65) {\textbf{32b LZC + $\ll$}\\[-1pt]{\tiny + RNE $\to$ FP16}};
+\node[opblock, minimum width=1.76cm, minimum height=0.72cm, fill=red!7, draw=red!70!black] (rawo32) at (27.12,2.95) {\textbf{Raw $O_{32\text{b}}$}\\[-1pt]{\tiny 512b $\to$ 2$\times$256b}};
+
+\draw[wnorm] (25.84,4.55) |- (fp16norm.west);
+\draw[wresc] (25.84,4.55) |- (rawo32.west);
+
+\muxLR{muxout}{29.22}{4.55}{0.42}{1.15}{MUX}
+\draw[wnorm] (fp16norm.east) -- (28.56,5.65) |- (muxout_IN1);
+\busslash{28.28}{5.65}{256}{above}
+\draw[wresc] (rawo32.east) -- (28.56,2.95) |- (muxout_IN2);
+\busslash{28.28}{2.95}{256}{below}
+\draw[wctrl] (29.22,5.55) node[anchor=south, font=\tiny] {Interm.\ Sel.} -- (muxout_SEL);
+
+\draw[wnorm] (muxout_OUT) -- (30.88,4.55);
+\busslash{29.68}{4.55}{256}{above}
+\node[font=\scriptsize\bfseries, anchor=north] at (30.50,4.38) {Out Vec};
+
+% =============================================================================
+% COMPACT STREAM LEGEND BAR
+% =============================================================================
+\fill[black!10, draw=black!65, line width=0.65pt] (0.0,-0.88) rectangle (23.95,-0.22);
+\node[font=\scriptsize\bfseries, anchor=west] at (0.16,-0.55) {Signal Streams:};
+\draw[wquant] (2.35,-0.55) -- (3.05,-0.55);
+\node[anchor=west, font=\scriptsize] at (3.12,-0.55) {Log8-FP4 MAC Datapath};
+\draw[wscore] (6.45,-0.55) -- (7.15,-0.55);
+\node[anchor=west, font=\scriptsize] at (7.22,-0.55) {Log8 Scale / Shift ($q, r$)};
+\draw[wnorm] (10.60,-0.55) -- (11.30,-0.55);
+\node[anchor=west, font=\scriptsize] at (11.37,-0.55) {Q16.16 RMW \& Lazy $1/\ell$ Drain};
+\draw[wresc] (15.40,-0.55) -- (16.10,-0.55);
+\node[anchor=west, font=\scriptsize] at (16.17,-0.55) {$O_{32\text{b}}$ Pre-Load / Bypass [C3]};
+\draw[wctrl] (20.15,-0.55) -- (20.85,-0.55);
+\node[anchor=west, font=\scriptsize] at (20.92,-0.55) {Clock Gate / Control};
+
+\end{tikzpicture}
+\end{document}

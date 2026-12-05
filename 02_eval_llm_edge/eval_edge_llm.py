@@ -38,6 +38,7 @@ from quantizers import (
     quantize_mxfp4_g16_floor,
     quantize_mxfp4_g32_floor,
     quantize_nvfp4,
+    quantize_nvfp4_no_fp32,
 )
 
 QUANT_FNS: Dict[str, Optional[Callable[[torch.Tensor], torch.Tensor]]] = {
@@ -46,6 +47,7 @@ QUANT_FNS: Dict[str, Optional[Callable[[torch.Tensor], torch.Tensor]]] = {
     "mxfp4_g32_floor": quantize_mxfp4_g32_floor,
     "mxfp4_g16_floor": quantize_mxfp4_g16_floor,
     "mxfp4_g16_ceil": quantize_mxfp4_g16_ceil,
+    "nvfp4_no_fp32": quantize_nvfp4_no_fp32,
     "nvfp4": quantize_nvfp4,
     "log8_fp4": quantize_log8_fp4,
     "log8_fp4_csd": quantize_log8_fp4_csd,
@@ -60,6 +62,7 @@ CONFIG_SPECS: Dict[str, tuple] = {
     "mxfp4_g32_floor": ("mxfp4_g32_floor", "mxfp4_g32_floor", "mxfp4_g32_floor", False),
     "mxfp4_g16_floor": ("mxfp4_g16_floor", "mxfp4_g16_floor", "mxfp4_g16_floor", False),
     "mxfp4_g16_ceil": ("mxfp4_g16_ceil", "mxfp4_g16_ceil", "mxfp4_g16_ceil", False),
+    "nvfp4_no_fp32": ("nvfp4_no_fp32", "nvfp4_no_fp32", "nvfp4_no_fp32", False),
     "nvfp4": ("nvfp4", "nvfp4", "nvfp4", False),
     "log8_fp4": ("log8_fp4", "log8_fp4", "log8_fp4", False),
     "log8_fp4_csd": ("log8_fp4_csd", "log8_fp4_csd", "log8_fp4_csd", False),
@@ -523,6 +526,7 @@ def main():
             "mxfp4",
             "mxfp4_g16_floor",
             "mxfp4_g16_ceil",
+            "nvfp4_no_fp32",
             "nvfp4",
             "log8_fp4",
             "log8_fp4_expfree",

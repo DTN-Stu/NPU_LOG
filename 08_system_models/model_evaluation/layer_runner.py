@@ -65,9 +65,12 @@ def simulate_layer(
     s3.add(sim_sfu_op(M, d_m, arch, "res1", passes_read=2, can_fuse=True, quantize_out=False))
     stages["3_Oproj_Res1"] = s3
 
-    # Stage 4: FFN Gate/Up + SwiGLU
+    # Stage 4: FFN Gate/Up + SwiGLU (matches tb_log8llm_full_layer.sv:626-627)
+    # Single MAC array cannot fuse both projections simultaneously: gate_proj writes
+    # FP16 intermediate first (unfused), then up_proj streams fused into SwiGLU while
+    # u_read_256b streams gate from TCDM/DRAM.
     s4 = OpStats(name="4_FFN_GateUp_SwiGLU")
-    s4.add(sim_gemm(M, d_m, d_ff, arch, op_name="gate_proj", quantize_out=False, fused_with_sfu=True))
+    s4.add(sim_gemm(M, d_m, d_ff, arch, op_name="gate_proj", quantize_out=False, fused_with_sfu=False))
     s4.add(sim_gemm(M, d_m, d_ff, arch, op_name="up_proj", quantize_out=False, fused_with_sfu=True))
     s4.add(sim_sfu_op(M, d_ff, arch, "swiglu", passes_read=2, can_fuse=True, quantize_out=True))
     stages["4_FFN_GateUp_SwiGLU"] = s4

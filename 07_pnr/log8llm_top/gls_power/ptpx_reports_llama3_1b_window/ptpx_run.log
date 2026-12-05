@@ -1,0 +1,322 @@
+
+                                 PrimeTime (R)
+
+               Version O-2018.06-SP1 for linux64 - Jul 19, 2018 
+
+                    Copyright (c) 1988 - 2018 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+# =============================================================================
+# run_ptpx_llama3_1b_window.tcl - Post-Route PrimeTime PX (pt_shell)
+# Full-Shape Llama-3.2-1B Layer 0 Prefill M=16 Windowed SAIF + Fixed SRAM .db
+# =============================================================================
+set_host_options -max_cores 1
+Information: The max_cores limit for the local (current) process has been modified by -3 to 1. (CMCR-103)
+1
+set power_enable_analysis true
+Information: Checked out license 'PrimePower' (PT-019)
+true
+set power_analysis_mode averaged
+averaged
+set DB_ASAP7 "/home/ICer/vsq_syn/syn/libs/db/asap7"
+/home/ICer/vsq_syn/syn/libs/db/asap7
+set DB_MVT   "/home/ICer/asap7_multivt/db"
+/home/ICer/asap7_multivt/db
+set SRAM_DB  "/tmp/ptpx_run/sram_lib_fixed/srambank_256x4x72_6t122.db"
+/tmp/ptpx_run/sram_lib_fixed/srambank_256x4x72_6t122.db
+set CELL_DBS [list     $DB_ASAP7/AO_RVT_TT.db     $DB_ASAP7/OA_RVT_TT.db     $DB_ASAP7/SIMPLE_RVT_TT.db     $DB_ASAP7/INVBUF_RVT_TT.db     $DB_ASAP7/SEQ_RVT_TT.db     $DB_MVT/AO_LVT_TT.db       $DB_MVT/OA_LVT_TT.db       $DB_MVT/SIMPLE_LVT_TT.db       $DB_MVT/INVBUF_LVT_TT.db       $DB_MVT/SEQ_LVT_TT.db     $DB_MVT/AO_SLVT_TT.db      $DB_MVT/OA_SLVT_TT.db      $DB_MVT/SIMPLE_SLVT_TT.db      $DB_MVT/INVBUF_SLVT_TT.db      $DB_MVT/SEQ_SLVT_TT.db]
+/home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db /home/ICer/asap7_multivt/db/AO_LVT_TT.db /home/ICer/asap7_multivt/db/OA_LVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db /home/ICer/asap7_multivt/db/SEQ_LVT_TT.db /home/ICer/asap7_multivt/db/AO_SLVT_TT.db /home/ICer/asap7_multivt/db/OA_SLVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db
+set target_library $CELL_DBS
+/home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db /home/ICer/asap7_multivt/db/AO_LVT_TT.db /home/ICer/asap7_multivt/db/OA_LVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db /home/ICer/asap7_multivt/db/SEQ_LVT_TT.db /home/ICer/asap7_multivt/db/AO_SLVT_TT.db /home/ICer/asap7_multivt/db/OA_SLVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db
+set link_library   [concat [list "*"] $CELL_DBS [list $SRAM_DB]]
+* /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db /home/ICer/asap7_multivt/db/AO_LVT_TT.db /home/ICer/asap7_multivt/db/OA_LVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db /home/ICer/asap7_multivt/db/SEQ_LVT_TT.db /home/ICer/asap7_multivt/db/AO_SLVT_TT.db /home/ICer/asap7_multivt/db/OA_SLVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db /tmp/ptpx_run/sram_lib_fixed/srambank_256x4x72_6t122.db
+puts "=== PTPX 1/6: Reading Post-P&R Gate Netlist ==="
+=== PTPX 1/6: Reading Post-P&R Gate Netlist ===
+read_verilog /tmp/ptpx_run/log8llm_top_pnr.v
+1
+current_design log8llm_top
+Information: current_design won't return any data before link (DES-071)
+link_design log8llm_top
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/AO_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/OA_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SEQ_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/AO_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/OA_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db'
+Loading db file '/tmp/ptpx_run/sram_lib_fixed/srambank_256x4x72_6t122.db'
+Loading verilog file '/tmp/ptpx_run/log8llm_top_pnr.v'
+Linking design log8llm_top...
+Information: Removing 10636 unneeded designs..... (LNK-034)
+Information: 17 (40.48%) library cells are unused in library asap7sc7p5t_AO_RVT_TT_nldm_211120..... (LNK-045)
+Information: 11 (32.35%) library cells are unused in library asap7sc7p5t_OA_RVT_TT_nldm_211120..... (LNK-045)
+Information: 24 (42.86%) library cells are unused in library asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120..... (LNK-045)
+Information: 30 (81.08%) library cells are unused in library asap7sc7p5t_INVBUF_RVT_TT_nldm_211120..... (LNK-045)
+Information: 25 (75.76%) library cells are unused in library asap7sc7p5t_SEQ_RVT_TT_nldm_220123..... (LNK-045)
+Information: 26 (61.90%) library cells are unused in library asap7sc7p5t_AO_LVT_TT_nldm_211120..... (LNK-045)
+Information: 19 (55.88%) library cells are unused in library asap7sc7p5t_OA_LVT_TT_nldm_211120..... (LNK-045)
+Information: 22 (39.29%) library cells are unused in library asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120..... (LNK-045)
+Information: 16 (43.24%) library cells are unused in library asap7sc7p5t_INVBUF_LVT_TT_nldm_211120..... (LNK-045)
+Information: 28 (84.85%) library cells are unused in library asap7sc7p5t_SEQ_LVT_TT_nldm_220123..... (LNK-045)
+Information: 20 (47.62%) library cells are unused in library asap7sc7p5t_AO_SLVT_TT_nldm_211120..... (LNK-045)
+Information: 14 (41.18%) library cells are unused in library asap7sc7p5t_OA_SLVT_TT_nldm_211120..... (LNK-045)
+Information: 14 (25.00%) library cells are unused in library asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120..... (LNK-045)
+Information: 10 (27.03%) library cells are unused in library asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120..... (LNK-045)
+Information: 32 (96.97%) library cells are unused in library asap7sc7p5t_SEQ_SLVT_TT_nldm_220123..... (LNK-045)
+Information: total 308 library cells are unused (LNK-046)
+Design 'log8llm_top' was successfully linked.
+Information: There are 364242 leaf cells, ports, hiers and 460560 nets in the design (LNK-047)
+1
+puts "=== PTPX 2/6: Loading 500 MHz SDC & Propagated Clock ==="
+=== PTPX 2/6: Loading 500 MHz SDC & Propagated Clock ===
+source /tmp/ptpx_run/log8llm_500mhz.sdc
+Information: Loading library 'asap7sc7p5t_INVBUF_RVT_TT_nldm_211120' data due to accessing lib cells not linked in the current design. (LNK-041)
+INFO: log8llm_500mhz SDC loaded (CLK_PERIOD=2000.0 ps), CSR_CFG_REGS_COUNT=842
+set_propagated_clock [all_clocks]
+1
+report_units
+****************************************
+Report : units
+Design : log8llm_top
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 08:34:25 2026
+****************************************
+
+Units
+---------------------------------------------
+Capacitive_load_unit        : 1e-15 Farad
+Current_unit                : 0.001 Amp
+Resistance_unit             : 1000 Ohm
+Time_unit                   : 1e-12 Second
+Voltage_unit                : 1 Volt
+1
+puts "=== PTPX 3/6: Reading Post-Route SPEF Parasitics ==="
+=== PTPX 3/6: Reading Post-Route SPEF Parasitics ===
+read_parasitics -format spef /tmp/ptpx_run/log8llm_top_500m.spef.gz
+Information: Derived library resistance unit is 1.000000 Kohm (Time unit is 0 ns, and Capacitance unit is 0.001000 pF). (DES-028)
+
+****************************************
+Report : read_parasitics /tmp/ptpx_run/log8llm_top_500m.spef.gz
+Design : log8llm_top
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 08:34:49 2026
+****************************************
+
+        0 error(s)
+        Format is SPEF
+        Annotated nets                   :       357267
+        Annotated capacitances           :      2924824
+        Annotated resistances            :      2567557
+        Reduced coupling capacitances    :            0
+        Annotated PI models              :            0
+        Annotated Elmore delays          :            0
+
+1
+report_annotated_parasitics > /tmp/ptpx_run/reports_llama3_1b_window/ptpx_parasitics.rpt
+puts "=== PTPX 4/6: Reading Llama-3.2-1B Windowed SAIF ==="
+=== PTPX 4/6: Reading Llama-3.2-1B Windowed SAIF ===
+read_saif -strip_path tb_log8llm_llama3_1b_prefill_window_gls/dut /tmp/ptpx_run/log8llm_top_llama3_1b_window.saif
+instance    tb_log8llm_llama3_1b_prefill_window_gls
+                                           None Found
+Warning: Switching activity for net wo_m_req_wdata[209] is overwritten with different values (PSW-211)
+Warning: Switching activity for net wo_m_req_wdata[211] is overwritten with different values (PSW-211)
+Warning: Switching activity for net wo_m_req_wdata[211] is overwritten with different values (PSW-211)
+Warning: Switching activity for net wo_m_req_wdata[214] is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN24081_wo_m_req_wdata_18_ is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27679_wo_m_req_wdata_142_ is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27680_wo_m_req_wdata_142_1 is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27682_wo_m_req_wdata_142_1 is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27683_wo_m_req_wdata_141_ is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27686_wo_m_req_wdata_141_ is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27692_wo_m_req_wdata_139_1 is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27694_wo_m_req_wdata_139_1 is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27700_wo_m_req_wdata_137_1 is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27701_wo_m_req_wdata_137_ is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27703_wo_m_req_wdata_137_1 is overwritten with different values (PSW-211)
+Warning: Switching activity for net wo_m_req_wdata_141_ is overwritten with different values (PSW-211)
+Warning: Switching activity for net wo_m_req_wdata_141_ is overwritten with different values (PSW-211)
+Warning: Switching activity for net FE_OFN27684_wo_m_req_wdata_141_1 is overwritten with different values (PSW-211)
+Warning: Switching activity for net u_core/preload_wdata[374] is overwritten with different values (PSW-211)
+Warning: Switching activity for net u_core/FE_OFN46261_preload_wdata_403_ is overwritten with different values (PSW-211)
+
+======================================================================
+Summary:
+Total number of nets = 359615
+Number of annotated nets = 359615 (100.00%)
+Total number of leaf cells = 351575
+Number of fully annotated leaf cells = 351575 (100.00%)
+======================================================================
+
+1
+puts "=== PTPX 5/6: Updating Power ==="
+=== PTPX 5/6: Updating Power ===
+update_power
+Warning: Some timing arcs have been disabled for breaking timing loops or because of constant propagation. Use the 'report_disable_timing' command to get the list of these disabled timing arcs. (PTE-003)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_11__u_bank/CTS_ccl_BUF_clk_G0_L12_139/A-->Y (min rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_11__u_bank/CTS_ccl_BUF_clk_G0_L12_139/A-->Y (max rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_19__u_bank/CTS_ccl_BUF_clk_G0_L12_86/A-->Y (min rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_19__u_bank/CTS_ccl_BUF_clk_G0_L12_86/A-->Y (max rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_21__u_bank/CTS_ccl_BUF_clk_G0_L12_54/A-->Y (min rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_21__u_bank/CTS_ccl_BUF_clk_G0_L12_54/A-->Y (max rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_5__u_bank/CTS_ccl_BUF_clk_G0_L14_172/A-->Y (min rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_5__u_bank/CTS_ccl_BUF_clk_G0_L14_172/A-->Y (max rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_10__u_bank/CTS_ccl_BUF_clk_G0_L14_289/A-->Y (min rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_10__u_bank/CTS_ccl_BUF_clk_G0_L14_289/A-->Y (max rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_14__u_bank/CTS_ccl_BUF_clk_G0_L14_315/A-->Y (min rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (asap7sc7p5t_INVBUF_LVT_TT_nldm_211120/BUFx12f_ASAP7_75t_L) u_tcdm/GEN_BANKS_14__u_bank/CTS_ccl_BUF_clk_G0_L14_315/A-->Y (max rising & falling positive_unate) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_29__u_bank/u_sram_macro/clk-->dataout[69] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_29__u_bank/u_sram_macro/clk-->dataout[64] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_29__u_bank/u_sram_macro/clk-->dataout[64] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_28__u_bank/u_sram_macro/clk-->dataout[62] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_28__u_bank/u_sram_macro/clk-->dataout[62] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[68] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[68] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[66] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[66] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[52] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[52] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[51] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[51] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_27__u_bank/u_sram_macro/clk-->dataout[28] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_26__u_bank/u_sram_macro/clk-->dataout[68] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_26__u_bank/u_sram_macro/clk-->dataout[68] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_24__u_bank/u_sram_macro/clk-->dataout[61] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_24__u_bank/u_sram_macro/clk-->dataout[61] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_24__u_bank/u_sram_macro/clk-->dataout[44] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_24__u_bank/u_sram_macro/clk-->dataout[44] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_24__u_bank/u_sram_macro/clk-->dataout[28] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_24__u_bank/u_sram_macro/clk-->dataout[28] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_24__u_bank/u_sram_macro/clk-->dataout[26] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[71] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[71] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[69] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[69] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[68] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[68] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[66] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_23__u_bank/u_sram_macro/clk-->dataout[66] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[71] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[71] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[68] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[68] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[65] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[65] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[63] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[63] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[61] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_21__u_bank/u_sram_macro/clk-->dataout[61] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_20__u_bank/u_sram_macro/clk-->dataout[55] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_20__u_bank/u_sram_macro/clk-->dataout[55] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_19__u_bank/u_sram_macro/clk-->dataout[69] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_19__u_bank/u_sram_macro/clk-->dataout[69] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[70] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[70] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[69] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[69] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[68] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[68] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[66] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[66] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[65] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[65] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[61] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[61] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[60] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[60] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[59] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[59] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[58] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[58] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[56] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_10__u_bank/u_sram_macro/clk-->dataout[56] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[70] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[70] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[67] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[67] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[61] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[61] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[53] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[53] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[37] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_9__u_bank/u_sram_macro/clk-->dataout[37] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_5__u_bank/u_sram_macro/clk-->dataout[17] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_5__u_bank/u_sram_macro/clk-->dataout[17] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_4__u_bank/u_sram_macro/clk-->dataout[69] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_4__u_bank/u_sram_macro/clk-->dataout[69] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_4__u_bank/u_sram_macro/clk-->dataout[51] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_4__u_bank/u_sram_macro/clk-->dataout[51] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_3__u_bank/u_sram_macro/clk-->dataout[70] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_3__u_bank/u_sram_macro/clk-->dataout[70] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_3__u_bank/u_sram_macro/clk-->dataout[55] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_3__u_bank/u_sram_macro/clk-->dataout[55] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_2__u_bank/u_sram_macro/clk-->dataout[66] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_2__u_bank/u_sram_macro/clk-->dataout[66] (max rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Warning: The drive-resistance for the timing arc (srambank_256x4x72_6t122/srambank_256x4x72_6t122) u_tcdm/GEN_BANKS_2__u_bank/u_sram_macro/clk-->dataout[55] (min rising rising_to_rise) is much less than the network impedance to ground; PrimeTime has adjusted the drive-resistance to improve accuracy. (RC-009)
+Note - message 'RC-009' default limit (100) exceeded.  Remainder will be suppressed.
+Information: Running averaged power analysis... (PWR-601)
+Information: Running power calculation with 1 threads. (PWR-602)
+1
+check_power > /tmp/ptpx_run/reports_llama3_1b_window/ptpx_check_power.rpt
+puts "=== PTPX 6/6: Writing Power & Activity Reports ==="
+=== PTPX 6/6: Writing Power & Activity Reports ===
+report_switching_activity > /tmp/ptpx_run/reports_llama3_1b_window/ptpx_switching_activity.rpt
+report_power -nosplit > /tmp/ptpx_run/reports_llama3_1b_window/ptpx_power_summary.rpt
+report_power -verbose -nosplit > /tmp/ptpx_run/reports_llama3_1b_window/ptpx_power_verbose.rpt
+report_power -hierarchy -levels 3 -nosplit > /tmp/ptpx_run/reports_llama3_1b_window/ptpx_power_hier.rpt
+report_power -hierarchy -levels 5 -nosplit > /tmp/ptpx_run/reports_llama3_1b_window/ptpx_power_hier_deep.rpt
+puts "PTPX_LLAMA3_1B_WINDOW_COMPLETE"
+PTPX_LLAMA3_1B_WINDOW_COMPLETE
+exit
+Information: Defining new variable 'out_csr'. (CMD-041)
+Information: Defining new variable 'MAX_TRAN'. (CMD-041)
+Information: Defining new variable 'csr_pulses'. (CMD-041)
+Information: Defining new variable 'CLK_TRANS'. (CMD-041)
+Information: Defining new variable 'D_STAT_OUT'. (CMD-041)
+Information: Defining new variable 'clk_rst_ports'. (CMD-041)
+Information: Defining new variable 'in_csr'. (CMD-041)
+Information: Defining new variable 'out_fsm'. (CMD-041)
+Information: Defining new variable 'MAX_FANOUT'. (CMD-041)
+Information: Defining new variable 'D_CTRL_OUT'. (CMD-041)
+Information: Defining new variable 'CLK_PERIOD'. (CMD-041)
+Information: Defining new variable 'HOLD_UNCERT'. (CMD-041)
+Information: Defining new variable 'CELL_DBS'. (CMD-041)
+Information: Defining new variable 'D_TCDM_OUT'. (CMD-041)
+Information: Defining new variable 'all_data_in'. (CMD-041)
+Information: Defining new variable 'D_CTRL_IN'. (CMD-041)
+Information: Defining new variable 'in_fsm'. (CMD-041)
+Information: Defining new variable 'in_cpu_tcdm'. (CMD-041)
+Information: Defining new variable 'in_dram'. (CMD-041)
+Information: Defining new variable 'out_dram'. (CMD-041)
+Information: Defining new variable 'DB_MVT'. (CMD-041)
+Information: Defining new variable 'csr_cfg_regs'. (CMD-041)
+Information: Defining new variable 'DB_ASAP7'. (CMD-041)
+Information: Defining new variable 'CLK_HALF'. (CMD-041)
+Information: Defining new variable 'csr_all_q'. (CMD-041)
+Information: Defining new variable 'out_cpu_tcdm'. (CMD-041)
+Information: Defining new variable 'SRAM_DB'. (CMD-041)
+Information: Defining new variable 'D_TCDM_IN'. (CMD-041)
+Information: Defining new variable 'SETUP_UNCERT'. (CMD-041)
+Suppressed Messages Summary:
+Id          Severity      Occurrences   Suppressed
+-------------------------------------------------------------------------------
+RC-009      Warning              7755         7655
+Total 1 type of message is suppressed
+
+Timing updates: 1 (1 implicit, 0 explicit) (0 incremental, 1 full, 0 logical)
+Noise updates: 0 (0 implicit, 0 explicit) (0 incremental, 0 full)
+Maximum memory usage for this session: 1605.02 MB
+CPU usage for this session: 265 seconds 
+Elapsed time for this session: 297 seconds
+Diagnostics summary: 121 warnings, 54 informationals
+
+Thank you for using pt_shell!

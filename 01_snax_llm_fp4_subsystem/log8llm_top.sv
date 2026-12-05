@@ -370,6 +370,7 @@ module log8llm_top #(
     logic        tf_attn_row_start;
     logic [1:0]  tf_core_mode;
     logic [3:0]  tf_acc_slot, tf_drain_slot;
+    logic [2:0]  tf_k_blk_idx;
     logic [15:0] tf_lane_mask, tf_attn_key_mask;
     logic [ADDR_WIDTH-1:0] tf_wt_base_addr, tf_rd_base_addr, tf_wo_base_addr;
     logic        tf_drain_req, tf_drain_clear;
@@ -428,6 +429,7 @@ module log8llm_top #(
         .attn_row_start_o     (tf_attn_row_start),
         .attn_key_mask_o      (tf_attn_key_mask),
         .acc_slot_idx_o       (tf_acc_slot),
+        .k_blk_idx_o          (tf_k_blk_idx),
         .lane_mask_o          (tf_lane_mask),
         .tile_drain_req_o     (tf_drain_req),
         .tile_drain_ready_i   (core_drain_ready),
@@ -723,6 +725,7 @@ module log8llm_top #(
         .wt_ready_o            (wt_stream_ready),
         .lane_mask_i           (eff_lane_mask),
         .acc_slot_idx_i        (eff_acc_slot),
+        .pv_k_idx_i            (tile_fsm_busy ? tf_k_blk_idx : 3'd0),
         .mac_allow_i           (eff_mac_allow),
         .mac_fire_o            (core_mac_fire),
         .preload_en_i          (eff_preload_en),

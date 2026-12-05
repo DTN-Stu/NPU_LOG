@@ -1,0 +1,26 @@
+****************************************
+Report : annotated_parasitics
+	-check
+	-internal_nets
+	-boundary_nets
+Design : log8llm_top
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 07:54:34 2026
+****************************************
+
+                    |         |         |         |   RC    |   Not   |
+Net Type            |  Total  | Lumped  |  RC pi  | network |Annotated|
+--------------------+---------+---------+---------+---------+---------+
+Internal nets       |         |         |         |         |         |
+  - Pin to pin nets |  355879 |       0 |       0 |  355879 |       0 |
+  - Driverless nets |    2299 |       0 |       0 |       0 |    2299 |
+  - Loadless nets   |      19 |       0 |       0 |       0 |      19 |
+--------------------+---------+---------+---------+---------+---------+
+Boundary/port nets  |         |         |         |         |         |
+  - Pin to pin nets |    1388 |       0 |       0 |    1388 |       0 |
+  - Driverless nets |       0 |       0 |       0 |       0 |       0 |
+  - Loadless nets   |      30 |       0 |       0 |       0 |      30 |
+--------------------+---------+---------+---------+---------+---------+
+                    |  359615 |       0 |       0 |  357267 |    2348 |
+
+1

@@ -2,28 +2,40 @@
 
 import csv
 import os
-from typing import Dict, List
+import sys
+from typing import Dict, List, Tuple
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import LogLocator, NullFormatter
 import numpy as np
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PARENT_DIR = os.path.dirname(BASE_DIR)
+REPO_ROOT = os.path.dirname(PARENT_DIR)
+if PARENT_DIR not in sys.path:
+    sys.path.insert(0, PARENT_DIR)
+
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 FIG_DIR = os.path.join(OUTPUT_DIR, "figs")
+PAPER_FIG_DIR = os.path.join(REPO_ROOT, "paper", "figs")
 
-ARCH_ORDER = ["FP16_Unfused", "INT8_Unfused", "NVFP4_Unfused", "Log8LLM_Full"]
+from model_evaluation.hw_configs import build_iso_resource_baselines, load_hw_params
+from model_evaluation.layer_runner import simulate_layer
+from model_evaluation.llm_profiles import llama_3_2_1b
+
+ARCH_ORDER = ["FP16_Unfused", "FP8_Unfused", "NVFP4_Unfused", "Log8LLM_Full"]
 ARCH_LABELS = {
     "FP16_Unfused": "FP16\nUnfused",
-    "INT8_Unfused": "INT8\nUnfused",
+    "FP8_Unfused": "FP8\nUnfused",
     "NVFP4_Unfused": "NVFP4\nUnfused",
     "Log8LLM_Full": "Log8LLM\n(Ours)",
 }
 ARCH_COLORS = {
     "FP16_Unfused": "#636363",
-    "INT8_Unfused": "#3182bd",
+    "FP8_Unfused": "#3182bd",
     "NVFP4_Unfused": "#e6550d",
     "Log8LLM_Full": "#2ca02c",
 }
@@ -150,8 +162,8 @@ def plot_fig4_2_context_scaling() -> None:
 
 def plot_fig4_3_ablation_ladder() -> None:
     rows = _read_csv("exp4_3_ablation_ladder.csv")
-    steps = ["Log8_Seq", "Log8_PingPong", "Log8_Fused_AutoDV", "Log8_Full_Skip"]
-    labels = ["Seq\nBase", "+PingPong\n(addr[18])", "+Fused SFU\n& Auto-dv", "+e_P Skip\n(Full)"]
+    steps = ["Log8_Seq", "Log8_PingPong", "Log8_Fused_AutoDV"]
+    labels = ["Seq\nBase", "+PingPong\n(addr[18])", "+Fused SFU\n& Auto-dv"]
     x = np.arange(len(steps))
 
     fig, axes = plt.subplots(1, 2, figsize=(10.0, 3.8))
@@ -210,7 +222,7 @@ def _draw_normalized_stacked_panel(
     """Draw an OFQ-LLM Fig. 17-style normalized stacked bar chart with Geomean."""
     short_names = {
         "FP16_Unfused": "FP16",
-        "INT8_Unfused": "INT8",
+        "FP8_Unfused": "FP8",
         "NVFP4_Unfused": "NVFP4",
         "Log8LLM_Full": "Log8LLM",
     }
@@ -330,7 +342,7 @@ def plot_fig4_5_normalized_multi_model() -> None:
     offsets = np.linspace(-1.5 * bar_w, 1.5 * bar_w, len(ARCH_ORDER))
     short_legend = {
         "FP16_Unfused": "FP16 Unfused",
-        "INT8_Unfused": "INT8 Unfused",
+        "FP8_Unfused": "FP8 Unfused",
         "NVFP4_Unfused": "NVFP4 Unfused",
         "Log8LLM_Full": "Log8LLM (Ours)",
     }
@@ -368,14 +380,218 @@ def plot_fig4_5_normalized_multi_model() -> None:
     _save_fig(fig, "fig4_5_normalized_energy_speedup")
 
 
+def _compute_fig01_data() -> Tuple[Dict[str, Dict[str, Dict[str, float]]], List[int], Dict[str, List[float]]]:
+    """Load exact calibrated Llama-3.2-1B (LPDDR5 25.6 GB/s) data for Fig. 1."""
+    exp41_rows = [
+        r for r in _read_csv("exp4_1_iso_baselines.csv")
+        if r["model"] == "Llama-3.2-1B" and abs(float(r["dram_bw_gbps"]) - 25.6) < 1e-6
+    ]
+    energy_data: Dict[str, Dict[str, Dict[str, float]]] = {}
+    for phase in ("Prefill", "Decode"):
+        sub = {r["arch"]: r for r in exp41_rows if r["phase"] == phase}
+        fp16_tot = float(sub["FP16_Unfused"]["e_total_uJ_per_tok"])
+        energy_data[phase] = {}
+        for arch in ("FP16_Unfused", "FP8_Unfused"):
+            r = sub[arch]
+            e_dram = float(r["e_dram_uJ_per_tok"])
+            e_sram = float(r["e_sram_uJ_per_tok"])
+            e_logic = float(r["e_logic_uJ_per_tok"])
+            e_tot = float(r["e_total_uJ_per_tok"])
+            energy_data[phase][arch] = {
+                "dram_pct_fp16": 100.0 * e_dram / fp16_tot,
+                "sram_pct_fp16": 100.0 * e_sram / fp16_tot,
+                "logic_pct_fp16": 100.0 * e_logic / fp16_tot,
+                "tot_pct_fp16": 100.0 * e_tot / fp16_tot,
+                "dram_share_pct": 100.0 * e_dram / e_tot,
+            }
+
+    exp42_rows = [
+        r for r in _read_csv("exp4_2_context_scaling.csv")
+        if r["model"] == "Llama-3.2-1B"
+        and r["phase"] == "Prefill"
+        and abs(float(r["dram_bw_gbps"]) - 25.6) < 1e-6
+    ]
+    exp42_map = {(r["arch"], int(r["seq_len"])): float(r["attn_dram_MB"]) for r in exp42_rows}
+
+    params = load_hw_params()
+    baselines = {
+        a.name: a for a in build_iso_resource_baselines(params, dram_std="lpddr5_6400")
+    }
+    model = llama_3_2_1b()
+    seq_lens = [128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536]
+    attn_curves: Dict[str, List[float]] = {
+        "FP16_Unfused": [],
+        "NVFP4_Unfused": [],
+        "Log8LLM_Full": [],
+    }
+    for L in seq_lens:
+        for arch_name in attn_curves:
+            stages, _ = simulate_layer(model, baselines[arch_name], M=L, N_kv=L, is_decode=False)
+            attn_mb = stages["2_Attention"].scaled(float(model.num_layers)).dram_total_bytes / (1024.0 * 1024.0)
+            if (arch_name, L) in exp42_map:
+                assert abs(attn_mb - exp42_map[(arch_name, L)]) < 1e-3
+            attn_curves[arch_name].append(attn_mb)
+
+    return energy_data, seq_lens, attn_curves
+
+
+def plot_fig01_motivation(out_pdf: str = os.path.join(PAPER_FIG_DIR, "fig01_motivation.pdf")) -> None:
+    """Generate clean 1-column IEEE motivation figure (FP16/FP8 energy + attention DRAM wall)."""
+    energy_data, seq_lens, attn_curves = _compute_fig01_data()
+
+    rc_ieee_1col = {
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "mathtext.fontset": "dejavusans",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "font.size": 7.5,
+        "axes.titlesize": 7.8,
+        "axes.titleweight": "bold",
+        "axes.labelsize": 7.4,
+        "xtick.labelsize": 6.8,
+        "ytick.labelsize": 6.8,
+        "legend.fontsize": 6.0,
+        "axes.linewidth": 0.7,
+        "grid.linestyle": "--",
+        "grid.linewidth": 0.4,
+        "grid.alpha": 0.35,
+    }
+
+    with plt.rc_context(rc_ieee_1col):
+        fig, (ax_a, ax_b) = plt.subplots(
+            1, 2,
+            figsize=(3.50, 1.95),
+            gridspec_kw={"width_ratios": [0.94, 1.18]},
+        )
+
+        # ---- Panel (a): Token Energy Breakdown (FP16 vs FP8 only) ----
+        xs = np.array([0.0, 0.58, 1.48, 2.06])
+        bar_w = 0.49
+        pairs = [
+            ("Prefill", "FP16_Unfused"),
+            ("Prefill", "FP8_Unfused"),
+            ("Decode", "FP16_Unfused"),
+            ("Decode", "FP8_Unfused"),
+        ]
+        dram_v = np.array([energy_data[p][a]["dram_pct_fp16"] for p, a in pairs])
+        sram_v = np.array([energy_data[p][a]["sram_pct_fp16"] for p, a in pairs])
+        logic_v = np.array([energy_data[p][a]["logic_pct_fp16"] for p, a in pairs])
+        tot_v = np.array([energy_data[p][a]["tot_pct_fp16"] for p, a in pairs])
+        share_v = np.array([energy_data[p][a]["dram_share_pct"] for p, a in pairs])
+
+        # Colorblind-safe Okabe-Ito palette
+        c_dram = "#D55E00"
+        c_sram = "#0072B2"
+        c_logic = "#009E73"
+
+        ax_a.bar(xs, dram_v, width=bar_w, color=c_dram, edgecolor="black", linewidth=0.4, label="DRAM", zorder=3)
+        ax_a.bar(xs, sram_v, width=bar_w, bottom=dram_v, color=c_sram, edgecolor="black", linewidth=0.4, label="SRAM", zorder=3)
+        ax_a.bar(xs, logic_v, width=bar_w, bottom=dram_v + sram_v, color=c_logic, edgecolor="black", linewidth=0.4, label="Logic", zorder=3)
+
+        ax_a.axvline(1.03, color="#888888", linestyle="--", linewidth=0.65, zorder=2)
+
+        for xi, tv, dv, sv in zip(xs, tot_v, dram_v, share_v):
+            lbl = "100%" if abs(tv - 100.0) < 0.05 else f"{tv:.1f}%"
+            ax_a.text(xi, tv + 1.8, lbl, ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="#111111")
+            if dv >= 35.0:
+                in_lbl = f"{sv:.1f}%\nDRAM"
+                ax_a.text(xi, dv * 0.48, in_lbl, ha="center", va="center", fontsize=4.6, fontweight="bold", color="white", zorder=4)
+
+        ax_a.text(0.29, 121.5, "Prefill\n($L{=}512$)", ha="center", va="center", fontsize=5.8, fontweight="bold", color="#1F3B5C")
+        ax_a.text(1.77, 121.5, "Decode\n($N_{\\mathrm{KV}}{=}1024$)", ha="center", va="center", fontsize=5.8, fontweight="bold", color="#1F3B5C")
+
+        ax_a.set_xticks(xs)
+        ax_a.set_xticklabels(["FP16", "FP8", "FP16", "FP8"], fontsize=6.5)
+        ax_a.tick_params(axis="x", pad=2, length=2.5)
+        ax_a.tick_params(axis="y", pad=2, length=2.5)
+        ax_a.set_xlim(-0.39, 2.45)
+        ax_a.set_ylim(0, 154)
+        ax_a.set_yticks([0, 25, 50, 75, 100])
+        ax_a.set_ylabel("Norm. Energy (%)", labelpad=2)
+        ax_a.set_title("(a) Energy Breakdown", pad=4)
+        ax_a.grid(True, axis="y", zorder=0)
+        ax_a.set_axisbelow(True)
+        ax_a.legend(
+            loc="upper center",
+            ncol=3,
+            fontsize=5.5,
+            frameon=True,
+            framealpha=0.95,
+            edgecolor="#CCCCCC",
+            handlelength=0.8,
+            handletextpad=0.25,
+            columnspacing=0.5,
+            borderpad=0.2,
+        )
+
+        # ---- Panel (b): Attention Memory Wall ----
+        x_idx = np.arange(len(seq_lens))
+        ax_b.plot(
+            x_idx, attn_curves["FP16_Unfused"],
+            color="#4D4D4D", linestyle="--", marker="s", markersize=3.0, linewidth=1.2,
+            label="FP16 Unfused", zorder=3,
+        )
+        ax_b.plot(
+            x_idx, attn_curves["NVFP4_Unfused"],
+            color="#D55E00", linestyle="--", marker="^", markersize=3.3, linewidth=1.2,
+            label="4-bit Unfused (NVFP4)", zorder=4,
+        )
+        ax_b.plot(
+            x_idx, attn_curves["Log8LLM_Full"],
+            color="#0072B2", linestyle="-", marker="o", markersize=3.0, linewidth=1.5,
+            label="4-bit FlashAttention\n(No S/P Spill)", zorder=5,
+        )
+
+        ax_b.set_yscale("log")
+        ax_b.set_xlim(-0.40, len(seq_lens) - 0.60)
+        ax_b.set_ylim(2.0, 2.5e8)
+        ax_b.set_xticks([0, 3, 6, 9])
+        ax_b.set_xticklabels(["128", "1K", "8K", "64K"], fontsize=6.6)
+        ax_b.set_xticks(x_idx, minor=True)
+        ax_b.set_yticks([1e1, 1e3, 1e5, 1e7])
+        ax_b.yaxis.set_minor_locator(LogLocator(base=10.0, subs=(1.0,), numticks=10))
+        ax_b.yaxis.set_minor_formatter(NullFormatter())
+        ax_b.tick_params(axis="x", which="both", pad=2, length=2.5)
+        ax_b.tick_params(axis="y", which="major", pad=1.5, length=2.5)
+        ax_b.tick_params(axis="y", which="minor", length=1.5)
+        ax_b.set_xlabel("Sequence Length $L$", labelpad=2)
+        ax_b.set_ylabel("Attn. DRAM Traffic (MB)", labelpad=2)
+        ax_b.set_title("(b) Attn. Memory Wall", pad=4)
+        ax_b.grid(True, which="both", axis="both", zorder=0)
+        ax_b.set_axisbelow(True)
+
+        # Subtle slope callouts strictly in empty whitespace
+        ax_b.text(7.5, 4.0e4, "$O(L^2)$", ha="center", va="center", fontsize=6.3, fontweight="bold", color="#D55E00")
+        ax_b.text(7.5, 1.3e2, "$O(L)$", ha="center", va="center", fontsize=6.3, fontweight="bold", color="#0072B2")
+
+        ax_b.legend(
+            loc="upper left",
+            fontsize=5.5,
+            frameon=True,
+            framealpha=0.95,
+            edgecolor="#CCCCCC",
+            handlelength=1.45,
+            handletextpad=0.35,
+            labelspacing=0.24,
+            borderpad=0.25,
+        )
+
+        fig.tight_layout(pad=0.35, w_pad=0.75)
+        os.makedirs(os.path.dirname(out_pdf), exist_ok=True)
+        fig.savefig(out_pdf, dpi=300, bbox_inches="tight", pad_inches=0.02)
+        plt.close(fig)
+
+
 def main() -> None:
     _setup_style()
+    plot_fig01_motivation()
     plot_fig4_1_iso_baselines()
     plot_fig4_2_context_scaling()
     plot_fig4_3_ablation_ladder()
     plot_fig4_4_bw_sensitivity()
     plot_fig4_5_normalized_multi_model()
-    print(f"All 5 figures (PDF + PNG) saved to: {FIG_DIR}")
+    print(f"All figures (PDF + PNG) saved to: {FIG_DIR} and {PAPER_FIG_DIR}")
 
 
 if __name__ == "__main__":

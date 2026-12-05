@@ -1,0 +1,49 @@
+ 
+****************************************
+Report : area
+Design : log_quantizer
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 05:56:06 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Library(s) Used:
+
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+
+Number of ports:                          334
+Number of nets:                          2189
+Number of cells:                         2041
+Number of combinational cells:           1815
+Number of sequential cells:               226
+Number of macros/black boxes:               0
+Number of buf/inv:                        491
+Number of references:                      39
+
+Combinational area:                138.014279
+Buf/Inv area:                       21.592980
+Noncombinational area:              85.672079
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                   223.686359
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  --------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-    Noncombi-  Black-
+                                  Total      Total    national  national   boxes   Design
+--------------------------------  ---------  -------  --------  ---------  ------  ---------
+log_quantizer                      223.6864    100.0  138.0143    85.6721  0.0000  log_quantizer
+--------------------------------  ---------  -------  --------  ---------  ------  ---------
+Total                                                 138.0143    85.6721  0.0000
+
+1

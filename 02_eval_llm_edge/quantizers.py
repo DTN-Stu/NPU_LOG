@@ -22,6 +22,13 @@ E2M1_MINT   = torch.tensor([0.0, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0], dtype=torc
 # Midpoints for nearest E2M1 rounding (used by MXFP4 / NVFP4)
 E2M1_MIDPOINTS = torch.tensor([0.25, 0.75, 1.25, 1.75, 2.5, 3.5, 5.0], dtype=torch.float32)
 
+# Thresholds from softmax_requantizer.sv (Q16) and reversed E2M1 levels for bucketize
+SOFTMAX_Q16_THRESHOLDS = torch.tensor(
+    [17238.0, 50961.0, 82774.0, 116497.0, 148310.0, 196608.0, 300480.0],
+    dtype=torch.float32,
+)
+E2M1_LEVELS_REV = torch.tensor([6.0, 4.0, 3.0, 2.0, 1.5, 1.0, 0.5, 0.0], dtype=torch.float32)
+
 # CSD_Q5 table from softmax_requantizer.sv: 32 * 2^(r/8) for r in 0..7
 CSD_Q5 = torch.tensor([32.0, 35.0, 38.0, 41.0, 46.0, 49.0, 54.0, 59.0], dtype=torch.float32)
 
@@ -239,24 +246,33 @@ def quantize_mxfp4_g16_ceil(x: torch.Tensor) -> torch.Tensor:
 
 
 @torch.no_grad()
-def quantize_nvfp4(x: torch.Tensor, block_size: int = 16) -> torch.Tensor:
+def _quantize_nvfp4_impl(
+    x: torch.Tensor,
+    block_size: int = 16,
+    use_tensor_scale: bool = True,
+) -> torch.Tensor:
     """
-    NVIDIA NVFP4 Baseline:
+    Shared NVFP4 quantizer implementation:
       - Block size = 16
       - Scale = E4M3 FP8 (simulated via torch.float8_e4m3fn if available, else E4M3 rounding)
-      - Tensor-level FP32 scale to keep E4M3 in dynamic range
+      - Optional tensor-level FP32 scale to keep E4M3 in dynamic range
       - Data = E2M1
     """
     orig_dtype = x.dtype
     x_f = x.float()
-    global_max = x_f.abs().max()
-    if global_max == 0:
-        return x
-    # E4M3 max normal is 448.0; scale tensor so max block scale fits nicely in E4M3
-    tensor_scale = global_max / (6.0 * 448.0)
-    tensor_scale = torch.clamp(tensor_scale, min=1e-12)
+    if use_tensor_scale:
+        global_max = x_f.abs().max()
+        if global_max == 0:
+            return x
+        # E4M3 max normal is 448.0; scale tensor so max block scale fits nicely in E4M3
+        tensor_scale = global_max / (6.0 * 448.0)
+        tensor_scale = torch.clamp(tensor_scale, min=1e-12)
+        scaled_x = x_f / tensor_scale
+    else:
+        tensor_scale = 1.0
+        scaled_x = x_f
 
-    blocked, orig_shape, pad = _pad_to_block(x_f / tensor_scale, block_size)
+    blocked, orig_shape, pad = _pad_to_block(scaled_x, block_size)
     max_abs = blocked.abs().max(dim=-1, keepdim=True).values
     blk_scale_fp32 = torch.clamp(max_abs / 6.0, min=1e-12)
 
@@ -276,10 +292,34 @@ def quantize_nvfp4(x: torch.Tensor, block_size: int = 16) -> torch.Tensor:
 
 
 @torch.no_grad()
+def quantize_nvfp4(x: torch.Tensor, block_size: int = 16) -> torch.Tensor:
+    """
+    NVIDIA NVFP4 Baseline (2-level scaling):
+      - Block size = 16
+      - Scale = E4M3 FP8 (simulated via torch.float8_e4m3fn if available, else E4M3 rounding)
+      - Tensor-level FP32 scale to keep E4M3 in dynamic range
+      - Data = E2M1
+    """
+    return _quantize_nvfp4_impl(x, block_size=block_size, use_tensor_scale=True)
+
+
+@torch.no_grad()
+def quantize_nvfp4_no_fp32(x: torch.Tensor, block_size: int = 16) -> torch.Tensor:
+    """
+    1-level UE4M3 Baseline (NVFP4 without FP32 global tensor scale):
+      - Block size = 16
+      - Scale = E4M3 FP8 only (tensor_scale = 1.0)
+      - Data = E2M1
+    """
+    return _quantize_nvfp4_impl(x, block_size=block_size, use_tensor_scale=False)
+
+
+@torch.no_grad()
 def exp_free_softmax_requantizer(
     scores: torch.Tensor,
     attn_mask: Optional[torch.Tensor] = None,
     base_scale_mode: str = "log2e",
+    q_chunk: int = 256,
 ) -> torch.Tensor:
     """
     Bit-exact simulation of softmax_requantizer.sv + snax_fused_llm_core.sv:
@@ -288,82 +328,84 @@ def exp_free_softmax_requantizer(
       - base_scale_mode:
           'rtl_ln2' : exact constant from snax_fused_llm_core.sv (LN2_Q16 = 45426/65536)
           'log2e'   : mathematically exact base-2 conversion 1/ln(2) = log2(e)
+      - q_chunk: number of query rows processed per chunk along Q_len to bound VRAM
     Returns effective normalized probability matrix P_hat [..., Q_len, K_len]
     equivalent to quantized P * V / l in the hardware datapath.
     """
     orig_dtype = scores.dtype
-    s = scores.float()
-
-    # Determine valid key mask (always placed on s.device)
-    if attn_mask is not None:
-        if attn_mask.dtype == torch.bool:
-            valid_mask = attn_mask.to(device=s.device)
-        else:
-            valid_mask = (attn_mask > -1e4).to(device=s.device)
-    else:
-        valid_mask = torch.ones_like(s, dtype=torch.bool)
-
-    # Convert to Q16.16 fixed-point as in vsq_matmul_engine drain -> softmax_requantizer
-    # Apply base conversion
     if base_scale_mode == "rtl_ln2":
         scale_factor = 45426.0 / 65536.0
     else:
         scale_factor = 1.0 / math.log(2.0)
 
-    s_q16 = torch.round(s * scale_factor * 65536.0).clamp(-2147483648.0, 2147483647.0)
-
-    # Pad K_len to blocks of 16
+    q_len = scores.shape[-2]
+    k_len = scores.shape[-1]
     block_size = 16
-    k_len = s_q16.shape[-1]
     pad = (block_size - (k_len % block_size)) % block_size
-    if pad > 0:
-        s_q16 = F.pad(s_q16, (0, pad), value=-2147483648.0)
-        valid_mask = F.pad(valid_mask, (0, pad), value=False)
 
-    s_blk = s_q16.reshape(*s_q16.shape[:-1], -1, block_size)       # [..., num_blk, 16]
-    m_blk = valid_mask.reshape(*valid_mask.shape[:-1], -1, block_size)
-
+    thresholds = SOFTMAX_Q16_THRESHOLDS.to(scores.device)
+    levels_rev = E2M1_LEVELS_REV.to(scores.device)
+    csd_table = CSD_Q5.to(scores.device)
     S_MIN = -2147483648.0
-    s_masked = torch.where(m_blk, s_blk, torch.full_like(s_blk, S_MIN))
 
-    # Block max & global row max m
-    blk_max = s_masked.max(dim=-1, keepdim=True).values            # [..., num_blk, 1]
-    row_max = blk_max.max(dim=-2, keepdim=True).values             # [..., 1, 1]
+    out = torch.empty_like(scores)
+    step = q_len if (q_chunk is None or q_chunk <= 0) else q_chunk
 
-    # Per-key distance in Q16: d = blk_max - s_score
-    score_dist = blk_max - s_masked
+    for q0 in range(0, q_len, step):
+        q1 = min(q0 + step, q_len)
+        s = scores[..., q0:q1, :].float()
 
-    # Thresholds from softmax_requantizer.sv (Q16)
-    # [17238, 50961, 82774, 116497, 148310, 196608, 300480]
-    mag_idx = torch.zeros_like(score_dist, dtype=torch.long)
-    mag_idx = torch.where(score_dist <= 300480.0, torch.full_like(mag_idx, 1), mag_idx)
-    mag_idx = torch.where(score_dist <= 196608.0, torch.full_like(mag_idx, 2), mag_idx)
-    mag_idx = torch.where(score_dist <= 148310.0, torch.full_like(mag_idx, 3), mag_idx)
-    mag_idx = torch.where(score_dist <= 116497.0, torch.full_like(mag_idx, 4), mag_idx)
-    mag_idx = torch.where(score_dist <= 82774.0,  torch.full_like(mag_idx, 5), mag_idx)
-    mag_idx = torch.where(score_dist <= 50961.0,  torch.full_like(mag_idx, 6), mag_idx)
-    mag_idx = torch.where(score_dist <= 17238.0,  torch.full_like(mag_idx, 7), mag_idx)
-    mag_idx = torch.where(m_blk, mag_idx, torch.zeros_like(mag_idx))
+        # Determine valid key mask for this query chunk (always placed on s.device)
+        if attn_mask is not None:
+            if attn_mask.ndim >= 2 and attn_mask.shape[-2] > 1:
+                m_slice = attn_mask[..., q0:q1, :]
+            else:
+                m_slice = attn_mask
+            if m_slice.dtype == torch.bool:
+                valid_mask = m_slice.to(device=s.device)
+            else:
+                valid_mask = (m_slice > -1e4).to(device=s.device)
+            valid_mask = valid_mask.expand(s.shape)
+        else:
+            valid_mask = torch.ones(s.shape, dtype=torch.bool, device=s.device)
 
-    levels = E2M1_LEVELS.to(s.device)
-    code_val = levels[mag_idx]  # [..., num_blk, 16]
+        # Convert to Q16.16 fixed-point as in vsq_matmul_engine drain -> softmax_requantizer
+        s_q16 = torch.round(s * scale_factor * 65536.0).clamp(-2147483648.0, 2147483647.0)
 
-    # Block scale: p_blk = clamp(((blk_max - row_max + P_RND) >>> 13) - 21, -128, 127)
-    # P_RND = 2^(16-4) = 4096
-    p_wide = torch.floor((blk_max - row_max + 4096.0) / 8192.0) - 21.0
-    p_blk = torch.clamp(p_wide, -128.0, 127.0)
+        if pad > 0:
+            s_q16 = F.pad(s_q16, (0, pad), value=S_MIN)
+            valid_mask = F.pad(valid_mask, (0, pad), value=False)
 
-    # S_blk = 2^q * CSD_Q5[r] / 32, where q = floor(p_blk / 8), r = p_blk mod 8
-    q_s = torch.floor(p_blk / 8.0)
-    r_s = (p_blk.long() & 7)
-    csd = CSD_Q5.to(s.device)[r_s]
-    s_blk_val = torch.pow(2.0, q_s) * (csd / 32.0)
+        s_blk = s_q16.reshape(*s_q16.shape[:-1], -1, block_size)       # [..., num_blk, 16]
+        m_blk = valid_mask.reshape(*valid_mask.shape[:-1], -1, block_size)
 
-    # Unnormalized P = code_val * S_blk; l = sum(P) across row
-    p_unnorm = code_val * s_blk_val
-    p_unnorm = torch.where(m_blk, p_unnorm, torch.zeros_like(p_unnorm))
-    p_unnorm = p_unnorm.reshape(*s.shape[:-1], -1)[..., :k_len]
+        s_masked = torch.where(m_blk, s_blk, S_MIN)
 
-    l_sum = p_unnorm.sum(dim=-1, keepdim=True).clamp(min=1e-12)
-    p_hat = p_unnorm / l_sum
-    return p_hat.to(orig_dtype)
+        # Block max & global row max m
+        blk_max = s_masked.max(dim=-1, keepdim=True).values            # [..., num_blk, 1]
+        row_max = blk_max.max(dim=-2, keepdim=True).values             # [..., 1, 1]
+
+        # Per-key distance in Q16: d = blk_max - s_score -> bucketize into E2M1 levels
+        score_dist = (blk_max - s_masked).contiguous()
+        rev_idx = torch.bucketize(score_dist, thresholds, right=False, out_int32=True)
+        code_val = levels_rev[rev_idx]  # [..., num_blk, 16]
+
+        # Block scale: p_blk = clamp(((blk_max - row_max + P_RND) >>> 13) - 21, -128, 127)
+        # P_RND = 2^(16-4) = 4096
+        p_wide = torch.floor((blk_max - row_max + 4096.0) / 8192.0) - 21.0
+        p_blk = torch.clamp(p_wide, -128.0, 127.0)
+
+        # S_blk = 2^q * CSD_Q5[r] / 32, where q = floor(p_blk / 8), r = p_blk mod 8
+        q_s = torch.floor(p_blk / 8.0)
+        r_s = p_blk.long() & 7
+        csd = csd_table[r_s]
+        s_blk_val = torch.pow(2.0, q_s) * (csd / 32.0)
+
+        # Unnormalized P = code_val * S_blk; l = sum(P) across row
+        p_unnorm = torch.where(m_blk, code_val * s_blk_val, 0.0)
+        p_unnorm = p_unnorm.reshape(*s.shape[:-1], -1)[..., :k_len]
+
+        l_sum = p_unnorm.sum(dim=-1, keepdim=True).clamp(min=1e-12)
+        out[..., q0:q1, :] = (p_unnorm / l_sum).to(orig_dtype)
+
+    return out
