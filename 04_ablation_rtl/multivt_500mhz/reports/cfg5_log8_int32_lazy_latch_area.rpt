@@ -1,0 +1,49 @@
+ 
+****************************************
+Report : area
+Design : cfg5_log8_int32_lazy_latch
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 19:39:17 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Warning: Design 'cfg5_log8_int32_lazy_latch' contains 1 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Library(s) Used:
+
+    ASAP7_RVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db)
+    ASAP7_SLVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db)
+    ASAP7_LVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db)
+
+Number of ports:                         4602
+Number of nets:                         91432
+Number of cells:                        87093
+Number of combinational cells:          76926
+Number of sequential cells:             10165
+Number of macros/black boxes:               0
+Number of buf/inv:                      12460
+Number of references:                       2
+
+Combinational area:               5958.991792
+Buf/Inv area:                      575.720466
+Noncombinational area:            2502.190491
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  8461.182282
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  ---------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-     Noncombi-  Black-
+                                  Total      Total    national   national   boxes   Design
+--------------------------------  ---------  -------  ---------  ---------  ------  ----------------------------------
+cfg5_log8_int32_lazy_latch        8461.1823    100.0     8.9667     0.0000  0.0000  cfg5_log8_int32_lazy_latch
+u_core                            8452.2156     99.9  4546.9042   359.7469  0.0000  log8_int32_lazy_core_16_16_72_16_0
+u_core/GEN_ACC_LATCH_GRP.u_acc    3545.5645     41.9  1403.1209  2142.4436  0.0000  latch_array_grp_16_512_16_0
+--------------------------------  ---------  -------  ---------  ---------  ------  ----------------------------------
+Total                                                 5958.9918  2502.1905  0.0000
+
+1

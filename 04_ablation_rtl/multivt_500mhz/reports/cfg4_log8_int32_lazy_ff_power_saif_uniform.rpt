@@ -1,0 +1,43 @@
+Information: Updating design information... (UID-85)
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : cfg4_log8_int32_lazy_ff
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 12:09:30 2026
+****************************************
+
+
+Library(s) Used:
+
+    ASAP7_RVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db)
+    ASAP7_LVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db)
+    ASAP7_SLVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db)
+
+
+Operating Conditions: PVT_0P7V_25C   Library: ASAP7_RVT_TT
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 0.7  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ps
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1pW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+cfg4_log8_int32_lazy_ff                   3.327    3.412 7.26e+06    6.747 100.0
+  u_core (log8_int32_lazy_core_16_16_72_16_1)
+                                          3.324    3.412 7.25e+06    6.744 100.0
+    GEN_ACC_FF_u_acc (latch_array_16_512_1_0)
+                                          0.625    1.447 3.35e+06    2.075  30.8
+1

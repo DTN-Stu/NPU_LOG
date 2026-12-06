@@ -1,0 +1,319 @@
+ 
+****************************************
+check_design summary:
+Version:     O-2018.06-SP1
+Date:        Sat Dec  5 12:13:28 2026
+****************************************
+
+                   Name                                            Total
+--------------------------------------------------------------------------------
+Inputs/Outputs                                                      6
+    Unconnected ports (LINT-28)                                     3
+    Shorted outputs (LINT-31)                                       3
+
+Cells                                                             128
+    Cells do not drive (LINT-1)                                    28
+    Connected to power or ground (LINT-32)                         77
+    Nets connected to multiple pins on same cell (LINT-33)         23
+
+Nets                                                               62
+    Unloaded nets (LINT-2)                                         62
+--------------------------------------------------------------------------------
+
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_77' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_79' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_81' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_83' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_85' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_87' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_89' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_91' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_93' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_95' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_97' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_99' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_101' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_103' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_105' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', cell 'B_107' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'C3954' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'C3955' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'B_64' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'B_65' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'C3978' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'C3982' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'B_70' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'B_71' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'B_72' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'C4073' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET105', cell 'C4077' does not drive any nets. (LINT-1)
+Warning: In design 'fp4_mult_lut', cell 'B_31' does not drive any nets. (LINT-1)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[1].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[1].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[1].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[1].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[1].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[1].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[2].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[2].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[2].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[2].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[2].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[2].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[3].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[3].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[3].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[3].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[3].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[3].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[4].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[4].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[4].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[4].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[4].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[4].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[5].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[5].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[5].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[5].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[5].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[5].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[6].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[6].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[6].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[6].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[6].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[6].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[7].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[7].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[7].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[7].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[7].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[7].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[8].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[8].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[8].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[8].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[8].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[8].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[9].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[9].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[9].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[9].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[9].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[9].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[10].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[10].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[10].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[10].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[10].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[10].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[11].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[11].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[11].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[11].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[11].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[11].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[12].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[12].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[12].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[12].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[12].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[12].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[13].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[13].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[13].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[13].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[13].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[13].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[14].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[14].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[14].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[14].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[14].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[14].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[15].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[15].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[15].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[15].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[15].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[15].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].dot16_g[13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[13]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].dot16_g[14]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[14]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].dot16_g[15]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/dot_out[15]' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/cout_l1[0][13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[0].gen_bits[12].u_c42_l1/cout' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/c_l1[0][12]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[0].gen_bits[12].u_c42_l1/carry' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/cout_l1[1][13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[1].gen_bits[12].u_c42_l1/cout' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/c_l1[1][12]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[1].gen_bits[12].u_c42_l1/carry' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/cout_l1[2][13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[2].gen_bits[12].u_c42_l1/cout' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/c_l1[2][12]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[2].gen_bits[12].u_c42_l1/carry' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/cout_l1[3][13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[3].gen_bits[12].u_c42_l1/cout' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/c_l1[3][12]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l1[3].gen_bits[12].u_c42_l1/carry' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/cout_l2[0][13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l2[0].gen_bits[12].u_c42_l2/cout' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/c_l2[0][12]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l2[0].gen_bits[12].u_c42_l2/carry' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/cout_l2[1][13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l2[1].gen_bits[12].u_c42_l2/cout' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/c_l2[1][12]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l2[1].gen_bits[12].u_c42_l2/carry' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/cout_l3[13]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l3[12].u_c42_l3/cout' has no loads. (LINT-2)
+Warning: In design 'cfg2_nvfp4_fp32_ff', net 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/final_carry_raw[12]' driven by pin 'GEN_LANE[0].u_mix_nvfp4_mul/sub[0].u_dot_product_16/gen_csa_l3[12].u_c42_l3/carry' has no loads. (LINT-2)
+Warning: In design 'NVFP4_MUL_group_size16_sub_group_size16_scale_bits8_elem_bits4', port 'nvfp4_a_scale[0][7]' is not connected to any nets. (LINT-28)
+Warning: In design 'NVFP4_MUL_group_size16_sub_group_size16_scale_bits8_elem_bits4', port 'nvfp4_b_scale[0][7]' is not connected to any nets. (LINT-28)
+Warning: In design 'latch_array_16_512_1_0', port 'reset_n' is not connected to any nets. (LINT-28)
+Warning: In design 'dot_product_16', output port 'dot_out[15]' is connected directly to output port 'dot_out[12]'. (LINT-31)
+Warning: In design 'dot_product_16', output port 'dot_out[15]' is connected directly to output port 'dot_out[13]'. (LINT-31)
+Warning: In design 'dot_product_16', output port 'dot_out[15]' is connected directly to output port 'dot_out[14]'. (LINT-31)
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l1[0].gen_bits[0].u_c42_l1' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'cin' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l1[1].gen_bits[0].u_c42_l1' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'cin' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l1[2].gen_bits[0].u_c42_l1' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'cin' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l1[3].gen_bits[0].u_c42_l1' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'cin' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l2[0].gen_bits[0].u_c42_l2' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'in1' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l2[0].gen_bits[0].u_c42_l2' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'in3' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l2[0].gen_bits[0].u_c42_l2' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'cin' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l2[1].gen_bits[0].u_c42_l2' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'in1' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l2[1].gen_bits[0].u_c42_l2' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'in3' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l2[1].gen_bits[0].u_c42_l2' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'cin' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l3[0].u_c42_l3' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'in1' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l3[0].u_c42_l3' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'in3' is connected to logic 0. 
+Warning: In design 'dot_product_16', a pin on submodule 'gen_csa_l3[0].u_c42_l3' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'cin' is connected to logic 0. 
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[0].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[1].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[2].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[3].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[4].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[5].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[6].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[7].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[8].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[9].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[10].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[11].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[12].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[13].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[14].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[15].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[3]' is connected to pins 'waddr[3]', 'raddr1[3]''.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[2]' is connected to pins 'waddr[2]', 'raddr1[2]''.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[1]' is connected to pins 'waddr[1]', 'raddr1[1]''.
+Warning: In design 'cfg2_nvfp4_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[0]' is connected to pins 'waddr[0]', 'raddr1[0]''.
+Warning: In design 'dot_product_16', the same net is connected to more than one pin on submodule 'gen_csa_l2[0].gen_bits[0].u_c42_l2'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'in1', 'in3'', 'cin'.
+Warning: In design 'dot_product_16', the same net is connected to more than one pin on submodule 'gen_csa_l2[1].gen_bits[0].u_c42_l2'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'in1', 'in3'', 'cin'.
+Warning: In design 'dot_product_16', the same net is connected to more than one pin on submodule 'gen_csa_l3[0].u_c42_l3'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'in1', 'in3'', 'cin'.
+1

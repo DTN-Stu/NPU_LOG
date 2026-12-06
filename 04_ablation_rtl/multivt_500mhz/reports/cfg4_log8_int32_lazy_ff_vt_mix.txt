@@ -1,0 +1,1 @@
+cfg4_log8_int32_lazy_ff: total=82233 RVT=82026 (99.75%) LVT=196 (0.24%) SLVT=11 (0.01%)

@@ -1,0 +1,1680 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 10
+        -transition_time
+Design : log8llm_c3_attn_engine
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 09:57:23 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: PVT_0P7V_25C   Library: asap7sc7p5t_AO_RVT_TT_nldm_211120
+Wire Load Model Mode: top
+
+  Startpoint: u_o32_preload/slot_q_reg[2]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: preload_wdata_o[358]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_o32_preload/slot_q_reg[2]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_o32_preload/slot_q_reg[2]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         32.21     60.30      60.30 f
+  u_o32_preload/n6895 (net)                     3                   0.00      60.30 f
+  u_o32_preload/U62/Y (INVx1_ASAP7_75t_R)                64.72     41.61     101.91 r
+  u_o32_preload/preload_addr_o[2] (net)         5                   0.00     101.91 r
+  u_o32_preload/U59/Y (NAND2xp5_ASAP7_75t_R)             61.33     46.47     148.38 f
+  u_o32_preload/n156 (net)                      5                   0.00     148.38 f
+  u_o32_preload/U2206/Y (NOR2xp67_ASAP7_75t_R)           50.28     39.80     188.17 r
+  u_o32_preload/n315 (net)                      7                   0.00     188.17 r
+  u_o32_preload/U2200/Y (AOI22xp33_ASAP7_75t_R)          26.19     21.37     209.55 f
+  u_o32_preload/n177 (net)                      1                   0.00     209.55 f
+  u_o32_preload/U3176/Y (AND4x1_ASAP7_75t_R)             13.38     24.37     233.91 f
+  u_o32_preload/n179 (net)                      1                   0.00     233.91 f
+  u_o32_preload/U2139/Y (NAND2x1p5_ASAP7_75t_R)          41.61     25.90     259.82 r
+  u_o32_preload/n14834 (net)                    7                   0.00     259.82 r
+  u_o32_preload/U390/Y (INVx2_ASAP7_75t_R)               58.78     42.47     302.29 f
+  u_o32_preload/n16010 (net)                   35                   0.00     302.29 f
+  u_o32_preload/U140/Y (NAND2xp33_ASAP7_75t_R)           56.06     44.87     347.16 r
+  u_o32_preload/n235 (net)                      2                   0.00     347.16 r
+  u_o32_preload/U2123/Y (INVx1_ASAP7_75t_R)              26.06     23.27     370.43 f
+  u_o32_preload/n417 (net)                      2                   0.00     370.43 f
+  u_o32_preload/U2119/Y (NAND2x1_ASAP7_75t_R)            89.68     48.87     419.29 r
+  u_o32_preload/n10715 (net)                   16                   0.00     419.29 r
+  u_o32_preload/U634/Y (NAND2x1_ASAP7_75t_R)             43.27     35.59     454.89 f
+  u_o32_preload/n237 (net)                     10                   0.00     454.89 f
+  u_o32_preload/U628/Y (INVx2_ASAP7_75t_R)               95.87     59.53     514.42 r
+  u_o32_preload/n13136 (net)                   40                   0.00     514.42 r
+  u_o32_preload/U14867/Y (BUFx2_ASAP7_75t_R)             68.52     64.55     578.96 r
+  u_o32_preload/n15776 (net)                   34                   0.00     578.96 r
+  u_o32_preload/U2798/Y (NOR2xp33_ASAP7_75t_R)           27.27     26.11     605.08 f
+  u_o32_preload/n14603 (net)                    1                   0.00     605.08 f
+  u_o32_preload/U2755/Y (AOI21xp33_ASAP7_75t_R)          36.81     23.79     628.87 r
+  u_o32_preload/n14605 (net)                    2                   0.00     628.87 r
+  u_o32_preload/U4675/Y (INVxp33_ASAP7_75t_R)            16.84     15.85     644.72 f
+  u_o32_preload/n14604 (net)                    1                   0.00     644.72 f
+  u_o32_preload/U4674/Y (NAND2xp33_ASAP7_75t_R)          20.00     15.05     659.77 r
+  u_o32_preload/n14607 (net)                    1                   0.00     659.77 r
+  u_o32_preload/U326/Y (AOI22xp33_ASAP7_75t_R)           41.97     21.02     680.79 f
+  u_o32_preload/n14629 (net)                    2                   0.00     680.79 f
+  u_o32_preload/U319/Y (OAI22xp33_ASAP7_75t_R)           53.59     35.37     716.16 r
+  u_o32_preload/GEN_8LANE_RESC[3].u_rescaler/csa_cout[17] (net)
+                                                1                   0.00     716.16 r
+  u_o32_preload/DP_OP_316J1_125_9934/U351/CON (FAx1_ASAP7_75t_R)
+                                                         32.46     23.42     739.58 f
+  u_o32_preload/DP_OP_316J1_125_9934/n330 (net)
+                                                1                   0.00     739.58 f
+  u_o32_preload/DP_OP_316J1_125_9934/U351/SN (FAx1_ASAP7_75t_R)
+                                                         31.86     16.58     756.16 r
+  u_o32_preload/DP_OP_316J1_125_9934/n331 (net)
+                                                1                   0.00     756.16 r
+  u_o32_preload/U8308/Y (INVxp33_ASAP7_75t_R)            24.89     21.62     777.78 f
+  u_o32_preload/n2356 (net)                     2                   0.00     777.78 f
+  u_o32_preload/U6641/Y (NAND2xp33_ASAP7_75t_R)          25.76     20.36     798.14 r
+  u_o32_preload/n2509 (net)                     2                   0.00     798.14 r
+  u_o32_preload/U6825/Y (INVxp33_ASAP7_75t_R)            22.43     19.25     817.40 f
+  u_o32_preload/n2499 (net)                     2                   0.00     817.40 f
+  u_o32_preload/U2489/Y (AOI21xp33_ASAP7_75t_R)          30.70     22.29     839.68 r
+  u_o32_preload/n2494 (net)                     2                   0.00     839.68 r
+  u_o32_preload/U6818/Y (OAI21xp33_ASAP7_75t_R)          18.64     16.32     856.00 f
+  u_o32_preload/n2368 (net)                     1                   0.00     856.00 f
+  u_o32_preload/U6817/Y (AOI21xp33_ASAP7_75t_R)          30.08     21.92     877.92 r
+  u_o32_preload/n2532 (net)                     2                   0.00     877.92 r
+  u_o32_preload/U2475/Y (OAI21xp33_ASAP7_75t_R)          21.25     18.14     896.06 f
+  u_o32_preload/n2372 (net)                     1                   0.00     896.06 f
+  u_o32_preload/U2469/Y (AOI21xp5_ASAP7_75t_R)           31.98     23.36     919.42 r
+  u_o32_preload/n2522 (net)                     2                   0.00     919.42 r
+  u_o32_preload/U1103/Y (OAI21xp33_ASAP7_75t_R)          34.95     26.79     946.21 f
+  u_o32_preload/n2517 (net)                     2                   0.00     946.21 f
+  u_o32_preload/U6393/Y (AOI21xp33_ASAP7_75t_R)          47.48     33.21     979.42 r
+  u_o32_preload/n2479 (net)                     2                   0.00     979.42 r
+  u_o32_preload/U8454/Y (OAI21xp5_ASAP7_75t_R)           32.02     26.83    1006.25 f
+  u_o32_preload/n2474 (net)                     2                   0.00    1006.25 f
+  u_o32_preload/U2447/Y (AOI21xp5_ASAP7_75t_R)           34.05     25.65    1031.90 r
+  u_o32_preload/n2471 (net)                     2                   0.00    1031.90 r
+  u_o32_preload/U2439/Y (OAI21xp5_ASAP7_75t_R)           28.95     23.60    1055.51 f
+  u_o32_preload/n2484 (net)                     2                   0.00    1055.51 f
+  u_o32_preload/U451/Y (AOI21xp5_ASAP7_75t_R)            33.82     24.91    1080.42 r
+  u_o32_preload/n2457 (net)                     2                   0.00    1080.42 r
+  u_o32_preload/U2414/Y (OAI21xp5_ASAP7_75t_R)           28.89     23.53    1103.96 f
+  u_o32_preload/n2460 (net)                     2                   0.00    1103.96 f
+  u_o32_preload/U2401/Y (AOI21xp5_ASAP7_75t_R)           33.58     24.90    1128.86 r
+  u_o32_preload/n2452 (net)                     2                   0.00    1128.86 r
+  u_o32_preload/U2383/Y (OAI21xp5_ASAP7_75t_R)           28.83     23.46    1152.32 f
+  u_o32_preload/n2447 (net)                     2                   0.00    1152.32 f
+  u_o32_preload/U972/Y (AOI21xp5_ASAP7_75t_R)            33.57     24.89    1177.21 r
+  u_o32_preload/n2441 (net)                     2                   0.00    1177.21 r
+  u_o32_preload/U2359/Y (OAI21xp5_ASAP7_75t_R)           28.83     23.46    1200.67 f
+  u_o32_preload/n2436 (net)                     2                   0.00    1200.67 f
+  u_o32_preload/U9794/Y (AOI21xp5_ASAP7_75t_R)           33.57     24.89    1225.56 r
+  u_o32_preload/n2433 (net)                     2                   0.00    1225.56 r
+  u_o32_preload/U9795/Y (OAI21xp5_ASAP7_75t_R)           27.80     22.84    1248.40 f
+  u_o32_preload/n2429 (net)                     2                   0.00    1248.40 f
+  u_o32_preload/U3940/Y (AO22x1_ASAP7_75t_R)             13.25     32.01    1280.41 f
+  u_o32_preload/n2427 (net)                     1                   0.00    1280.41 f
+  u_o32_preload/U889/Y (XOR2xp5_ASAP7_75t_R)             49.28     29.18    1309.59 r
+  u_o32_preload/n11116 (net)                    6                   0.00    1309.59 r
+  u_o32_preload/U242/Y (INVxp33_ASAP7_75t_R)             59.35     45.05    1354.64 f
+  u_o32_preload/n11352 (net)                    5                   0.00    1354.64 f
+  u_o32_preload/U9947/Y (OAI211xp5_ASAP7_75t_R)          43.50     35.61    1390.25 r
+  u_o32_preload/n11354 (net)                    2                   0.00    1390.25 r
+  u_o32_preload/U830/Y (AOI21xp33_ASAP7_75t_R)           35.14     21.75    1412.00 f
+  u_o32_preload/n3712 (net)                     2                   0.00    1412.00 f
+  u_o32_preload/U9971/Y (AOI222xp33_ASAP7_75t_R)         49.22     30.89    1442.90 r
+  u_o32_preload/n11927 (net)                    2                   0.00    1442.90 r
+  u_o32_preload/U2283/Y (NOR2xp33_ASAP7_75t_R)           32.95     21.24    1464.14 f
+  u_o32_preload/n3713 (net)                     1                   0.00    1464.14 f
+  u_o32_preload/U9972/Y (AOI211xp5_ASAP7_75t_R)          36.67     24.03    1488.17 r
+  u_o32_preload/n3715 (net)                     1                   0.00    1488.17 r
+  u_o32_preload/U7363/Y (O2A1O1Ixp33_ASAP7_75t_R)        29.07     18.75    1506.92 f
+  u_o32_preload/preload_wdata_o[358]_BAR (net)
+                                                2                   0.00    1506.92 f
+  u_o32_preload/preload_wdata_o[358]_BAR (o32_preload_rescaler_ACC_DEPTH_P16_MAX_BK_SUB8)
+                                                                    0.00    1506.92 f
+  n394 (net)                                                        0.00    1506.92 f
+  U131/Y (INVxp67_ASAP7_75t_R)                           69.19     42.95    1549.87 r
+  preload_wdata_o[358] (net)                    1                   0.00    1549.87 r
+  preload_wdata_o[358] (out)                             69.19      0.00    1549.87 r
+  data arrival time                                                         1549.87
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  output external delay                                          -400.00    1550.00
+  data required time                                                        1550.00
+  ------------------------------------------------------------------------------------
+  data required time                                                        1550.00
+  data arrival time                                                        -1549.87
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.13
+
+
+  Startpoint: u_o32_preload/slot_q_reg[3]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: preload_wdata_o[493]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_o32_preload/slot_q_reg[3]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_o32_preload/slot_q_reg[3]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.10     57.59      57.59 f
+  u_o32_preload/n6894 (net)                     3                   0.00      57.59 f
+  u_o32_preload/U63/Y (INVx1_ASAP7_75t_R)                64.87     40.72      98.30 r
+  u_o32_preload/preload_addr_o[3] (net)         4                   0.00      98.30 r
+  u_o32_preload/U3188/Y (NAND2x1_ASAP7_75t_R)            37.17     30.31     128.61 f
+  u_o32_preload/n15927 (net)                    5                   0.00     128.61 f
+  u_o32_preload/U56/Y (NOR2xp33_ASAP7_75t_R)             77.53     47.89     176.51 r
+  u_o32_preload/n332 (net)                      7                   0.00     176.51 r
+  u_o32_preload/U223/Y (INVxp33_ASAP7_75t_R)             60.85     51.01     227.52 f
+  u_o32_preload/n377 (net)                      6                   0.00     227.52 f
+  u_o32_preload/U2174/Y (OAI22xp33_ASAP7_75t_R)          30.47     25.07     252.59 r
+  u_o32_preload/n351 (net)                      1                   0.00     252.59 r
+  u_o32_preload/U2147/Y (NOR2xp33_ASAP7_75t_R)           18.26     17.25     269.84 f
+  u_o32_preload/n357 (net)                      1                   0.00     269.84 f
+  u_o32_preload/U2131/Y (NAND4xp25_ASAP7_75t_R)          24.21     18.58     288.42 r
+  u_o32_preload/n398 (net)                      3                   0.00     288.42 r
+  u_o32_preload/U2126/Y (NOR2xp33_ASAP7_75t_R)           28.01     22.29     310.71 f
+  u_o32_preload/n392 (net)                      2                   0.00     310.71 f
+  u_o32_preload/U2125/Y (NAND2xp5_ASAP7_75t_R)           24.58     20.48     331.18 r
+  u_o32_preload/n406 (net)                      2                   0.00     331.18 r
+  u_o32_preload/U8889/Y (AOI21x1_ASAP7_75t_R)            31.93     21.26     352.45 f
+  u_o32_preload/n408 (net)                      5                   0.00     352.45 f
+  u_o32_preload/U71/Y (INVxp33_ASAP7_75t_R)              41.89     30.81     383.25 r
+  u_o32_preload/n404 (net)                      1                   0.00     383.25 r
+  u_o32_preload/U70/Y (OAI21x1_ASAP7_75t_SL)             56.51     32.20     415.46 f
+  u_o32_preload/n12562 (net)                   21                   0.00     415.46 f
+  u_o32_preload/U241/Y (NAND2xp33_ASAP7_75t_R)           34.18     31.24     446.69 r
+  u_o32_preload/n2465 (net)                     1                   0.00     446.69 r
+  u_o32_preload/U1847/Y (BUFx3_ASAP7_75t_R)              60.32     48.96     495.65 r
+  u_o32_preload/n34 (net)                      44                   0.00     495.65 r
+  u_o32_preload/U44/Y (NOR2xp33_ASAP7_75t_R)             33.27     30.47     526.13 f
+  u_o32_preload/n15711 (net)                    2                   0.00     526.13 f
+  u_o32_preload/U2825/Y (AOI211xp5_ASAP7_75t_L)          84.94     43.35     569.47 r
+  u_o32_preload/n15497 (net)                    3                   0.00     569.47 r
+  u_o32_preload/U331/Y (NAND2x1_ASAP7_75t_R)             59.01     46.92     616.39 f
+  u_o32_preload/n15853 (net)                    4                   0.00     616.39 f
+  u_o32_preload/U4936/Y (NOR2x1p5_ASAP7_75t_R)           72.97     51.33     667.72 r
+  u_o32_preload/n10719 (net)                   16                   0.00     667.72 r
+  u_o32_preload/U2681/Y (AND2x2_ASAP7_75t_R)             13.55     31.68     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/n339 (net)
+                                                1                   0.00     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/U345/CON (FAx1_ASAP7_75t_R)
+                                                         39.06     16.29     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/n337 (net)
+                                                1                   0.00     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/U345/SN (FAx1_ASAP7_75t_R)
+                                                         36.28     19.35     735.04 r
+  u_o32_preload/DP_OP_320J1_129_9934/n338 (net)
+                                                1                   0.00     735.04 r
+  u_o32_preload/U2615/Y (INVxp67_ASAP7_75t_R)            19.33     17.65     752.69 f
+  u_o32_preload/n1539 (net)                     2                   0.00     752.69 f
+  u_o32_preload/U9011/Y (NAND2xp5_ASAP7_75t_R)           17.17     13.56     766.25 r
+  u_o32_preload/n10511 (net)                    2                   0.00     766.25 r
+  u_o32_preload/U1220/Y (INVxp33_ASAP7_75t_R)            15.71     13.79     780.04 f
+  u_o32_preload/n1541 (net)                     1                   0.00     780.04 f
+  u_o32_preload/U2516/Y (AOI21xp5_ASAP7_75t_R)           32.06     21.58     801.62 r
+  u_o32_preload/n10519 (net)                    2                   0.00     801.62 r
+  u_o32_preload/U1120/Y (OAI21xp33_ASAP7_75t_R)          23.39     19.76     821.38 f
+  u_o32_preload/n6626 (net)                     2                   0.00     821.38 f
+  u_o32_preload/U486/Y (AOI21xp33_ASAP7_75t_R)           26.93     20.56     841.94 r
+  u_o32_preload/n6585 (net)                     2                   0.00     841.94 r
+  u_o32_preload/U1110/Y (OAI21xp33_ASAP7_75t_R)          24.25     19.74     861.68 f
+  u_o32_preload/n6569 (net)                     2                   0.00     861.68 f
+  u_o32_preload/U2482/Y (AOI21xp5_ASAP7_75t_R)           34.57     24.43     886.10 r
+  u_o32_preload/n6580 (net)                     2                   0.00     886.10 r
+  u_o32_preload/U2474/Y (OAI21xp5_ASAP7_75t_R)           28.72     23.56     909.67 f
+  u_o32_preload/n6608 (net)                     2                   0.00     909.67 f
+  u_o32_preload/U2470/Y (AOI21xp5_ASAP7_75t_R)           35.63     25.85     935.51 r
+  u_o32_preload/n6604 (net)                     2                   0.00     935.51 r
+  u_o32_preload/U2464/Y (OAI21xp5_ASAP7_75t_R)           28.64     23.68     959.19 f
+  u_o32_preload/n6599 (net)                     2                   0.00     959.19 f
+  u_o32_preload/U66/Y (AOI21xp5_ASAP7_75t_SL)            31.80     17.99     977.18 r
+  u_o32_preload/n6595 (net)                     2                   0.00     977.18 r
+  u_o32_preload/U9017/Y (OAI21x1_ASAP7_75t_R)            26.12     17.14     994.33 f
+  u_o32_preload/n6530 (net)                     2                   0.00     994.33 f
+  u_o32_preload/U9018/Y (AOI21x1_ASAP7_75t_R)            28.83     21.13    1015.46 r
+  u_o32_preload/n6535 (net)                     2                   0.00    1015.46 r
+  u_o32_preload/U9019/Y (OAI21x1_ASAP7_75t_R)            26.94     16.51    1031.96 f
+  u_o32_preload/n6539 (net)                     2                   0.00    1031.96 f
+  u_o32_preload/U9021/Y (AOI21x1_ASAP7_75t_R)            27.64     19.88    1051.85 r
+  u_o32_preload/n6526 (net)                     2                   0.00    1051.85 r
+  u_o32_preload/U9022/Y (OAI21x1_ASAP7_75t_R)            26.08     16.38    1068.23 f
+  u_o32_preload/n6560 (net)                     2                   0.00    1068.23 f
+  u_o32_preload/U9023/Y (AOI21x1_ASAP7_75t_R)            28.87     21.12    1089.35 r
+  u_o32_preload/n6556 (net)                     2                   0.00    1089.35 r
+  u_o32_preload/U9024/Y (OAI21x1_ASAP7_75t_R)            26.91     16.51    1105.87 f
+  u_o32_preload/n6551 (net)                     2                   0.00    1105.87 f
+  u_o32_preload/U9026/Y (AOI21x1_ASAP7_75t_R)            27.55     19.88    1125.75 r
+  u_o32_preload/n6547 (net)                     2                   0.00    1125.75 r
+  u_o32_preload/U9027/Y (OAI21x1_ASAP7_75t_R)            19.03     15.05    1140.80 f
+  u_o32_preload/n6515 (net)                     2                   0.00    1140.80 f
+  u_o32_preload/U65/Y (AOI21xp5_ASAP7_75t_SL)            33.29     18.05    1158.85 r
+  u_o32_preload/n1663 (net)                     2                   0.00    1158.85 r
+  u_o32_preload/U9028/Y (OAI21x1_ASAP7_75t_R)            21.40     16.75    1175.60 f
+  u_o32_preload/n1668 (net)                     2                   0.00    1175.60 f
+  u_o32_preload/U9029/Y (AOI21x1_ASAP7_75t_R)            25.24     19.42    1195.02 r
+  u_o32_preload/n1657 (net)                     2                   0.00    1195.02 r
+  u_o32_preload/U9030/Y (OAI21x1_ASAP7_75t_R)            19.00     14.63    1209.65 f
+  u_o32_preload/n1651 (net)                     2                   0.00    1209.65 f
+  u_o32_preload/U3497/Y (AO21x1_ASAP7_75t_R)             14.34     26.99    1236.64 f
+  u_o32_preload/n1645 (net)                     2                   0.00    1236.64 f
+  u_o32_preload/U2335/Y (AO22x1_ASAP7_75t_R)             15.88     29.83    1266.47 f
+  u_o32_preload/n1643 (net)                     2                   0.00    1266.47 f
+  u_o32_preload/U786/Y (AO22x1_ASAP7_75t_R)              15.88     30.32    1296.79 f
+  u_o32_preload/n1640 (net)                     2                   0.00    1296.79 f
+  u_o32_preload/U748/Y (AO22x1_ASAP7_75t_R)              16.38     30.65    1327.44 f
+  u_o32_preload/n1683 (net)                     2                   0.00    1327.44 f
+  u_o32_preload/U2277/Y (AOI21xp5_ASAP7_75t_R)           24.34     17.79    1345.22 r
+  u_o32_preload/n1685 (net)                     1                   0.00    1345.22 r
+  u_o32_preload/U9036/Y (XNOR2x2_ASAP7_75t_R)            23.73     47.09    1392.32 f
+  u_o32_preload/n11686 (net)                    9                   0.00    1392.32 f
+  u_o32_preload/U9037/Y (NAND2xp5_ASAP7_75t_R)           39.72     23.61    1415.93 r
+  u_o32_preload/n12008 (net)                    5                   0.00    1415.93 r
+  u_o32_preload/U232/Y (INVxp33_ASAP7_75t_R)             27.98     24.75    1440.68 f
+  u_o32_preload/n12337 (net)                    2                   0.00    1440.68 f
+  u_o32_preload/U394/Y (AOI211xp5_ASAP7_75t_R)           43.27     24.44    1465.12 r
+  u_o32_preload/n11361 (net)                    2                   0.00    1465.12 r
+  u_o32_preload/U2227/Y (AOI21xp33_ASAP7_75t_R)          32.43     18.16    1483.29 f
+  u_o32_preload/n11362 (net)                    1                   0.00    1483.29 f
+  u_o32_preload/U7/Y (O2A1O1Ixp33_ASAP7_75t_R)           37.27     26.45    1509.74 r
+  u_o32_preload/preload_wdata_o[493]_BAR (net)
+                                                2                   0.00    1509.74 r
+  u_o32_preload/preload_wdata_o[493]_BAR (o32_preload_rescaler_ACC_DEPTH_P16_MAX_BK_SUB8)
+                                                                    0.00    1509.74 r
+  n279 (net)                                                        0.00    1509.74 r
+  U35/Y (INVxp67_ASAP7_75t_R)                            55.02     39.77    1549.51 f
+  preload_wdata_o[493] (net)                    1                   0.00    1549.51 f
+  preload_wdata_o[493] (out)                             55.02      0.00    1549.51 f
+  data arrival time                                                         1549.51
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  output external delay                                          -400.00    1550.00
+  data required time                                                        1550.00
+  ------------------------------------------------------------------------------------
+  data required time                                                        1550.00
+  data arrival time                                                        -1549.51
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.49
+
+
+  Startpoint: key_mask[6]
+              (input port clocked by clk)
+  Endpoint: u_exp_free_softmax/resc_q_reg[7]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  input external delay                                            400.00     400.00 f
+  key_mask[6] (in)                                       36.90     18.47     418.47 f
+  key_mask[6] (net)                            34                   0.00     418.47 f
+  u_exp_free_softmax/key_mask[6] (softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16)
+                                                                    0.00     418.47 f
+  u_exp_free_softmax/key_mask[6] (net)                              0.00     418.47 f
+  u_exp_free_softmax/U88/Y (NAND2xp33_ASAP7_75t_R)       37.74     30.89     449.36 r
+  u_exp_free_softmax/score_msk[6][31] (net)     2                   0.00     449.36 r
+  u_exp_free_softmax/U1357/Y (INVxp67_ASAP7_75t_R)       19.58     17.92     467.27 f
+  u_exp_free_softmax/n5530 (net)                3                   0.00     467.27 f
+  u_exp_free_softmax/U671/Y (NOR2xp33_ASAP7_75t_R)       27.86     19.28     486.56 r
+  u_exp_free_softmax/n5448 (net)                2                   0.00     486.56 r
+  u_exp_free_softmax/U666/Y (NOR2xp33_ASAP7_75t_R)       22.12     20.11     506.67 f
+  u_exp_free_softmax/n5451 (net)                2                   0.00     506.67 f
+  u_exp_free_softmax/U212/Y (NAND2xp33_ASAP7_75t_R)      28.29     22.35     529.02 r
+  u_exp_free_softmax/n5454 (net)                2                   0.00     529.02 r
+  u_exp_free_softmax/U628/Y (NOR2xp33_ASAP7_75t_R)       24.91     21.82     550.85 f
+  u_exp_free_softmax/n5457 (net)                2                   0.00     550.85 f
+  u_exp_free_softmax/U618/Y (NAND2xp33_ASAP7_75t_R)      36.33     26.64     577.49 r
+  u_exp_free_softmax/n5460 (net)                1                   0.00     577.49 r
+  u_exp_free_softmax/U7312/Y (OAI21x1_ASAP7_75t_R)       62.39     39.38     616.86 f
+  u_exp_free_softmax/n5643 (net)               19                   0.00     616.86 f
+  u_exp_free_softmax/U4369/Y (BUFx3_ASAP7_75t_R)         49.01     55.31     672.18 f
+  u_exp_free_softmax/n5635 (net)               44                   0.00     672.18 f
+  u_exp_free_softmax/U68/Y (NAND2xp33_ASAP7_75t_R)       29.32     26.48     698.66 r
+  u_exp_free_softmax/n5508 (net)                1                   0.00     698.66 r
+  u_exp_free_softmax/U1187/Y (OA21x2_ASAP7_75t_R)        12.27     26.30     724.96 r
+  u_exp_free_softmax/n5510 (net)                3                   0.00     724.96 r
+  u_exp_free_softmax/U568/Y (NOR2xp33_ASAP7_75t_R)       26.76     15.34     740.30 f
+  u_exp_free_softmax/n5718 (net)                2                   0.00     740.30 f
+  u_exp_free_softmax/U542/Y (NOR2xp33_ASAP7_75t_R)       26.22     20.46     760.76 r
+  u_exp_free_softmax/n5721 (net)                2                   0.00     760.76 r
+  u_exp_free_softmax/U2162/Y (NAND2xp33_ASAP7_75t_R)     13.03     11.95     772.70 f
+  u_exp_free_softmax/n5550 (net)                1                   0.00     772.70 f
+  u_exp_free_softmax/U512/Y (NOR2xp33_ASAP7_75t_R)       33.18     20.77     793.48 r
+  u_exp_free_softmax/n5736 (net)                2                   0.00     793.48 r
+  u_exp_free_softmax/U7328/Y (NAND2xp5_ASAP7_75t_R)      22.56     18.88     812.36 f
+  u_exp_free_softmax/n5739 (net)                1                   0.00     812.36 f
+  u_exp_free_softmax/U7358/Y (OAI21x1_ASAP7_75t_R)       62.70     38.33     850.69 r
+  u_exp_free_softmax/n5790 (net)               16                   0.00     850.69 r
+  u_exp_free_softmax/U8/Y (BUFx2_ASAP7_75t_R)            80.21     64.81     915.49 r
+  u_exp_free_softmax/n5893 (net)               47                   0.00     915.49 r
+  u_exp_free_softmax/U128/Y (NAND2xp33_ASAP7_75t_R)      25.55     20.54     936.03 f
+  u_exp_free_softmax/n5780 (net)                1                   0.00     936.03 f
+  u_exp_free_softmax/U488/Y (OAI21xp33_ASAP7_75t_R)      33.28     16.66     952.69 r
+  u_exp_free_softmax/n7368 (net)                2                   0.00     952.69 r
+  u_exp_free_softmax/U23/Y (INVxp33_ASAP7_75t_R)         22.23     20.05     972.74 f
+  u_exp_free_softmax/n5992 (net)                2                   0.00     972.74 f
+  u_exp_free_softmax/U444/Y (NOR2xp33_ASAP7_75t_R)       26.19     19.83     992.58 r
+  u_exp_free_softmax/n5995 (net)                2                   0.00     992.58 r
+  u_exp_free_softmax/U422/Y (NOR2xp33_ASAP7_75t_R)       23.28     20.55    1013.12 f
+  u_exp_free_softmax/n5998 (net)                2                   0.00    1013.12 f
+  u_exp_free_softmax/U2304/Y (NAND2xp33_ASAP7_75t_R)     18.80     17.47    1030.59 r
+  u_exp_free_softmax/n5817 (net)                1                   0.00    1030.59 r
+  u_exp_free_softmax/U914/Y (NOR2xp33_ASAP7_75t_R)       29.09     21.37    1051.96 f
+  u_exp_free_softmax/n6017 (net)                2                   0.00    1051.96 f
+  u_exp_free_softmax/U186/Y (AOI21xp5_ASAP7_75t_R)       29.44     22.57    1074.53 r
+  u_exp_free_softmax/n6018 (net)                1                   0.00    1074.53 r
+  u_exp_free_softmax/U184/Y (OAI21x1_ASAP7_75t_R)        26.68     21.94    1096.47 f
+  u_exp_free_softmax/n7423 (net)                5                   0.00    1096.47 f
+  u_exp_free_softmax/U7/Y (BUFx2_ASAP7_75t_R)            41.48     43.44    1139.91 f
+  u_exp_free_softmax/n7507 (net)               30                   0.00    1139.91 f
+  u_exp_free_softmax/U4483/Y (AO22x1_ASAP7_75t_R)        14.37     36.12    1176.03 f
+  u_exp_free_softmax/n7680 (net)                3                   0.00    1176.03 f
+  u_exp_free_softmax/U370/Y (NOR2xp33_ASAP7_75t_R)       24.74     17.37    1193.41 r
+  u_exp_free_softmax/n7562 (net)                2                   0.00    1193.41 r
+  u_exp_free_softmax/U358/Y (NOR2xp33_ASAP7_75t_R)       25.33     21.41    1214.82 f
+  u_exp_free_softmax/n7565 (net)                2                   0.00    1214.82 f
+  u_exp_free_softmax/U71/Y (NAND2xp33_ASAP7_75t_R)       28.57     23.29    1238.11 r
+  u_exp_free_softmax/n7568 (net)                2                   0.00    1238.11 r
+  u_exp_free_softmax/U109/Y (OAI21xp33_ASAP7_75t_R)      20.89     17.78    1255.89 f
+  u_exp_free_softmax/n7569 (net)                1                   0.00    1255.89 f
+  u_exp_free_softmax/U851/Y (AOI21xp5_ASAP7_75t_R)       20.06     17.08    1272.97 r
+  u_exp_free_softmax/n7634 (net)                1                   0.00    1272.97 r
+  u_exp_free_softmax/U847/Y (OA21x2_ASAP7_75t_L)         64.13     45.80    1318.77 r
+  u_exp_free_softmax/n7636 (net)               32                   0.00    1318.77 r
+  u_exp_free_softmax/U107/Y (INVx5_ASAP7_75t_L)          29.11     19.64    1338.40 f
+  u_exp_free_softmax/n7703 (net)               33                   0.00    1338.40 f
+  u_exp_free_softmax/U841/Y (NOR2xp33_ASAP7_75t_R)       24.08     19.24    1357.65 r
+  u_exp_free_softmax/n7669 (net)                1                   0.00    1357.65 r
+  u_exp_free_softmax/U4504/Y (AOI21xp5_ASAP7_75t_R)      28.14     18.89    1376.54 f
+  u_exp_free_softmax/n10272 (net)               4                   0.00    1376.54 f
+  u_exp_free_softmax/U312/Y (NOR2xp33_ASAP7_75t_R)       28.17     21.74    1398.28 r
+  u_exp_free_softmax/n8230 (net)                2                   0.00    1398.28 r
+  u_exp_free_softmax/U305/Y (NOR2xp33_ASAP7_75t_R)       28.07     23.67    1421.95 f
+  u_exp_free_softmax/n8233 (net)                2                   0.00    1421.95 f
+  u_exp_free_softmax/U811/Y (NAND2xp5_ASAP7_75t_R)       20.08     17.98    1439.93 r
+  u_exp_free_softmax/n8236 (net)                2                   0.00    1439.93 r
+  u_exp_free_softmax/U4392/Y (NOR2xp33_ASAP7_75t_R)      26.98     21.10    1461.03 f
+  u_exp_free_softmax/n8239 (net)                2                   0.00    1461.03 f
+  u_exp_free_softmax/U804/Y (AOI21xp5_ASAP7_75t_R)       18.28     15.98    1477.01 r
+  u_exp_free_softmax/n8240 (net)                1                   0.00    1477.01 r
+  u_exp_free_softmax/U101/Y (OAI21xp5_ASAP7_75t_R)       27.16     19.44    1496.44 f
+  u_exp_free_softmax/n9640 (net)                2                   0.00    1496.44 f
+  u_exp_free_softmax/U294/Y (OAI21x1_ASAP7_75t_R)        64.85     40.59    1537.04 r
+  u_exp_free_softmax/n8249 (net)               16                   0.00    1537.04 r
+  u_exp_free_softmax/U292/Y (BUFx6f_ASAP7_75t_R)         30.93     39.89    1576.93 r
+  u_exp_free_softmax/n8310 (net)               48                   0.00    1576.93 r
+  u_exp_free_softmax/U275/Y (NOR2xp33_ASAP7_75t_R)       17.76     17.19    1594.12 f
+  u_exp_free_softmax/n8288 (net)                1                   0.00    1594.12 f
+  u_exp_free_softmax/U240/Y (AOI21xp33_ASAP7_75t_R)      39.42     26.03    1620.15 r
+  u_exp_free_softmax/DP_OP_339J2_122_1340/n1135 (net)
+                                                2                   0.00    1620.15 r
+  u_exp_free_softmax/U8211/Y (INVx1_ASAP7_75t_R)         57.38     41.51    1661.67 f
+  u_exp_free_softmax/n8360 (net)               18                   0.00    1661.67 f
+  u_exp_free_softmax/U8212/Y (NOR2xp33_ASAP7_75t_R)      35.49     28.38    1690.05 r
+  u_exp_free_softmax/n8364 (net)                2                   0.00    1690.05 r
+  u_exp_free_softmax/U8213/Y (NOR2xp33_ASAP7_75t_R)      24.01     22.30    1712.35 f
+  u_exp_free_softmax/n8367 (net)                2                   0.00    1712.35 f
+  u_exp_free_softmax/U768/Y (NAND2xp33_ASAP7_75t_R)      28.94     23.14    1735.49 r
+  u_exp_free_softmax/n9848 (net)                2                   0.00    1735.49 r
+  u_exp_free_softmax/U9743/Y (NOR2xp33_ASAP7_75t_R)      20.73     19.26    1754.74 f
+  u_exp_free_softmax/n9860 (net)                1                   0.00    1754.74 f
+  u_exp_free_softmax/U2384/Y (AO21x1_ASAP7_75t_R)        21.62     31.71    1786.45 f
+  u_exp_free_softmax/n10031 (net)               5                   0.00    1786.45 f
+  u_exp_free_softmax/U2391/Y (AOI21xp33_ASAP7_75t_R)     25.41     19.51    1805.96 r
+  u_exp_free_softmax/n10039 (net)               2                   0.00    1805.96 r
+  u_exp_free_softmax/U2390/Y (INVxp33_ASAP7_75t_R)       32.38     24.89    1830.86 f
+  u_exp_free_softmax/n10046 (net)               2                   0.00    1830.86 f
+  u_exp_free_softmax/U2402/Y (AOI21xp33_ASAP7_75t_R)     44.92     30.73    1861.59 r
+  u_exp_free_softmax/n10058 (net)               2                   0.00    1861.59 r
+  u_exp_free_softmax/U744/Y (OAI21xp33_ASAP7_75t_R)      31.51     26.23    1887.82 f
+  u_exp_free_softmax/n10059 (net)               1                   0.00    1887.82 f
+  u_exp_free_softmax/U9831/Y (XNOR2xp5_ASAP7_75t_R)      24.51     20.41    1908.23 r
+  u_exp_free_softmax/n10062 (net)               1                   0.00    1908.23 r
+  u_exp_free_softmax/U9832/Y (AO21x1_ASAP7_75t_R)        10.03     21.40    1929.63 r
+  u_exp_free_softmax/n4125 (net)                1                   0.00    1929.63 r
+  u_exp_free_softmax/resc_q_reg[7]/D (DFFASRHQNx1_ASAP7_75t_R)
+                                                         10.03      0.00    1929.63 r
+  data arrival time                                                         1929.63
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  u_exp_free_softmax/resc_q_reg[7]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                                    0.00    1950.00 r
+  library setup time                                              -19.05    1930.95
+  data required time                                                        1930.95
+  ------------------------------------------------------------------------------------
+  data required time                                                        1930.95
+  data arrival time                                                        -1929.63
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  1.32
+
+
+  Startpoint: u_o32_preload/slot_q_reg[3]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: preload_wdata_o[487]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_o32_preload/slot_q_reg[3]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_o32_preload/slot_q_reg[3]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.10     57.59      57.59 f
+  u_o32_preload/n6894 (net)                     3                   0.00      57.59 f
+  u_o32_preload/U63/Y (INVx1_ASAP7_75t_R)                64.87     40.72      98.30 r
+  u_o32_preload/preload_addr_o[3] (net)         4                   0.00      98.30 r
+  u_o32_preload/U3188/Y (NAND2x1_ASAP7_75t_R)            37.17     30.31     128.61 f
+  u_o32_preload/n15927 (net)                    5                   0.00     128.61 f
+  u_o32_preload/U56/Y (NOR2xp33_ASAP7_75t_R)             77.53     47.89     176.51 r
+  u_o32_preload/n332 (net)                      7                   0.00     176.51 r
+  u_o32_preload/U223/Y (INVxp33_ASAP7_75t_R)             60.85     51.01     227.52 f
+  u_o32_preload/n377 (net)                      6                   0.00     227.52 f
+  u_o32_preload/U2174/Y (OAI22xp33_ASAP7_75t_R)          30.47     25.07     252.59 r
+  u_o32_preload/n351 (net)                      1                   0.00     252.59 r
+  u_o32_preload/U2147/Y (NOR2xp33_ASAP7_75t_R)           18.26     17.25     269.84 f
+  u_o32_preload/n357 (net)                      1                   0.00     269.84 f
+  u_o32_preload/U2131/Y (NAND4xp25_ASAP7_75t_R)          24.21     18.58     288.42 r
+  u_o32_preload/n398 (net)                      3                   0.00     288.42 r
+  u_o32_preload/U2126/Y (NOR2xp33_ASAP7_75t_R)           28.01     22.29     310.71 f
+  u_o32_preload/n392 (net)                      2                   0.00     310.71 f
+  u_o32_preload/U2125/Y (NAND2xp5_ASAP7_75t_R)           24.58     20.48     331.18 r
+  u_o32_preload/n406 (net)                      2                   0.00     331.18 r
+  u_o32_preload/U8889/Y (AOI21x1_ASAP7_75t_R)            31.93     21.26     352.45 f
+  u_o32_preload/n408 (net)                      5                   0.00     352.45 f
+  u_o32_preload/U71/Y (INVxp33_ASAP7_75t_R)              41.89     30.81     383.25 r
+  u_o32_preload/n404 (net)                      1                   0.00     383.25 r
+  u_o32_preload/U70/Y (OAI21x1_ASAP7_75t_SL)             56.51     32.20     415.46 f
+  u_o32_preload/n12562 (net)                   21                   0.00     415.46 f
+  u_o32_preload/U241/Y (NAND2xp33_ASAP7_75t_R)           34.18     31.24     446.69 r
+  u_o32_preload/n2465 (net)                     1                   0.00     446.69 r
+  u_o32_preload/U1847/Y (BUFx3_ASAP7_75t_R)              60.32     48.96     495.65 r
+  u_o32_preload/n34 (net)                      44                   0.00     495.65 r
+  u_o32_preload/U44/Y (NOR2xp33_ASAP7_75t_R)             33.27     30.47     526.13 f
+  u_o32_preload/n15711 (net)                    2                   0.00     526.13 f
+  u_o32_preload/U2825/Y (AOI211xp5_ASAP7_75t_L)          84.94     43.35     569.47 r
+  u_o32_preload/n15497 (net)                    3                   0.00     569.47 r
+  u_o32_preload/U331/Y (NAND2x1_ASAP7_75t_R)             59.01     46.92     616.39 f
+  u_o32_preload/n15853 (net)                    4                   0.00     616.39 f
+  u_o32_preload/U4936/Y (NOR2x1p5_ASAP7_75t_R)           72.97     51.33     667.72 r
+  u_o32_preload/n10719 (net)                   16                   0.00     667.72 r
+  u_o32_preload/U2681/Y (AND2x2_ASAP7_75t_R)             13.55     31.68     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/n339 (net)
+                                                1                   0.00     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/U345/CON (FAx1_ASAP7_75t_R)
+                                                         39.06     16.29     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/n337 (net)
+                                                1                   0.00     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/U345/SN (FAx1_ASAP7_75t_R)
+                                                         36.28     19.35     735.04 r
+  u_o32_preload/DP_OP_320J1_129_9934/n338 (net)
+                                                1                   0.00     735.04 r
+  u_o32_preload/U2615/Y (INVxp67_ASAP7_75t_R)            19.33     17.65     752.69 f
+  u_o32_preload/n1539 (net)                     2                   0.00     752.69 f
+  u_o32_preload/U9011/Y (NAND2xp5_ASAP7_75t_R)           17.17     13.56     766.25 r
+  u_o32_preload/n10511 (net)                    2                   0.00     766.25 r
+  u_o32_preload/U1220/Y (INVxp33_ASAP7_75t_R)            15.71     13.79     780.04 f
+  u_o32_preload/n1541 (net)                     1                   0.00     780.04 f
+  u_o32_preload/U2516/Y (AOI21xp5_ASAP7_75t_R)           32.06     21.58     801.62 r
+  u_o32_preload/n10519 (net)                    2                   0.00     801.62 r
+  u_o32_preload/U1120/Y (OAI21xp33_ASAP7_75t_R)          23.39     19.76     821.38 f
+  u_o32_preload/n6626 (net)                     2                   0.00     821.38 f
+  u_o32_preload/U486/Y (AOI21xp33_ASAP7_75t_R)           26.93     20.56     841.94 r
+  u_o32_preload/n6585 (net)                     2                   0.00     841.94 r
+  u_o32_preload/U1110/Y (OAI21xp33_ASAP7_75t_R)          24.25     19.74     861.68 f
+  u_o32_preload/n6569 (net)                     2                   0.00     861.68 f
+  u_o32_preload/U2482/Y (AOI21xp5_ASAP7_75t_R)           34.57     24.43     886.10 r
+  u_o32_preload/n6580 (net)                     2                   0.00     886.10 r
+  u_o32_preload/U2474/Y (OAI21xp5_ASAP7_75t_R)           28.72     23.56     909.67 f
+  u_o32_preload/n6608 (net)                     2                   0.00     909.67 f
+  u_o32_preload/U2470/Y (AOI21xp5_ASAP7_75t_R)           35.63     25.85     935.51 r
+  u_o32_preload/n6604 (net)                     2                   0.00     935.51 r
+  u_o32_preload/U2464/Y (OAI21xp5_ASAP7_75t_R)           28.64     23.68     959.19 f
+  u_o32_preload/n6599 (net)                     2                   0.00     959.19 f
+  u_o32_preload/U66/Y (AOI21xp5_ASAP7_75t_SL)            31.80     17.99     977.18 r
+  u_o32_preload/n6595 (net)                     2                   0.00     977.18 r
+  u_o32_preload/U9017/Y (OAI21x1_ASAP7_75t_R)            26.12     17.14     994.33 f
+  u_o32_preload/n6530 (net)                     2                   0.00     994.33 f
+  u_o32_preload/U9018/Y (AOI21x1_ASAP7_75t_R)            28.83     21.13    1015.46 r
+  u_o32_preload/n6535 (net)                     2                   0.00    1015.46 r
+  u_o32_preload/U9019/Y (OAI21x1_ASAP7_75t_R)            26.94     16.51    1031.96 f
+  u_o32_preload/n6539 (net)                     2                   0.00    1031.96 f
+  u_o32_preload/U9021/Y (AOI21x1_ASAP7_75t_R)            27.64     19.88    1051.85 r
+  u_o32_preload/n6526 (net)                     2                   0.00    1051.85 r
+  u_o32_preload/U9022/Y (OAI21x1_ASAP7_75t_R)            26.08     16.38    1068.23 f
+  u_o32_preload/n6560 (net)                     2                   0.00    1068.23 f
+  u_o32_preload/U9023/Y (AOI21x1_ASAP7_75t_R)            28.87     21.12    1089.35 r
+  u_o32_preload/n6556 (net)                     2                   0.00    1089.35 r
+  u_o32_preload/U9024/Y (OAI21x1_ASAP7_75t_R)            26.91     16.51    1105.87 f
+  u_o32_preload/n6551 (net)                     2                   0.00    1105.87 f
+  u_o32_preload/U9026/Y (AOI21x1_ASAP7_75t_R)            27.55     19.88    1125.75 r
+  u_o32_preload/n6547 (net)                     2                   0.00    1125.75 r
+  u_o32_preload/U9027/Y (OAI21x1_ASAP7_75t_R)            19.03     15.05    1140.80 f
+  u_o32_preload/n6515 (net)                     2                   0.00    1140.80 f
+  u_o32_preload/U65/Y (AOI21xp5_ASAP7_75t_SL)            33.29     18.05    1158.85 r
+  u_o32_preload/n1663 (net)                     2                   0.00    1158.85 r
+  u_o32_preload/U9028/Y (OAI21x1_ASAP7_75t_R)            21.40     16.75    1175.60 f
+  u_o32_preload/n1668 (net)                     2                   0.00    1175.60 f
+  u_o32_preload/U9029/Y (AOI21x1_ASAP7_75t_R)            25.24     19.42    1195.02 r
+  u_o32_preload/n1657 (net)                     2                   0.00    1195.02 r
+  u_o32_preload/U9030/Y (OAI21x1_ASAP7_75t_R)            19.00     14.63    1209.65 f
+  u_o32_preload/n1651 (net)                     2                   0.00    1209.65 f
+  u_o32_preload/U3497/Y (AO21x1_ASAP7_75t_R)             14.34     26.99    1236.64 f
+  u_o32_preload/n1645 (net)                     2                   0.00    1236.64 f
+  u_o32_preload/U2335/Y (AO22x1_ASAP7_75t_R)             15.88     29.83    1266.47 f
+  u_o32_preload/n1643 (net)                     2                   0.00    1266.47 f
+  u_o32_preload/U786/Y (AO22x1_ASAP7_75t_R)              15.88     30.32    1296.79 f
+  u_o32_preload/n1640 (net)                     2                   0.00    1296.79 f
+  u_o32_preload/U748/Y (AO22x1_ASAP7_75t_R)              16.38     30.65    1327.44 f
+  u_o32_preload/n1683 (net)                     2                   0.00    1327.44 f
+  u_o32_preload/U2277/Y (AOI21xp5_ASAP7_75t_R)           24.34     17.79    1345.22 r
+  u_o32_preload/n1685 (net)                     1                   0.00    1345.22 r
+  u_o32_preload/U9036/Y (XNOR2x2_ASAP7_75t_R)            23.73     47.09    1392.32 f
+  u_o32_preload/n11686 (net)                    9                   0.00    1392.32 f
+  u_o32_preload/U2236/Y (AO21x1_ASAP7_75t_R)             17.49     28.51    1420.83 f
+  u_o32_preload/n12210 (net)                    4                   0.00    1420.83 f
+  u_o32_preload/U678/Y (NOR2xp33_ASAP7_75t_R)            23.75     13.75    1434.58 r
+  u_o32_preload/n11618 (net)                    1                   0.00    1434.58 r
+  u_o32_preload/U8607/Y (NOR2xp33_ASAP7_75t_R)           23.28     20.15    1454.73 f
+  u_o32_preload/n12470 (net)                    2                   0.00    1454.73 f
+  u_o32_preload/U14632/Y (NOR2xp33_ASAP7_75t_R)          29.88     16.66    1471.38 r
+  u_o32_preload/n12471 (net)                    1                   0.00    1471.38 r
+  u_o32_preload/U14633/Y (AOI211xp5_ASAP7_75t_R)         30.15     17.41    1488.80 f
+  u_o32_preload/n12473 (net)                    1                   0.00    1488.80 f
+  u_o32_preload/U14634/Y (O2A1O1Ixp5_ASAP7_75t_R)        27.75     22.89    1511.69 r
+  u_o32_preload/preload_wdata_o[487]_BAR (net)
+                                                2                   0.00    1511.69 r
+  u_o32_preload/preload_wdata_o[487]_BAR (o32_preload_rescaler_ACC_DEPTH_P16_MAX_BK_SUB8)
+                                                                    0.00    1511.69 r
+  n281 (net)                                                        0.00    1511.69 r
+  U105/Y (INVxp67_ASAP7_75t_R)                           53.50     36.30    1547.99 f
+  preload_wdata_o[487] (net)                    1                   0.00    1547.99 f
+  preload_wdata_o[487] (out)                             53.50      0.00    1547.99 f
+  data arrival time                                                         1547.99
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  output external delay                                          -400.00    1550.00
+  data required time                                                        1550.00
+  ------------------------------------------------------------------------------------
+  data required time                                                        1550.00
+  data arrival time                                                        -1547.99
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  2.01
+
+
+  Startpoint: u_exp_free_softmax/s1_blk_max_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_exp_free_softmax/l_contrib_out_reg[2]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_exp_free_softmax/s1_blk_max_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_exp_free_softmax/s1_blk_max_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         33.05     59.16      59.16 r
+  u_exp_free_softmax/n2572 (net)                3                   0.00      59.16 r
+  u_exp_free_softmax/U145/Y (INVx2_ASAP7_75t_R)          73.51     47.63     106.79 f
+  u_exp_free_softmax/n9571 (net)               32                   0.00     106.79 f
+  u_exp_free_softmax/U4677/Y (NOR2xp33_ASAP7_75t_R)      54.45     42.80     149.59 r
+  u_exp_free_softmax/n286 (net)                 2                   0.00     149.59 r
+  u_exp_free_softmax/U4679/Y (OAI21xp33_ASAP7_75t_R)     38.89     32.08     181.67 f
+  u_exp_free_softmax/n289 (net)                 2                   0.00     181.67 f
+  u_exp_free_softmax/U4684/Y (AOI21xp33_ASAP7_75t_R)     44.42     32.39     214.06 r
+  u_exp_free_softmax/n294 (net)                 2                   0.00     214.06 r
+  u_exp_free_softmax/U4687/Y (OAI21xp33_ASAP7_75t_R)     37.77     30.42     244.48 f
+  u_exp_free_softmax/n280 (net)                 2                   0.00     244.48 f
+  u_exp_free_softmax/U4241/Y (AOI21xp33_ASAP7_75t_R)     44.27     32.10     276.59 r
+  u_exp_free_softmax/n299 (net)                 2                   0.00     276.59 r
+  u_exp_free_softmax/U4693/Y (OAI21xp33_ASAP7_75t_R)     37.24     30.05     306.64 f
+  u_exp_free_softmax/n316 (net)                 2                   0.00     306.64 f
+  u_exp_free_softmax/U2026/Y (AOI21xp33_ASAP7_75t_R)     46.31     32.95     339.59 r
+  u_exp_free_softmax/n312 (net)                 2                   0.00     339.59 r
+  u_exp_free_softmax/U1562/Y (OAI21xp33_ASAP7_75t_R)     36.92     30.26     369.86 f
+  u_exp_free_softmax/n320 (net)                 2                   0.00     369.86 f
+  u_exp_free_softmax/U2963/Y (AOI21xp33_ASAP7_75t_R)     44.16     31.89     401.74 r
+  u_exp_free_softmax/n306 (net)                 2                   0.00     401.74 r
+  u_exp_free_softmax/U3303/Y (OAI21xp33_ASAP7_75t_R)     37.70     30.36     432.10 f
+  u_exp_free_softmax/n325 (net)                 2                   0.00     432.10 f
+  u_exp_free_softmax/U2028/Y (AOI21xp33_ASAP7_75t_R)     44.91     32.44     464.54 r
+  u_exp_free_softmax/n265 (net)                 2                   0.00     464.54 r
+  u_exp_free_softmax/U2027/Y (OAI21xp33_ASAP7_75t_R)     36.09     29.61     494.15 f
+  u_exp_free_softmax/n269 (net)                 2                   0.00     494.15 f
+  u_exp_free_softmax/U2960/Y (AOI21xp33_ASAP7_75t_R)     45.51     32.30     526.45 r
+  u_exp_free_softmax/n274 (net)                 2                   0.00     526.45 r
+  u_exp_free_softmax/U3301/Y (OAI21xp33_ASAP7_75t_R)     38.60     31.06     557.51 f
+  u_exp_free_softmax/n261 (net)                 2                   0.00     557.51 f
+  u_exp_free_softmax/U2223/Y (AO22x1_ASAP7_75t_R)        16.34     37.16     594.66 f
+  u_exp_free_softmax/n258 (net)                 2                   0.00     594.66 f
+  u_exp_free_softmax/U2965/Y (AO22x1_ASAP7_75t_R)        16.35     30.46     625.13 f
+  u_exp_free_softmax/n257 (net)                 2                   0.00     625.13 f
+  u_exp_free_softmax/U2225/Y (AO22x1_ASAP7_75t_R)        16.34     30.47     655.59 f
+  u_exp_free_softmax/n331 (net)                 2                   0.00     655.59 f
+  u_exp_free_softmax/U2224/Y (AO22x1_ASAP7_75t_R)        16.35     30.46     686.06 f
+  u_exp_free_softmax/n356 (net)                 2                   0.00     686.06 f
+  u_exp_free_softmax/U4789/Y (AO22x1_ASAP7_75t_R)        13.68     28.53     714.59 f
+  u_exp_free_softmax/n358 (net)                 1                   0.00     714.59 f
+  u_exp_free_softmax/U4790/Y (XOR2xp5_ASAP7_75t_R)       20.00     20.46     735.05 f
+  u_exp_free_softmax/n360 (net)                 1                   0.00     735.05 f
+  u_exp_free_softmax/U4791/Y (NOR4xp25_ASAP7_75t_R)      31.98     24.62     759.67 r
+  u_exp_free_softmax/n369 (net)                 1                   0.00     759.67 r
+  u_exp_free_softmax/U1903/Y (NAND2xp33_ASAP7_75t_R)     16.20     14.31     773.98 f
+  u_exp_free_softmax/n370 (net)                 1                   0.00     773.98 f
+  u_exp_free_softmax/U4794/Y (NOR4xp25_ASAP7_75t_R)      32.02     23.86     797.85 r
+  u_exp_free_softmax/n379 (net)                 1                   0.00     797.85 r
+  u_exp_free_softmax/U3299/Y (NAND2xp33_ASAP7_75t_R)     16.26     14.35     812.20 f
+  u_exp_free_softmax/n380 (net)                 1                   0.00     812.20 f
+  u_exp_free_softmax/U4797/Y (NOR3xp33_ASAP7_75t_R)      21.61     16.88     829.08 r
+  u_exp_free_softmax/n388 (net)                 1                   0.00     829.08 r
+  u_exp_free_softmax/U2341/Y (NAND2xp33_ASAP7_75t_R)     14.66     12.74     841.82 f
+  u_exp_free_softmax/n389 (net)                 1                   0.00     841.82 f
+  u_exp_free_softmax/U111/Y (NOR3xp33_ASAP7_75t_R)       45.12     27.25     869.07 r
+  u_exp_free_softmax/n419 (net)                 3                   0.00     869.07 r
+  u_exp_free_softmax/U79/Y (NAND2xp33_ASAP7_75t_R)       44.72     34.02     903.09 f
+  u_exp_free_softmax/n442 (net)                 4                   0.00     903.09 f
+  u_exp_free_softmax/U907/Y (NOR2xp67_ASAP7_75t_R)       40.08     30.69     933.78 r
+  u_exp_free_softmax/n8452 (net)                5                   0.00     933.78 r
+  u_exp_free_softmax/U3605/Y (INVxp33_ASAP7_75t_R)       18.71     17.46     951.25 f
+  u_exp_free_softmax/n441 (net)                 1                   0.00     951.25 f
+  u_exp_free_softmax/U3604/Y (OAI21xp33_ASAP7_75t_R)     41.23     17.23     968.47 r
+  u_exp_free_softmax/n1977 (net)                3                   0.00     968.47 r
+  u_exp_free_softmax/U3754/Y (INVxp33_ASAP7_75t_R)       29.29     25.77     994.24 f
+  u_exp_free_softmax/n8443 (net)                2                   0.00     994.24 f
+  u_exp_free_softmax/U5981/Y (O2A1O1Ixp33_ASAP7_75t_R)
+                                                         47.54     31.38    1025.61 r
+  u_exp_free_softmax/n2257 (net)                2                   0.00    1025.61 r
+  u_exp_free_softmax/U1438/Y (XOR2xp5_ASAP7_75t_R)       37.02     38.22    1063.83 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n399 (net)
+                                                1                   0.00    1063.83 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U342/CON (FAx1_ASAP7_75t_R)
+                                                         47.82     32.00    1095.82 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n396 (net)
+                                                1                   0.00    1095.82 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U342/SN (FAx1_ASAP7_75t_R)
+                                                         27.37     19.36    1115.19 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n397 (net)
+                                                1                   0.00    1115.19 r
+  u_exp_free_softmax/U4051/Y (INVxp33_ASAP7_75t_R)       36.62     27.65    1142.84 f
+  u_exp_free_softmax/n1356 (net)                2                   0.00    1142.84 f
+  u_exp_free_softmax/U5568/Y (MAJIxp5_ASAP7_75t_R)       41.77     30.38    1173.23 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n391 (net)
+                                                1                   0.00    1173.23 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U312/CON (FAx1_ASAP7_75t_R)
+                                                         39.74     30.40    1203.63 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n351 (net)
+                                                1                   0.00    1203.63 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U296/CON (FAx1_ASAP7_75t_R)
+                                                         37.03     27.05    1230.69 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n329 (net)
+                                                1                   0.00    1230.69 r
+  u_exp_free_softmax/U168/Y (INVxp67_ASAP7_75t_R)        23.72     21.17    1251.86 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n318 (net)
+                                                1                   0.00    1251.86 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U289/SN (FAx1_ASAP7_75t_R)
+                                                         50.83     63.64    1315.50 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n320 (net)
+                                                2                   0.00    1315.50 f
+  u_exp_free_softmax/U5571/Y (XOR2xp5_ASAP7_75t_R)       31.57     30.76    1346.26 f
+  u_exp_free_softmax/n1358 (net)                1                   0.00    1346.26 f
+  u_exp_free_softmax/U5572/Y (XNOR2xp5_ASAP7_75t_R)      20.12     29.64    1375.91 f
+  u_exp_free_softmax/n1359 (net)                2                   0.00    1375.91 f
+  u_exp_free_softmax/U1420/Y (INVxp33_ASAP7_75t_R)       30.59     22.04    1397.95 r
+  u_exp_free_softmax/n1361 (net)                1                   0.00    1397.95 r
+  u_exp_free_softmax/U1419/Y (XOR2xp5_ASAP7_75t_R)       53.46     43.17    1441.12 r
+  u_exp_free_softmax/n2250 (net)                6                   0.00    1441.12 r
+  u_exp_free_softmax/U5/Y (NOR2xp33_ASAP7_75t_R)         55.68     41.52    1482.64 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n222 (net)
+                                                1                   0.00    1482.64 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U171/CON (FAx1_ASAP7_75t_R)
+                                                         58.39     45.10    1527.74 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n179 (net)
+                                                1                   0.00    1527.74 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U171/SN (FAx1_ASAP7_75t_R)
+                                                         51.19     29.00    1556.74 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n180 (net)
+                                                1                   0.00    1556.74 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U167/CON (FAx1_ASAP7_75t_R)
+                                                         50.04     37.03    1593.77 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n173 (net)
+                                                2                   0.00    1593.77 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U167/SN (FAx1_ASAP7_75t_R)
+                                                         33.72     19.49    1613.26 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n174 (net)
+                                                2                   0.00    1613.26 f
+  u_exp_free_softmax/U4266/Y (NAND2xp33_ASAP7_75t_R)     33.03     27.19    1640.44 r
+  u_exp_free_softmax/n1741 (net)                2                   0.00    1640.44 r
+  u_exp_free_softmax/U752/Y (OA21x2_ASAP7_75t_R)         12.49     27.79    1668.23 r
+  u_exp_free_softmax/n1636 (net)                2                   0.00    1668.23 r
+  u_exp_free_softmax/U94/Y (OAI21xp33_ASAP7_75t_R)       24.01     15.01    1683.24 f
+  u_exp_free_softmax/n1699 (net)                2                   0.00    1683.24 f
+  u_exp_free_softmax/U50/Y (INVxp33_ASAP7_75t_R)         41.02     28.19    1711.42 r
+  u_exp_free_softmax/n1710 (net)                2                   0.00    1711.42 r
+  u_exp_free_softmax/U3144/Y (OAI21xp33_ASAP7_75t_R)     30.66     25.46    1736.88 f
+  u_exp_free_softmax/n1701 (net)                1                   0.00    1736.88 f
+  u_exp_free_softmax/U5773/Y (XNOR2xp5_ASAP7_75t_R)      18.34     27.06    1763.94 f
+  u_exp_free_softmax/n1959 (net)                2                   0.00    1763.94 f
+  u_exp_free_softmax/U220/Y (INVxp33_ASAP7_75t_R)        15.32     13.69    1777.63 r
+  u_exp_free_softmax/n1960 (net)                1                   0.00    1777.63 r
+  u_exp_free_softmax/U738/Y (NOR2xp33_ASAP7_75t_R)       35.96     16.14    1793.77 f
+  u_exp_free_softmax/n10144 (net)               2                   0.00    1793.77 f
+  u_exp_free_softmax/U3542/Y (INVxp33_ASAP7_75t_R)       20.30     18.17    1811.94 r
+  u_exp_free_softmax/n10145 (net)               1                   0.00    1811.94 r
+  u_exp_free_softmax/U9871/Y (NAND2xp33_ASAP7_75t_R)     26.56     19.04    1830.98 f
+  u_exp_free_softmax/n10166 (net)               2                   0.00    1830.98 f
+  u_exp_free_softmax/U9881/Y (AO222x2_ASAP7_75t_R)       14.22     45.37    1876.35 f
+  u_exp_free_softmax/n10210 (net)               2                   0.00    1876.35 f
+  u_exp_free_softmax/U9901/Y (OAI211xp5_ASAP7_75t_R)     38.08     18.73    1895.08 r
+  u_exp_free_softmax/n10211 (net)               1                   0.00    1895.08 r
+  u_exp_free_softmax/U9902/Y (O2A1O1Ixp33_ASAP7_75t_R)
+                                                         24.97     18.92    1914.01 f
+  u_exp_free_softmax/n10214 (net)               1                   0.00    1914.01 f
+  u_exp_free_softmax/U9903/Y (AO21x1_ASAP7_75t_R)        10.36     25.01    1939.01 f
+  u_exp_free_softmax/n2337 (net)                1                   0.00    1939.01 f
+  u_exp_free_softmax/l_contrib_out_reg[2]/D (DFFASRHQNx1_ASAP7_75t_R)
+                                                         10.36      0.00    1939.01 f
+  data arrival time                                                         1939.01
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  u_exp_free_softmax/l_contrib_out_reg[2]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                                    0.00    1950.00 r
+  library setup time                                               -8.77    1941.23
+  data required time                                                        1941.23
+  ------------------------------------------------------------------------------------
+  data required time                                                        1941.23
+  data arrival time                                                        -1939.01
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  2.22
+
+
+  Startpoint: u_exp_free_softmax/s1_blk_max_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_exp_free_softmax/l_contrib_out_reg[8]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_exp_free_softmax/s1_blk_max_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_exp_free_softmax/s1_blk_max_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         33.05     59.16      59.16 r
+  u_exp_free_softmax/n2572 (net)                3                   0.00      59.16 r
+  u_exp_free_softmax/U145/Y (INVx2_ASAP7_75t_R)          73.51     47.63     106.79 f
+  u_exp_free_softmax/n9571 (net)               32                   0.00     106.79 f
+  u_exp_free_softmax/U4677/Y (NOR2xp33_ASAP7_75t_R)      54.45     42.80     149.59 r
+  u_exp_free_softmax/n286 (net)                 2                   0.00     149.59 r
+  u_exp_free_softmax/U4679/Y (OAI21xp33_ASAP7_75t_R)     38.89     32.08     181.67 f
+  u_exp_free_softmax/n289 (net)                 2                   0.00     181.67 f
+  u_exp_free_softmax/U4684/Y (AOI21xp33_ASAP7_75t_R)     44.42     32.39     214.06 r
+  u_exp_free_softmax/n294 (net)                 2                   0.00     214.06 r
+  u_exp_free_softmax/U4687/Y (OAI21xp33_ASAP7_75t_R)     37.77     30.42     244.48 f
+  u_exp_free_softmax/n280 (net)                 2                   0.00     244.48 f
+  u_exp_free_softmax/U4241/Y (AOI21xp33_ASAP7_75t_R)     44.27     32.10     276.59 r
+  u_exp_free_softmax/n299 (net)                 2                   0.00     276.59 r
+  u_exp_free_softmax/U4693/Y (OAI21xp33_ASAP7_75t_R)     37.24     30.05     306.64 f
+  u_exp_free_softmax/n316 (net)                 2                   0.00     306.64 f
+  u_exp_free_softmax/U2026/Y (AOI21xp33_ASAP7_75t_R)     46.31     32.95     339.59 r
+  u_exp_free_softmax/n312 (net)                 2                   0.00     339.59 r
+  u_exp_free_softmax/U1562/Y (OAI21xp33_ASAP7_75t_R)     36.92     30.26     369.86 f
+  u_exp_free_softmax/n320 (net)                 2                   0.00     369.86 f
+  u_exp_free_softmax/U2963/Y (AOI21xp33_ASAP7_75t_R)     44.16     31.89     401.74 r
+  u_exp_free_softmax/n306 (net)                 2                   0.00     401.74 r
+  u_exp_free_softmax/U3303/Y (OAI21xp33_ASAP7_75t_R)     37.70     30.36     432.10 f
+  u_exp_free_softmax/n325 (net)                 2                   0.00     432.10 f
+  u_exp_free_softmax/U2028/Y (AOI21xp33_ASAP7_75t_R)     44.91     32.44     464.54 r
+  u_exp_free_softmax/n265 (net)                 2                   0.00     464.54 r
+  u_exp_free_softmax/U2027/Y (OAI21xp33_ASAP7_75t_R)     36.09     29.61     494.15 f
+  u_exp_free_softmax/n269 (net)                 2                   0.00     494.15 f
+  u_exp_free_softmax/U2960/Y (AOI21xp33_ASAP7_75t_R)     45.51     32.30     526.45 r
+  u_exp_free_softmax/n274 (net)                 2                   0.00     526.45 r
+  u_exp_free_softmax/U3301/Y (OAI21xp33_ASAP7_75t_R)     38.60     31.06     557.51 f
+  u_exp_free_softmax/n261 (net)                 2                   0.00     557.51 f
+  u_exp_free_softmax/U2223/Y (AO22x1_ASAP7_75t_R)        16.34     37.16     594.66 f
+  u_exp_free_softmax/n258 (net)                 2                   0.00     594.66 f
+  u_exp_free_softmax/U2965/Y (AO22x1_ASAP7_75t_R)        16.35     30.46     625.13 f
+  u_exp_free_softmax/n257 (net)                 2                   0.00     625.13 f
+  u_exp_free_softmax/U2225/Y (AO22x1_ASAP7_75t_R)        16.34     30.47     655.59 f
+  u_exp_free_softmax/n331 (net)                 2                   0.00     655.59 f
+  u_exp_free_softmax/U2224/Y (AO22x1_ASAP7_75t_R)        16.35     30.46     686.06 f
+  u_exp_free_softmax/n356 (net)                 2                   0.00     686.06 f
+  u_exp_free_softmax/U4789/Y (AO22x1_ASAP7_75t_R)        13.68     28.53     714.59 f
+  u_exp_free_softmax/n358 (net)                 1                   0.00     714.59 f
+  u_exp_free_softmax/U4790/Y (XOR2xp5_ASAP7_75t_R)       20.00     20.46     735.05 f
+  u_exp_free_softmax/n360 (net)                 1                   0.00     735.05 f
+  u_exp_free_softmax/U4791/Y (NOR4xp25_ASAP7_75t_R)      31.98     24.62     759.67 r
+  u_exp_free_softmax/n369 (net)                 1                   0.00     759.67 r
+  u_exp_free_softmax/U1903/Y (NAND2xp33_ASAP7_75t_R)     16.20     14.31     773.98 f
+  u_exp_free_softmax/n370 (net)                 1                   0.00     773.98 f
+  u_exp_free_softmax/U4794/Y (NOR4xp25_ASAP7_75t_R)      32.02     23.86     797.85 r
+  u_exp_free_softmax/n379 (net)                 1                   0.00     797.85 r
+  u_exp_free_softmax/U3299/Y (NAND2xp33_ASAP7_75t_R)     16.26     14.35     812.20 f
+  u_exp_free_softmax/n380 (net)                 1                   0.00     812.20 f
+  u_exp_free_softmax/U4797/Y (NOR3xp33_ASAP7_75t_R)      21.61     16.88     829.08 r
+  u_exp_free_softmax/n388 (net)                 1                   0.00     829.08 r
+  u_exp_free_softmax/U2341/Y (NAND2xp33_ASAP7_75t_R)     14.66     12.74     841.82 f
+  u_exp_free_softmax/n389 (net)                 1                   0.00     841.82 f
+  u_exp_free_softmax/U111/Y (NOR3xp33_ASAP7_75t_R)       45.12     27.25     869.07 r
+  u_exp_free_softmax/n419 (net)                 3                   0.00     869.07 r
+  u_exp_free_softmax/U79/Y (NAND2xp33_ASAP7_75t_R)       44.72     34.02     903.09 f
+  u_exp_free_softmax/n442 (net)                 4                   0.00     903.09 f
+  u_exp_free_softmax/U907/Y (NOR2xp67_ASAP7_75t_R)       40.08     30.69     933.78 r
+  u_exp_free_softmax/n8452 (net)                5                   0.00     933.78 r
+  u_exp_free_softmax/U3605/Y (INVxp33_ASAP7_75t_R)       18.71     17.46     951.25 f
+  u_exp_free_softmax/n441 (net)                 1                   0.00     951.25 f
+  u_exp_free_softmax/U3604/Y (OAI21xp33_ASAP7_75t_R)     41.23     17.23     968.47 r
+  u_exp_free_softmax/n1977 (net)                3                   0.00     968.47 r
+  u_exp_free_softmax/U3754/Y (INVxp33_ASAP7_75t_R)       29.29     25.77     994.24 f
+  u_exp_free_softmax/n8443 (net)                2                   0.00     994.24 f
+  u_exp_free_softmax/U5981/Y (O2A1O1Ixp33_ASAP7_75t_R)
+                                                         47.54     31.38    1025.61 r
+  u_exp_free_softmax/n2257 (net)                2                   0.00    1025.61 r
+  u_exp_free_softmax/U1438/Y (XOR2xp5_ASAP7_75t_R)       37.02     38.22    1063.83 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n399 (net)
+                                                1                   0.00    1063.83 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U342/CON (FAx1_ASAP7_75t_R)
+                                                         47.82     32.00    1095.82 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n396 (net)
+                                                1                   0.00    1095.82 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U342/SN (FAx1_ASAP7_75t_R)
+                                                         27.37     19.36    1115.19 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n397 (net)
+                                                1                   0.00    1115.19 r
+  u_exp_free_softmax/U4051/Y (INVxp33_ASAP7_75t_R)       36.62     27.65    1142.84 f
+  u_exp_free_softmax/n1356 (net)                2                   0.00    1142.84 f
+  u_exp_free_softmax/U5568/Y (MAJIxp5_ASAP7_75t_R)       41.77     30.38    1173.23 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n391 (net)
+                                                1                   0.00    1173.23 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U312/CON (FAx1_ASAP7_75t_R)
+                                                         39.74     30.40    1203.63 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n351 (net)
+                                                1                   0.00    1203.63 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U296/CON (FAx1_ASAP7_75t_R)
+                                                         37.03     27.05    1230.69 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n329 (net)
+                                                1                   0.00    1230.69 r
+  u_exp_free_softmax/U168/Y (INVxp67_ASAP7_75t_R)        23.72     21.17    1251.86 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n318 (net)
+                                                1                   0.00    1251.86 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U289/SN (FAx1_ASAP7_75t_R)
+                                                         50.83     63.64    1315.50 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n320 (net)
+                                                2                   0.00    1315.50 f
+  u_exp_free_softmax/U5571/Y (XOR2xp5_ASAP7_75t_R)       31.57     30.76    1346.26 f
+  u_exp_free_softmax/n1358 (net)                1                   0.00    1346.26 f
+  u_exp_free_softmax/U5572/Y (XNOR2xp5_ASAP7_75t_R)      20.12     29.64    1375.91 f
+  u_exp_free_softmax/n1359 (net)                2                   0.00    1375.91 f
+  u_exp_free_softmax/U1420/Y (INVxp33_ASAP7_75t_R)       30.59     22.04    1397.95 r
+  u_exp_free_softmax/n1361 (net)                1                   0.00    1397.95 r
+  u_exp_free_softmax/U1419/Y (XOR2xp5_ASAP7_75t_R)       53.46     43.17    1441.12 r
+  u_exp_free_softmax/n2250 (net)                6                   0.00    1441.12 r
+  u_exp_free_softmax/U5/Y (NOR2xp33_ASAP7_75t_R)         55.68     41.52    1482.64 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n222 (net)
+                                                1                   0.00    1482.64 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U171/CON (FAx1_ASAP7_75t_R)
+                                                         58.39     45.10    1527.74 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n179 (net)
+                                                1                   0.00    1527.74 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U171/SN (FAx1_ASAP7_75t_R)
+                                                         51.19     29.00    1556.74 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n180 (net)
+                                                1                   0.00    1556.74 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U167/CON (FAx1_ASAP7_75t_R)
+                                                         50.04     37.03    1593.77 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n173 (net)
+                                                2                   0.00    1593.77 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U167/SN (FAx1_ASAP7_75t_R)
+                                                         33.72     19.49    1613.26 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n174 (net)
+                                                2                   0.00    1613.26 f
+  u_exp_free_softmax/U4266/Y (NAND2xp33_ASAP7_75t_R)     33.03     27.19    1640.44 r
+  u_exp_free_softmax/n1741 (net)                2                   0.00    1640.44 r
+  u_exp_free_softmax/U752/Y (OA21x2_ASAP7_75t_R)         12.49     27.79    1668.23 r
+  u_exp_free_softmax/n1636 (net)                2                   0.00    1668.23 r
+  u_exp_free_softmax/U94/Y (OAI21xp33_ASAP7_75t_R)       24.01     15.01    1683.24 f
+  u_exp_free_softmax/n1699 (net)                2                   0.00    1683.24 f
+  u_exp_free_softmax/U50/Y (INVxp33_ASAP7_75t_R)         41.02     28.19    1711.42 r
+  u_exp_free_softmax/n1710 (net)                2                   0.00    1711.42 r
+  u_exp_free_softmax/U3144/Y (OAI21xp33_ASAP7_75t_R)     30.66     25.46    1736.88 f
+  u_exp_free_softmax/n1701 (net)                1                   0.00    1736.88 f
+  u_exp_free_softmax/U5773/Y (XNOR2xp5_ASAP7_75t_R)      25.07     20.71    1757.59 r
+  u_exp_free_softmax/n1959 (net)                2                   0.00    1757.59 r
+  u_exp_free_softmax/U220/Y (INVxp33_ASAP7_75t_R)        14.11     13.47    1771.06 f
+  u_exp_free_softmax/n1960 (net)                1                   0.00    1771.06 f
+  u_exp_free_softmax/U738/Y (NOR2xp33_ASAP7_75t_R)       32.06     17.19    1788.25 r
+  u_exp_free_softmax/n10144 (net)               2                   0.00    1788.25 r
+  u_exp_free_softmax/U3542/Y (INVxp33_ASAP7_75t_R)       15.73     14.88    1803.13 f
+  u_exp_free_softmax/n10145 (net)               1                   0.00    1803.13 f
+  u_exp_free_softmax/U9871/Y (NAND2xp33_ASAP7_75t_R)     38.10     22.81    1825.94 r
+  u_exp_free_softmax/n10166 (net)               2                   0.00    1825.94 r
+  u_exp_free_softmax/U736/Y (AND2x2_ASAP7_75t_R)          9.05     26.17    1852.11 r
+  u_exp_free_softmax/n10147 (net)               1                   0.00    1852.11 r
+  u_exp_free_softmax/U9872/Y (AOI21xp33_ASAP7_75t_R)     32.14      8.97    1861.07 f
+  u_exp_free_softmax/n10185 (net)               2                   0.00    1861.07 f
+  u_exp_free_softmax/U3849/Y (INVxp33_ASAP7_75t_R)       21.09     18.57    1879.64 r
+  u_exp_free_softmax/n10150 (net)               1                   0.00    1879.64 r
+  u_exp_free_softmax/U9873/Y (OAI221xp5_ASAP7_75t_R)     31.86     16.14    1895.79 f
+  u_exp_free_softmax/n10151 (net)               1                   0.00    1895.79 f
+  u_exp_free_softmax/U9874/Y (AOI32xp33_ASAP7_75t_R)     45.14     27.91    1923.70 r
+  u_exp_free_softmax/n2349 (net)                1                   0.00    1923.70 r
+  u_exp_free_softmax/l_contrib_out_reg[8]/D (DFFASRHQNx1_ASAP7_75t_R)
+                                                         45.14      0.00    1923.70 r
+  data arrival time                                                         1923.70
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  u_exp_free_softmax/l_contrib_out_reg[8]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                                    0.00    1950.00 r
+  library setup time                                              -23.97    1926.03
+  data required time                                                        1926.03
+  ------------------------------------------------------------------------------------
+  data required time                                                        1926.03
+  data arrival time                                                        -1923.70
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  2.33
+
+
+  Startpoint: u_o32_preload/slot_q_reg[3]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: preload_wdata_o[497]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_o32_preload/slot_q_reg[3]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_o32_preload/slot_q_reg[3]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.10     57.59      57.59 f
+  u_o32_preload/n6894 (net)                     3                   0.00      57.59 f
+  u_o32_preload/U63/Y (INVx1_ASAP7_75t_R)                64.87     40.72      98.30 r
+  u_o32_preload/preload_addr_o[3] (net)         4                   0.00      98.30 r
+  u_o32_preload/U3188/Y (NAND2x1_ASAP7_75t_R)            37.17     30.31     128.61 f
+  u_o32_preload/n15927 (net)                    5                   0.00     128.61 f
+  u_o32_preload/U56/Y (NOR2xp33_ASAP7_75t_R)             77.53     47.89     176.51 r
+  u_o32_preload/n332 (net)                      7                   0.00     176.51 r
+  u_o32_preload/U223/Y (INVxp33_ASAP7_75t_R)             60.85     51.01     227.52 f
+  u_o32_preload/n377 (net)                      6                   0.00     227.52 f
+  u_o32_preload/U2174/Y (OAI22xp33_ASAP7_75t_R)          30.47     25.07     252.59 r
+  u_o32_preload/n351 (net)                      1                   0.00     252.59 r
+  u_o32_preload/U2147/Y (NOR2xp33_ASAP7_75t_R)           18.26     17.25     269.84 f
+  u_o32_preload/n357 (net)                      1                   0.00     269.84 f
+  u_o32_preload/U2131/Y (NAND4xp25_ASAP7_75t_R)          24.21     18.58     288.42 r
+  u_o32_preload/n398 (net)                      3                   0.00     288.42 r
+  u_o32_preload/U2126/Y (NOR2xp33_ASAP7_75t_R)           28.01     22.29     310.71 f
+  u_o32_preload/n392 (net)                      2                   0.00     310.71 f
+  u_o32_preload/U2125/Y (NAND2xp5_ASAP7_75t_R)           24.58     20.48     331.18 r
+  u_o32_preload/n406 (net)                      2                   0.00     331.18 r
+  u_o32_preload/U8889/Y (AOI21x1_ASAP7_75t_R)            31.93     21.26     352.45 f
+  u_o32_preload/n408 (net)                      5                   0.00     352.45 f
+  u_o32_preload/U71/Y (INVxp33_ASAP7_75t_R)              41.89     30.81     383.25 r
+  u_o32_preload/n404 (net)                      1                   0.00     383.25 r
+  u_o32_preload/U70/Y (OAI21x1_ASAP7_75t_SL)             56.51     32.20     415.46 f
+  u_o32_preload/n12562 (net)                   21                   0.00     415.46 f
+  u_o32_preload/U241/Y (NAND2xp33_ASAP7_75t_R)           34.18     31.24     446.69 r
+  u_o32_preload/n2465 (net)                     1                   0.00     446.69 r
+  u_o32_preload/U1847/Y (BUFx3_ASAP7_75t_R)              60.32     48.96     495.65 r
+  u_o32_preload/n34 (net)                      44                   0.00     495.65 r
+  u_o32_preload/U44/Y (NOR2xp33_ASAP7_75t_R)             33.27     30.47     526.13 f
+  u_o32_preload/n15711 (net)                    2                   0.00     526.13 f
+  u_o32_preload/U2825/Y (AOI211xp5_ASAP7_75t_L)          84.94     43.35     569.47 r
+  u_o32_preload/n15497 (net)                    3                   0.00     569.47 r
+  u_o32_preload/U331/Y (NAND2x1_ASAP7_75t_R)             59.01     46.92     616.39 f
+  u_o32_preload/n15853 (net)                    4                   0.00     616.39 f
+  u_o32_preload/U4936/Y (NOR2x1p5_ASAP7_75t_R)           72.97     51.33     667.72 r
+  u_o32_preload/n10719 (net)                   16                   0.00     667.72 r
+  u_o32_preload/U2681/Y (AND2x2_ASAP7_75t_R)             13.55     31.68     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/n339 (net)
+                                                1                   0.00     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/U345/CON (FAx1_ASAP7_75t_R)
+                                                         39.06     16.29     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/n337 (net)
+                                                1                   0.00     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/U345/SN (FAx1_ASAP7_75t_R)
+                                                         36.28     19.35     735.04 r
+  u_o32_preload/DP_OP_320J1_129_9934/n338 (net)
+                                                1                   0.00     735.04 r
+  u_o32_preload/U2615/Y (INVxp67_ASAP7_75t_R)            19.33     17.65     752.69 f
+  u_o32_preload/n1539 (net)                     2                   0.00     752.69 f
+  u_o32_preload/U9011/Y (NAND2xp5_ASAP7_75t_R)           17.17     13.56     766.25 r
+  u_o32_preload/n10511 (net)                    2                   0.00     766.25 r
+  u_o32_preload/U1220/Y (INVxp33_ASAP7_75t_R)            15.71     13.79     780.04 f
+  u_o32_preload/n1541 (net)                     1                   0.00     780.04 f
+  u_o32_preload/U2516/Y (AOI21xp5_ASAP7_75t_R)           32.06     21.58     801.62 r
+  u_o32_preload/n10519 (net)                    2                   0.00     801.62 r
+  u_o32_preload/U1120/Y (OAI21xp33_ASAP7_75t_R)          23.39     19.76     821.38 f
+  u_o32_preload/n6626 (net)                     2                   0.00     821.38 f
+  u_o32_preload/U486/Y (AOI21xp33_ASAP7_75t_R)           26.93     20.56     841.94 r
+  u_o32_preload/n6585 (net)                     2                   0.00     841.94 r
+  u_o32_preload/U1110/Y (OAI21xp33_ASAP7_75t_R)          24.25     19.74     861.68 f
+  u_o32_preload/n6569 (net)                     2                   0.00     861.68 f
+  u_o32_preload/U2482/Y (AOI21xp5_ASAP7_75t_R)           34.57     24.43     886.10 r
+  u_o32_preload/n6580 (net)                     2                   0.00     886.10 r
+  u_o32_preload/U2474/Y (OAI21xp5_ASAP7_75t_R)           28.72     23.56     909.67 f
+  u_o32_preload/n6608 (net)                     2                   0.00     909.67 f
+  u_o32_preload/U2470/Y (AOI21xp5_ASAP7_75t_R)           35.63     25.85     935.51 r
+  u_o32_preload/n6604 (net)                     2                   0.00     935.51 r
+  u_o32_preload/U2464/Y (OAI21xp5_ASAP7_75t_R)           28.64     23.68     959.19 f
+  u_o32_preload/n6599 (net)                     2                   0.00     959.19 f
+  u_o32_preload/U66/Y (AOI21xp5_ASAP7_75t_SL)            31.80     17.99     977.18 r
+  u_o32_preload/n6595 (net)                     2                   0.00     977.18 r
+  u_o32_preload/U9017/Y (OAI21x1_ASAP7_75t_R)            26.12     17.14     994.33 f
+  u_o32_preload/n6530 (net)                     2                   0.00     994.33 f
+  u_o32_preload/U9018/Y (AOI21x1_ASAP7_75t_R)            28.83     21.13    1015.46 r
+  u_o32_preload/n6535 (net)                     2                   0.00    1015.46 r
+  u_o32_preload/U9019/Y (OAI21x1_ASAP7_75t_R)            26.94     16.51    1031.96 f
+  u_o32_preload/n6539 (net)                     2                   0.00    1031.96 f
+  u_o32_preload/U9021/Y (AOI21x1_ASAP7_75t_R)            27.64     19.88    1051.85 r
+  u_o32_preload/n6526 (net)                     2                   0.00    1051.85 r
+  u_o32_preload/U9022/Y (OAI21x1_ASAP7_75t_R)            26.08     16.38    1068.23 f
+  u_o32_preload/n6560 (net)                     2                   0.00    1068.23 f
+  u_o32_preload/U9023/Y (AOI21x1_ASAP7_75t_R)            28.87     21.12    1089.35 r
+  u_o32_preload/n6556 (net)                     2                   0.00    1089.35 r
+  u_o32_preload/U9024/Y (OAI21x1_ASAP7_75t_R)            26.91     16.51    1105.87 f
+  u_o32_preload/n6551 (net)                     2                   0.00    1105.87 f
+  u_o32_preload/U9026/Y (AOI21x1_ASAP7_75t_R)            27.55     19.88    1125.75 r
+  u_o32_preload/n6547 (net)                     2                   0.00    1125.75 r
+  u_o32_preload/U9027/Y (OAI21x1_ASAP7_75t_R)            19.03     15.05    1140.80 f
+  u_o32_preload/n6515 (net)                     2                   0.00    1140.80 f
+  u_o32_preload/U65/Y (AOI21xp5_ASAP7_75t_SL)            33.29     18.05    1158.85 r
+  u_o32_preload/n1663 (net)                     2                   0.00    1158.85 r
+  u_o32_preload/U9028/Y (OAI21x1_ASAP7_75t_R)            21.40     16.75    1175.60 f
+  u_o32_preload/n1668 (net)                     2                   0.00    1175.60 f
+  u_o32_preload/U9029/Y (AOI21x1_ASAP7_75t_R)            25.24     19.42    1195.02 r
+  u_o32_preload/n1657 (net)                     2                   0.00    1195.02 r
+  u_o32_preload/U9030/Y (OAI21x1_ASAP7_75t_R)            19.00     14.63    1209.65 f
+  u_o32_preload/n1651 (net)                     2                   0.00    1209.65 f
+  u_o32_preload/U3497/Y (AO21x1_ASAP7_75t_R)             14.34     26.99    1236.64 f
+  u_o32_preload/n1645 (net)                     2                   0.00    1236.64 f
+  u_o32_preload/U2335/Y (AO22x1_ASAP7_75t_R)             15.88     29.83    1266.47 f
+  u_o32_preload/n1643 (net)                     2                   0.00    1266.47 f
+  u_o32_preload/U786/Y (AO22x1_ASAP7_75t_R)              15.88     30.32    1296.79 f
+  u_o32_preload/n1640 (net)                     2                   0.00    1296.79 f
+  u_o32_preload/U748/Y (AO22x1_ASAP7_75t_R)              16.38     30.65    1327.44 f
+  u_o32_preload/n1683 (net)                     2                   0.00    1327.44 f
+  u_o32_preload/U2277/Y (AOI21xp5_ASAP7_75t_R)           24.34     17.79    1345.22 r
+  u_o32_preload/n1685 (net)                     1                   0.00    1345.22 r
+  u_o32_preload/U9036/Y (XNOR2x2_ASAP7_75t_R)            23.73     47.09    1392.32 f
+  u_o32_preload/n11686 (net)                    9                   0.00    1392.32 f
+  u_o32_preload/U9037/Y (NAND2xp5_ASAP7_75t_R)           39.72     23.61    1415.93 r
+  u_o32_preload/n12008 (net)                    5                   0.00    1415.93 r
+  u_o32_preload/U684/Y (OAI21xp33_ASAP7_75t_R)           33.11     23.00    1438.92 f
+  u_o32_preload/n12209 (net)                    2                   0.00    1438.92 f
+  u_o32_preload/U395/Y (AOI21xp33_ASAP7_75t_R)           33.32     24.01    1462.94 r
+  u_o32_preload/n12040 (net)                    2                   0.00    1462.94 r
+  u_o32_preload/U663/Y (NOR2xp33_ASAP7_75t_R)            26.00     18.12    1481.06 f
+  u_o32_preload/n12011 (net)                    1                   0.00    1481.06 f
+  u_o32_preload/U657/Y (AOI211xp5_ASAP7_75t_R)           37.41     26.41    1507.47 r
+  u_o32_preload/preload_wdata_o[497]_BAR (net)
+                                                2                   0.00    1507.47 r
+  u_o32_preload/preload_wdata_o[497]_BAR (o32_preload_rescaler_ACC_DEPTH_P16_MAX_BK_SUB8)
+                                                                    0.00    1507.47 r
+  n275 (net)                                                        0.00    1507.47 r
+  U37/Y (INVxp67_ASAP7_75t_R)                            55.05     39.82    1547.29 f
+  preload_wdata_o[497] (net)                    1                   0.00    1547.29 f
+  preload_wdata_o[497] (out)                             55.05      0.00    1547.29 f
+  data arrival time                                                         1547.29
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  output external delay                                          -400.00    1550.00
+  data required time                                                        1550.00
+  ------------------------------------------------------------------------------------
+  data required time                                                        1550.00
+  data arrival time                                                        -1547.29
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  2.71
+
+
+  Startpoint: u_o32_preload/slot_q_reg[3]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: preload_wdata_o[483]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_o32_preload/slot_q_reg[3]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_o32_preload/slot_q_reg[3]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.10     57.59      57.59 f
+  u_o32_preload/n6894 (net)                     3                   0.00      57.59 f
+  u_o32_preload/U63/Y (INVx1_ASAP7_75t_R)                64.87     40.72      98.30 r
+  u_o32_preload/preload_addr_o[3] (net)         4                   0.00      98.30 r
+  u_o32_preload/U3188/Y (NAND2x1_ASAP7_75t_R)            37.17     30.31     128.61 f
+  u_o32_preload/n15927 (net)                    5                   0.00     128.61 f
+  u_o32_preload/U56/Y (NOR2xp33_ASAP7_75t_R)             77.53     47.89     176.51 r
+  u_o32_preload/n332 (net)                      7                   0.00     176.51 r
+  u_o32_preload/U223/Y (INVxp33_ASAP7_75t_R)             60.85     51.01     227.52 f
+  u_o32_preload/n377 (net)                      6                   0.00     227.52 f
+  u_o32_preload/U2174/Y (OAI22xp33_ASAP7_75t_R)          30.47     25.07     252.59 r
+  u_o32_preload/n351 (net)                      1                   0.00     252.59 r
+  u_o32_preload/U2147/Y (NOR2xp33_ASAP7_75t_R)           18.26     17.25     269.84 f
+  u_o32_preload/n357 (net)                      1                   0.00     269.84 f
+  u_o32_preload/U2131/Y (NAND4xp25_ASAP7_75t_R)          24.21     18.58     288.42 r
+  u_o32_preload/n398 (net)                      3                   0.00     288.42 r
+  u_o32_preload/U2126/Y (NOR2xp33_ASAP7_75t_R)           28.01     22.29     310.71 f
+  u_o32_preload/n392 (net)                      2                   0.00     310.71 f
+  u_o32_preload/U2125/Y (NAND2xp5_ASAP7_75t_R)           24.58     20.48     331.18 r
+  u_o32_preload/n406 (net)                      2                   0.00     331.18 r
+  u_o32_preload/U8889/Y (AOI21x1_ASAP7_75t_R)            31.93     21.26     352.45 f
+  u_o32_preload/n408 (net)                      5                   0.00     352.45 f
+  u_o32_preload/U71/Y (INVxp33_ASAP7_75t_R)              41.89     30.81     383.25 r
+  u_o32_preload/n404 (net)                      1                   0.00     383.25 r
+  u_o32_preload/U70/Y (OAI21x1_ASAP7_75t_SL)             56.51     32.20     415.46 f
+  u_o32_preload/n12562 (net)                   21                   0.00     415.46 f
+  u_o32_preload/U241/Y (NAND2xp33_ASAP7_75t_R)           34.18     31.24     446.69 r
+  u_o32_preload/n2465 (net)                     1                   0.00     446.69 r
+  u_o32_preload/U1847/Y (BUFx3_ASAP7_75t_R)              60.32     48.96     495.65 r
+  u_o32_preload/n34 (net)                      44                   0.00     495.65 r
+  u_o32_preload/U44/Y (NOR2xp33_ASAP7_75t_R)             33.27     30.47     526.13 f
+  u_o32_preload/n15711 (net)                    2                   0.00     526.13 f
+  u_o32_preload/U2825/Y (AOI211xp5_ASAP7_75t_L)          84.94     43.35     569.47 r
+  u_o32_preload/n15497 (net)                    3                   0.00     569.47 r
+  u_o32_preload/U331/Y (NAND2x1_ASAP7_75t_R)             59.01     46.92     616.39 f
+  u_o32_preload/n15853 (net)                    4                   0.00     616.39 f
+  u_o32_preload/U4936/Y (NOR2x1p5_ASAP7_75t_R)           72.97     51.33     667.72 r
+  u_o32_preload/n10719 (net)                   16                   0.00     667.72 r
+  u_o32_preload/U2681/Y (AND2x2_ASAP7_75t_R)             13.55     31.68     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/n339 (net)
+                                                1                   0.00     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/U345/CON (FAx1_ASAP7_75t_R)
+                                                         39.06     16.29     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/n337 (net)
+                                                1                   0.00     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/U345/SN (FAx1_ASAP7_75t_R)
+                                                         36.28     19.35     735.04 r
+  u_o32_preload/DP_OP_320J1_129_9934/n338 (net)
+                                                1                   0.00     735.04 r
+  u_o32_preload/U2615/Y (INVxp67_ASAP7_75t_R)            19.33     17.65     752.69 f
+  u_o32_preload/n1539 (net)                     2                   0.00     752.69 f
+  u_o32_preload/U9011/Y (NAND2xp5_ASAP7_75t_R)           17.17     13.56     766.25 r
+  u_o32_preload/n10511 (net)                    2                   0.00     766.25 r
+  u_o32_preload/U1220/Y (INVxp33_ASAP7_75t_R)            15.71     13.79     780.04 f
+  u_o32_preload/n1541 (net)                     1                   0.00     780.04 f
+  u_o32_preload/U2516/Y (AOI21xp5_ASAP7_75t_R)           32.06     21.58     801.62 r
+  u_o32_preload/n10519 (net)                    2                   0.00     801.62 r
+  u_o32_preload/U1120/Y (OAI21xp33_ASAP7_75t_R)          23.39     19.76     821.38 f
+  u_o32_preload/n6626 (net)                     2                   0.00     821.38 f
+  u_o32_preload/U486/Y (AOI21xp33_ASAP7_75t_R)           26.93     20.56     841.94 r
+  u_o32_preload/n6585 (net)                     2                   0.00     841.94 r
+  u_o32_preload/U1110/Y (OAI21xp33_ASAP7_75t_R)          24.25     19.74     861.68 f
+  u_o32_preload/n6569 (net)                     2                   0.00     861.68 f
+  u_o32_preload/U2482/Y (AOI21xp5_ASAP7_75t_R)           34.57     24.43     886.10 r
+  u_o32_preload/n6580 (net)                     2                   0.00     886.10 r
+  u_o32_preload/U2474/Y (OAI21xp5_ASAP7_75t_R)           28.72     23.56     909.67 f
+  u_o32_preload/n6608 (net)                     2                   0.00     909.67 f
+  u_o32_preload/U2470/Y (AOI21xp5_ASAP7_75t_R)           35.63     25.85     935.51 r
+  u_o32_preload/n6604 (net)                     2                   0.00     935.51 r
+  u_o32_preload/U2464/Y (OAI21xp5_ASAP7_75t_R)           28.64     23.68     959.19 f
+  u_o32_preload/n6599 (net)                     2                   0.00     959.19 f
+  u_o32_preload/U66/Y (AOI21xp5_ASAP7_75t_SL)            31.80     17.99     977.18 r
+  u_o32_preload/n6595 (net)                     2                   0.00     977.18 r
+  u_o32_preload/U9017/Y (OAI21x1_ASAP7_75t_R)            26.12     17.14     994.33 f
+  u_o32_preload/n6530 (net)                     2                   0.00     994.33 f
+  u_o32_preload/U9018/Y (AOI21x1_ASAP7_75t_R)            28.83     21.13    1015.46 r
+  u_o32_preload/n6535 (net)                     2                   0.00    1015.46 r
+  u_o32_preload/U9019/Y (OAI21x1_ASAP7_75t_R)            26.94     16.51    1031.96 f
+  u_o32_preload/n6539 (net)                     2                   0.00    1031.96 f
+  u_o32_preload/U9021/Y (AOI21x1_ASAP7_75t_R)            27.64     19.88    1051.85 r
+  u_o32_preload/n6526 (net)                     2                   0.00    1051.85 r
+  u_o32_preload/U9022/Y (OAI21x1_ASAP7_75t_R)            26.08     16.38    1068.23 f
+  u_o32_preload/n6560 (net)                     2                   0.00    1068.23 f
+  u_o32_preload/U9023/Y (AOI21x1_ASAP7_75t_R)            28.87     21.12    1089.35 r
+  u_o32_preload/n6556 (net)                     2                   0.00    1089.35 r
+  u_o32_preload/U9024/Y (OAI21x1_ASAP7_75t_R)            26.91     16.51    1105.87 f
+  u_o32_preload/n6551 (net)                     2                   0.00    1105.87 f
+  u_o32_preload/U9026/Y (AOI21x1_ASAP7_75t_R)            27.55     19.88    1125.75 r
+  u_o32_preload/n6547 (net)                     2                   0.00    1125.75 r
+  u_o32_preload/U9027/Y (OAI21x1_ASAP7_75t_R)            19.03     15.05    1140.80 f
+  u_o32_preload/n6515 (net)                     2                   0.00    1140.80 f
+  u_o32_preload/U65/Y (AOI21xp5_ASAP7_75t_SL)            33.29     18.05    1158.85 r
+  u_o32_preload/n1663 (net)                     2                   0.00    1158.85 r
+  u_o32_preload/U9028/Y (OAI21x1_ASAP7_75t_R)            21.40     16.75    1175.60 f
+  u_o32_preload/n1668 (net)                     2                   0.00    1175.60 f
+  u_o32_preload/U9029/Y (AOI21x1_ASAP7_75t_R)            25.24     19.42    1195.02 r
+  u_o32_preload/n1657 (net)                     2                   0.00    1195.02 r
+  u_o32_preload/U9030/Y (OAI21x1_ASAP7_75t_R)            19.00     14.63    1209.65 f
+  u_o32_preload/n1651 (net)                     2                   0.00    1209.65 f
+  u_o32_preload/U3497/Y (AO21x1_ASAP7_75t_R)             14.34     26.99    1236.64 f
+  u_o32_preload/n1645 (net)                     2                   0.00    1236.64 f
+  u_o32_preload/U2335/Y (AO22x1_ASAP7_75t_R)             15.88     29.83    1266.47 f
+  u_o32_preload/n1643 (net)                     2                   0.00    1266.47 f
+  u_o32_preload/U786/Y (AO22x1_ASAP7_75t_R)              15.88     30.32    1296.79 f
+  u_o32_preload/n1640 (net)                     2                   0.00    1296.79 f
+  u_o32_preload/U748/Y (AO22x1_ASAP7_75t_R)              16.38     30.65    1327.44 f
+  u_o32_preload/n1683 (net)                     2                   0.00    1327.44 f
+  u_o32_preload/U2277/Y (AOI21xp5_ASAP7_75t_R)           24.34     17.79    1345.22 r
+  u_o32_preload/n1685 (net)                     1                   0.00    1345.22 r
+  u_o32_preload/U9036/Y (XNOR2x2_ASAP7_75t_R)            23.73     47.09    1392.32 f
+  u_o32_preload/n11686 (net)                    9                   0.00    1392.32 f
+  u_o32_preload/U9037/Y (NAND2xp5_ASAP7_75t_R)           39.72     23.61    1415.93 r
+  u_o32_preload/n12008 (net)                    5                   0.00    1415.93 r
+  u_o32_preload/U684/Y (OAI21xp33_ASAP7_75t_R)           33.11     23.00    1438.92 f
+  u_o32_preload/n12209 (net)                    2                   0.00    1438.92 f
+  u_o32_preload/U2232/Y (AOI21xp5_ASAP7_75t_R)           28.11     21.04    1459.96 r
+  u_o32_preload/n12304 (net)                    2                   0.00    1459.96 r
+  u_o32_preload/U674/Y (NOR2xp33_ASAP7_75t_R)            24.77     16.87    1476.84 f
+  u_o32_preload/n12305 (net)                    1                   0.00    1476.84 f
+  u_o32_preload/U654/Y (AOI211xp5_ASAP7_75t_R)           48.91     26.19    1503.02 r
+  u_o32_preload/preload_wdata_o[483]_BAR (net)
+                                                2                   0.00    1503.02 r
+  u_o32_preload/preload_wdata_o[483]_BAR (o32_preload_rescaler_ACC_DEPTH_P16_MAX_BK_SUB8)
+                                                                    0.00    1503.02 r
+  n285 (net)                                                        0.00    1503.02 r
+  U45/Y (INVxp67_ASAP7_75t_R)                            57.50     43.68    1546.70 f
+  preload_wdata_o[483] (net)                    1                   0.00    1546.70 f
+  preload_wdata_o[483] (out)                             57.50      0.00    1546.70 f
+  data arrival time                                                         1546.70
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  output external delay                                          -400.00    1550.00
+  data required time                                                        1550.00
+  ------------------------------------------------------------------------------------
+  data required time                                                        1550.00
+  data arrival time                                                        -1546.70
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  3.30
+
+
+  Startpoint: u_exp_free_softmax/s1_blk_max_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_exp_free_softmax/l_contrib_out_reg[10]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_exp_free_softmax/s1_blk_max_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_exp_free_softmax/s1_blk_max_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         33.05     59.16      59.16 r
+  u_exp_free_softmax/n2572 (net)                3                   0.00      59.16 r
+  u_exp_free_softmax/U145/Y (INVx2_ASAP7_75t_R)          73.51     47.63     106.79 f
+  u_exp_free_softmax/n9571 (net)               32                   0.00     106.79 f
+  u_exp_free_softmax/U4992/Y (NOR2xp33_ASAP7_75t_R)      54.45     42.80     149.59 r
+  u_exp_free_softmax/n682 (net)                 2                   0.00     149.59 r
+  u_exp_free_softmax/U4994/Y (OAI21xp33_ASAP7_75t_R)     38.89     32.08     181.67 f
+  u_exp_free_softmax/n676 (net)                 2                   0.00     181.67 f
+  u_exp_free_softmax/U4999/Y (AOI21xp33_ASAP7_75t_R)     44.42     32.39     214.06 r
+  u_exp_free_softmax/n686 (net)                 2                   0.00     214.06 r
+  u_exp_free_softmax/U5002/Y (OAI21xp33_ASAP7_75t_R)     37.77     30.42     244.48 f
+  u_exp_free_softmax/n672 (net)                 2                   0.00     244.48 f
+  u_exp_free_softmax/U5007/Y (AOI21xp33_ASAP7_75t_R)     44.27     32.10     276.59 r
+  u_exp_free_softmax/n693 (net)                 2                   0.00     276.59 r
+  u_exp_free_softmax/U5010/Y (OAI21xp33_ASAP7_75t_R)     39.31     31.39     307.97 f
+  u_exp_free_softmax/n697 (net)                 2                   0.00     307.97 f
+  u_exp_free_softmax/U5013/Y (AOI21xp5_ASAP7_75t_R)      34.69     27.23     335.20 r
+  u_exp_free_softmax/n702 (net)                 2                   0.00     335.20 r
+  u_exp_free_softmax/U3004/Y (OAI21xp33_ASAP7_75t_R)     36.33     27.17     362.37 f
+  u_exp_free_softmax/n706 (net)                 2                   0.00     362.37 f
+  u_exp_free_softmax/U3001/Y (AOI21xp33_ASAP7_75t_R)     44.72     32.09     394.46 r
+  u_exp_free_softmax/n711 (net)                 2                   0.00     394.46 r
+  u_exp_free_softmax/U2998/Y (OAI21xp33_ASAP7_75t_R)     36.05     29.57     424.02 f
+  u_exp_free_softmax/n661 (net)                 2                   0.00     424.02 f
+  u_exp_free_softmax/U3005/Y (AOI21xp33_ASAP7_75t_R)     45.50     32.29     456.31 r
+  u_exp_free_softmax/n667 (net)                 2                   0.00     456.31 r
+  u_exp_free_softmax/U2995/Y (OAI21xp33_ASAP7_75t_R)     40.36     32.10     488.41 f
+  u_exp_free_softmax/n655 (net)                 2                   0.00     488.41 f
+  u_exp_free_softmax/U2042/Y (AO21x1_ASAP7_75t_R)        14.99     32.97     521.38 f
+  u_exp_free_softmax/n658 (net)                 2                   0.00     521.38 f
+  u_exp_free_softmax/U1020/Y (AO22x1_ASAP7_75t_R)        16.24     30.04     551.41 f
+  u_exp_free_softmax/n651 (net)                 2                   0.00     551.41 f
+  u_exp_free_softmax/U1011/Y (AO22x1_ASAP7_75t_R)        16.34     30.43     581.85 f
+  u_exp_free_softmax/n650 (net)                 2                   0.00     581.85 f
+  u_exp_free_softmax/U1004/Y (AO22x1_ASAP7_75t_R)        16.35     30.46     612.31 f
+  u_exp_free_softmax/n716 (net)                 2                   0.00     612.31 f
+  u_exp_free_softmax/U1000/Y (AO22x1_ASAP7_75t_R)        16.34     30.47     642.78 f
+  u_exp_free_softmax/n718 (net)                 2                   0.00     642.78 f
+  u_exp_free_softmax/U3329/Y (AO22x1_ASAP7_75t_R)        16.35     30.46     673.24 f
+  u_exp_free_softmax/n739 (net)                 2                   0.00     673.24 f
+  u_exp_free_softmax/U988/Y (AO22x1_ASAP7_75t_R)         16.92     30.82     704.06 f
+  u_exp_free_softmax/n745 (net)                 2                   0.00     704.06 f
+  u_exp_free_softmax/U5090/Y (OR2x2_ASAP7_75t_R)         12.66     26.58     730.64 f
+  u_exp_free_softmax/n744 (net)                 2                   0.00     730.64 f
+  u_exp_free_softmax/U5091/Y (OR2x2_ASAP7_75t_R)         11.00     24.27     754.91 f
+  u_exp_free_softmax/n741 (net)                 1                   0.00     754.91 f
+  u_exp_free_softmax/U5092/Y (XOR2xp5_ASAP7_75t_R)       19.92     19.73     774.63 f
+  u_exp_free_softmax/n749 (net)                 1                   0.00     774.63 f
+  u_exp_free_softmax/U5097/Y (NOR4xp25_ASAP7_75t_R)      31.98     22.66     797.29 r
+  u_exp_free_softmax/n755 (net)                 1                   0.00     797.29 r
+  u_exp_free_softmax/U2721/Y (NAND2xp33_ASAP7_75t_R)     16.20     14.31     811.60 f
+  u_exp_free_softmax/n756 (net)                 1                   0.00     811.60 f
+  u_exp_free_softmax/U5100/Y (NOR4xp25_ASAP7_75t_R)      31.69     23.86     835.47 r
+  u_exp_free_softmax/n765 (net)                 1                   0.00     835.47 r
+  u_exp_free_softmax/U4247/Y (NAND2xp33_ASAP7_75t_R)     16.21     14.30     849.77 f
+  u_exp_free_softmax/n766 (net)                 1                   0.00     849.77 f
+  u_exp_free_softmax/U5104/Y (NOR3xp33_ASAP7_75t_R)      21.24     16.87     866.64 r
+  u_exp_free_softmax/n773 (net)                 1                   0.00     866.64 r
+  u_exp_free_softmax/U1671/Y (NAND2xp33_ASAP7_75t_R)     14.60     12.68     879.32 f
+  u_exp_free_softmax/n774 (net)                 1                   0.00     879.32 f
+  u_exp_free_softmax/U110/Y (NOR3xp33_ASAP7_75t_R)       35.66     22.19     901.51 r
+  u_exp_free_softmax/n8432 (net)                2                   0.00     901.51 r
+  u_exp_free_softmax/U76/Y (NAND2xp33_ASAP7_75t_R)       27.35     22.23     923.74 f
+  u_exp_free_softmax/n798 (net)                 2                   0.00     923.74 f
+  u_exp_free_softmax/U890/Y (NOR2xp67_ASAP7_75t_R)       27.14     20.92     944.65 r
+  u_exp_free_softmax/n8442 (net)                3                   0.00     944.65 r
+  u_exp_free_softmax/U3759/Y (OAI21xp33_ASAP7_75t_R)     37.01     23.72     968.37 f
+  u_exp_free_softmax/n8433 (net)                3                   0.00     968.37 f
+  u_exp_free_softmax/U177/Y (INVxp67_ASAP7_75t_R)        37.28     29.33     997.70 r
+  u_exp_free_softmax/n9708 (net)                5                   0.00     997.70 r
+  u_exp_free_softmax/U108/Y (AOI21xp33_ASAP7_75t_R)      22.12     19.48    1017.18 f
+  u_exp_free_softmax/n804 (net)                 1                   0.00    1017.18 f
+  u_exp_free_softmax/U5125/Y (NOR3xp33_ASAP7_75t_R)      63.87     37.78    1054.96 r
+  u_exp_free_softmax/n4226 (net)                2                   0.00    1054.96 r
+  u_exp_free_softmax/U5126/Y (XOR2xp5_ASAP7_75t_R)       27.39     35.11    1090.06 r
+  u_exp_free_softmax/n811 (net)                 1                   0.00    1090.06 r
+  u_exp_free_softmax/U4050/Y (XOR2xp5_ASAP7_75t_R)       37.07     34.06    1124.12 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n415 (net)
+                                                1                   0.00    1124.12 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U355/SN (FAx1_ASAP7_75t_R)
+                                                         50.73     67.43    1191.56 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n417 (net)
+                                                1                   0.00    1191.56 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U348/CON (FAx1_ASAP7_75t_R)
+                                                         56.41     40.58    1232.14 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n403 (net)
+                                                1                   0.00    1232.14 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U348/SN (FAx1_ASAP7_75t_R)
+                                                         46.69     26.54    1258.67 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n404 (net)
+                                                1                   0.00    1258.67 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U346/CON (FAx1_ASAP7_75t_R)
+                                                         57.28     40.57    1299.25 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n400 (net)
+                                                1                   0.00    1299.25 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U346/SN (FAx1_ASAP7_75t_R)
+                                                         29.70     18.49    1317.73 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n401 (net)
+                                                1                   0.00    1317.73 f
+  u_exp_free_softmax/U293/Y (INVxp67_ASAP7_75t_R)        26.80     21.97    1339.71 r
+  u_exp_free_softmax/n224 (net)                 2                   0.00    1339.71 r
+  u_exp_free_softmax/U803/Y (XOR2xp5_ASAP7_75t_R)        24.53     26.81    1366.52 r
+  u_exp_free_softmax/n223 (net)                 1                   0.00    1366.52 r
+  u_exp_free_softmax/U801/Y (INVx1_ASAP7_75t_R)          22.87     19.06    1385.58 f
+  u_exp_free_softmax/n2255 (net)                6                   0.00    1385.58 f
+  u_exp_free_softmax/U1464/Y (OAI22xp33_ASAP7_75t_R)     56.28     31.29    1416.87 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n246 (net)
+                                                1                   0.00    1416.87 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U173/CON (FAx1_ASAP7_75t_R)
+                                                         28.11     23.86    1440.73 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n181 (net)
+                                                1                   0.00    1440.73 f
+  u_exp_free_softmax/U1890/Y (INVxp33_ASAP7_75t_R)       44.66     31.16    1471.89 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n166 (net)
+                                                1                   0.00    1471.89 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U163/CON (FAx1_ASAP7_75t_R)
+                                                         28.26     21.97    1493.85 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n167 (net)
+                                                1                   0.00    1493.85 f
+  u_exp_free_softmax/U17/Y (INVxp33_ASAP7_75t_R)         44.69     31.21    1525.07 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n149 (net)
+                                                1                   0.00    1525.07 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U151/CON (FAx1_ASAP7_75t_R)
+                                                         43.79     31.49    1556.55 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n150 (net)
+                                                2                   0.00    1556.55 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U151/SN (FAx1_ASAP7_75t_R)
+                                                         33.25     20.15    1576.70 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n151 (net)
+                                                1                   0.00    1576.70 r
+  u_exp_free_softmax/U155/Y (INVxp67_ASAP7_75t_R)        25.63     22.00    1598.70 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n143 (net)
+                                                1                   0.00    1598.70 f
+  u_exp_free_softmax/DP_OP_342J2_125_1019/U147/SN (FAx1_ASAP7_75t_R)
+                                                         34.74     34.82    1633.52 r
+  u_exp_free_softmax/DP_OP_342J2_125_1019/n145 (net)
+                                                1                   0.00    1633.52 r
+  u_exp_free_softmax/U96/Y (INVxp67_ASAP7_75t_R)         15.67     14.67    1648.19 f
+  u_exp_free_softmax/n1638 (net)                2                   0.00    1648.19 f
+  u_exp_free_softmax/U44/Y (NAND2xp33_ASAP7_75t_R)       40.11     24.07    1672.26 r
+  u_exp_free_softmax/n1700 (net)                3                   0.00    1672.26 r
+  u_exp_free_softmax/U93/Y (OAI21xp33_ASAP7_75t_R)       22.43     19.63    1691.89 f
+  u_exp_free_softmax/n1642 (net)                1                   0.00    1691.89 f
+  u_exp_free_softmax/U150/Y (AOI21xp5_ASAP7_75t_R)       59.09     36.87    1728.76 r
+  u_exp_free_softmax/n1694 (net)                5                   0.00    1728.76 r
+  u_exp_free_softmax/U741/Y (OAI21xp5_ASAP7_75t_R)       27.02     23.20    1751.96 f
+  u_exp_free_softmax/n1662 (net)                1                   0.00    1751.96 f
+  u_exp_free_softmax/U5768/Y (XNOR2xp5_ASAP7_75t_R)      25.13     20.35    1772.31 r
+  u_exp_free_softmax/n1961 (net)                2                   0.00    1772.31 r
+  u_exp_free_softmax/U5968/Y (NAND2xp33_ASAP7_75t_R)     24.17     16.37    1788.67 f
+  u_exp_free_softmax/n10130 (net)               2                   0.00    1788.67 f
+  u_exp_free_softmax/U2371/Y (NAND2xp33_ASAP7_75t_R)     35.42     26.35    1815.02 r
+  u_exp_free_softmax/n10095 (net)               3                   0.00    1815.02 r
+  u_exp_free_softmax/U149/Y (NAND2xp33_ASAP7_75t_R)      22.18     15.41    1830.43 f
+  u_exp_free_softmax/n1962 (net)                1                   0.00    1830.43 f
+  u_exp_free_softmax/U219/Y (OAI21xp33_ASAP7_75t_R)      37.70     16.30    1846.73 r
+  u_exp_free_softmax/n10133 (net)               2                   0.00    1846.73 r
+  u_exp_free_softmax/U3852/Y (OAI22xp33_ASAP7_75t_R)     33.76     19.34    1866.07 f
+  u_exp_free_softmax/n10136 (net)               1                   0.00    1866.07 f
+  u_exp_free_softmax/U3851/Y (O2A1O1Ixp33_ASAP7_75t_R)
+                                                         28.94     22.33    1888.40 r
+  u_exp_free_softmax/n10139 (net)               1                   0.00    1888.40 r
+  u_exp_free_softmax/U9868/Y (AOI21xp33_ASAP7_75t_R)     30.26     11.67    1900.06 f
+  u_exp_free_softmax/n10140 (net)               1                   0.00    1900.06 f
+  u_exp_free_softmax/U9869/Y (AOI22xp33_ASAP7_75t_R)     37.44     23.79    1923.85 r
+  u_exp_free_softmax/n2353 (net)                1                   0.00    1923.85 r
+  u_exp_free_softmax/l_contrib_out_reg[10]/D (DFFASRHQNx1_ASAP7_75t_R)
+                                                         37.44      0.00    1923.85 r
+  data arrival time                                                         1923.85
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  u_exp_free_softmax/l_contrib_out_reg[10]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                                    0.00    1950.00 r
+  library setup time                                              -22.85    1927.15
+  data required time                                                        1927.15
+  ------------------------------------------------------------------------------------
+  data required time                                                        1927.15
+  data arrival time                                                        -1923.85
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  3.30
+
+
+  Startpoint: u_o32_preload/slot_q_reg[3]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: preload_wdata_o[494]
+            (output port clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_o32_preload/slot_q_reg[3]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_o32_preload/slot_q_reg[3]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.10     57.59      57.59 f
+  u_o32_preload/n6894 (net)                     3                   0.00      57.59 f
+  u_o32_preload/U63/Y (INVx1_ASAP7_75t_R)                64.87     40.72      98.30 r
+  u_o32_preload/preload_addr_o[3] (net)         4                   0.00      98.30 r
+  u_o32_preload/U3188/Y (NAND2x1_ASAP7_75t_R)            37.17     30.31     128.61 f
+  u_o32_preload/n15927 (net)                    5                   0.00     128.61 f
+  u_o32_preload/U56/Y (NOR2xp33_ASAP7_75t_R)             77.53     47.89     176.51 r
+  u_o32_preload/n332 (net)                      7                   0.00     176.51 r
+  u_o32_preload/U223/Y (INVxp33_ASAP7_75t_R)             60.85     51.01     227.52 f
+  u_o32_preload/n377 (net)                      6                   0.00     227.52 f
+  u_o32_preload/U2174/Y (OAI22xp33_ASAP7_75t_R)          30.47     25.07     252.59 r
+  u_o32_preload/n351 (net)                      1                   0.00     252.59 r
+  u_o32_preload/U2147/Y (NOR2xp33_ASAP7_75t_R)           18.26     17.25     269.84 f
+  u_o32_preload/n357 (net)                      1                   0.00     269.84 f
+  u_o32_preload/U2131/Y (NAND4xp25_ASAP7_75t_R)          24.21     18.58     288.42 r
+  u_o32_preload/n398 (net)                      3                   0.00     288.42 r
+  u_o32_preload/U2126/Y (NOR2xp33_ASAP7_75t_R)           28.01     22.29     310.71 f
+  u_o32_preload/n392 (net)                      2                   0.00     310.71 f
+  u_o32_preload/U2125/Y (NAND2xp5_ASAP7_75t_R)           24.58     20.48     331.18 r
+  u_o32_preload/n406 (net)                      2                   0.00     331.18 r
+  u_o32_preload/U8889/Y (AOI21x1_ASAP7_75t_R)            31.93     21.26     352.45 f
+  u_o32_preload/n408 (net)                      5                   0.00     352.45 f
+  u_o32_preload/U71/Y (INVxp33_ASAP7_75t_R)              41.89     30.81     383.25 r
+  u_o32_preload/n404 (net)                      1                   0.00     383.25 r
+  u_o32_preload/U70/Y (OAI21x1_ASAP7_75t_SL)             56.51     32.20     415.46 f
+  u_o32_preload/n12562 (net)                   21                   0.00     415.46 f
+  u_o32_preload/U241/Y (NAND2xp33_ASAP7_75t_R)           34.18     31.24     446.69 r
+  u_o32_preload/n2465 (net)                     1                   0.00     446.69 r
+  u_o32_preload/U1847/Y (BUFx3_ASAP7_75t_R)              60.32     48.96     495.65 r
+  u_o32_preload/n34 (net)                      44                   0.00     495.65 r
+  u_o32_preload/U44/Y (NOR2xp33_ASAP7_75t_R)             33.27     30.47     526.13 f
+  u_o32_preload/n15711 (net)                    2                   0.00     526.13 f
+  u_o32_preload/U2825/Y (AOI211xp5_ASAP7_75t_L)          84.94     43.35     569.47 r
+  u_o32_preload/n15497 (net)                    3                   0.00     569.47 r
+  u_o32_preload/U331/Y (NAND2x1_ASAP7_75t_R)             59.01     46.92     616.39 f
+  u_o32_preload/n15853 (net)                    4                   0.00     616.39 f
+  u_o32_preload/U4936/Y (NOR2x1p5_ASAP7_75t_R)           72.97     51.33     667.72 r
+  u_o32_preload/n10719 (net)                   16                   0.00     667.72 r
+  u_o32_preload/U2681/Y (AND2x2_ASAP7_75t_R)             13.55     31.68     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/n339 (net)
+                                                1                   0.00     699.40 r
+  u_o32_preload/DP_OP_320J1_129_9934/U345/CON (FAx1_ASAP7_75t_R)
+                                                         39.06     16.29     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/n337 (net)
+                                                1                   0.00     715.69 f
+  u_o32_preload/DP_OP_320J1_129_9934/U345/SN (FAx1_ASAP7_75t_R)
+                                                         36.28     19.35     735.04 r
+  u_o32_preload/DP_OP_320J1_129_9934/n338 (net)
+                                                1                   0.00     735.04 r
+  u_o32_preload/U2615/Y (INVxp67_ASAP7_75t_R)            19.33     17.65     752.69 f
+  u_o32_preload/n1539 (net)                     2                   0.00     752.69 f
+  u_o32_preload/U9011/Y (NAND2xp5_ASAP7_75t_R)           17.17     13.56     766.25 r
+  u_o32_preload/n10511 (net)                    2                   0.00     766.25 r
+  u_o32_preload/U1220/Y (INVxp33_ASAP7_75t_R)            15.71     13.79     780.04 f
+  u_o32_preload/n1541 (net)                     1                   0.00     780.04 f
+  u_o32_preload/U2516/Y (AOI21xp5_ASAP7_75t_R)           32.06     21.58     801.62 r
+  u_o32_preload/n10519 (net)                    2                   0.00     801.62 r
+  u_o32_preload/U1120/Y (OAI21xp33_ASAP7_75t_R)          23.39     19.76     821.38 f
+  u_o32_preload/n6626 (net)                     2                   0.00     821.38 f
+  u_o32_preload/U486/Y (AOI21xp33_ASAP7_75t_R)           26.93     20.56     841.94 r
+  u_o32_preload/n6585 (net)                     2                   0.00     841.94 r
+  u_o32_preload/U1110/Y (OAI21xp33_ASAP7_75t_R)          24.25     19.74     861.68 f
+  u_o32_preload/n6569 (net)                     2                   0.00     861.68 f
+  u_o32_preload/U2482/Y (AOI21xp5_ASAP7_75t_R)           34.57     24.43     886.10 r
+  u_o32_preload/n6580 (net)                     2                   0.00     886.10 r
+  u_o32_preload/U2474/Y (OAI21xp5_ASAP7_75t_R)           28.72     23.56     909.67 f
+  u_o32_preload/n6608 (net)                     2                   0.00     909.67 f
+  u_o32_preload/U2470/Y (AOI21xp5_ASAP7_75t_R)           35.63     25.85     935.51 r
+  u_o32_preload/n6604 (net)                     2                   0.00     935.51 r
+  u_o32_preload/U2464/Y (OAI21xp5_ASAP7_75t_R)           28.64     23.68     959.19 f
+  u_o32_preload/n6599 (net)                     2                   0.00     959.19 f
+  u_o32_preload/U66/Y (AOI21xp5_ASAP7_75t_SL)            31.80     17.99     977.18 r
+  u_o32_preload/n6595 (net)                     2                   0.00     977.18 r
+  u_o32_preload/U9017/Y (OAI21x1_ASAP7_75t_R)            26.12     17.14     994.33 f
+  u_o32_preload/n6530 (net)                     2                   0.00     994.33 f
+  u_o32_preload/U9018/Y (AOI21x1_ASAP7_75t_R)            28.83     21.13    1015.46 r
+  u_o32_preload/n6535 (net)                     2                   0.00    1015.46 r
+  u_o32_preload/U9019/Y (OAI21x1_ASAP7_75t_R)            26.94     16.51    1031.96 f
+  u_o32_preload/n6539 (net)                     2                   0.00    1031.96 f
+  u_o32_preload/U9021/Y (AOI21x1_ASAP7_75t_R)            27.64     19.88    1051.85 r
+  u_o32_preload/n6526 (net)                     2                   0.00    1051.85 r
+  u_o32_preload/U9022/Y (OAI21x1_ASAP7_75t_R)            26.08     16.38    1068.23 f
+  u_o32_preload/n6560 (net)                     2                   0.00    1068.23 f
+  u_o32_preload/U9023/Y (AOI21x1_ASAP7_75t_R)            28.87     21.12    1089.35 r
+  u_o32_preload/n6556 (net)                     2                   0.00    1089.35 r
+  u_o32_preload/U9024/Y (OAI21x1_ASAP7_75t_R)            26.91     16.51    1105.87 f
+  u_o32_preload/n6551 (net)                     2                   0.00    1105.87 f
+  u_o32_preload/U9026/Y (AOI21x1_ASAP7_75t_R)            27.55     19.88    1125.75 r
+  u_o32_preload/n6547 (net)                     2                   0.00    1125.75 r
+  u_o32_preload/U9027/Y (OAI21x1_ASAP7_75t_R)            19.03     15.05    1140.80 f
+  u_o32_preload/n6515 (net)                     2                   0.00    1140.80 f
+  u_o32_preload/U65/Y (AOI21xp5_ASAP7_75t_SL)            33.29     18.05    1158.85 r
+  u_o32_preload/n1663 (net)                     2                   0.00    1158.85 r
+  u_o32_preload/U9028/Y (OAI21x1_ASAP7_75t_R)            21.40     16.75    1175.60 f
+  u_o32_preload/n1668 (net)                     2                   0.00    1175.60 f
+  u_o32_preload/U9029/Y (AOI21x1_ASAP7_75t_R)            25.24     19.42    1195.02 r
+  u_o32_preload/n1657 (net)                     2                   0.00    1195.02 r
+  u_o32_preload/U9030/Y (OAI21x1_ASAP7_75t_R)            19.00     14.63    1209.65 f
+  u_o32_preload/n1651 (net)                     2                   0.00    1209.65 f
+  u_o32_preload/U3497/Y (AO21x1_ASAP7_75t_R)             14.34     26.99    1236.64 f
+  u_o32_preload/n1645 (net)                     2                   0.00    1236.64 f
+  u_o32_preload/U2335/Y (AO22x1_ASAP7_75t_R)             15.88     29.83    1266.47 f
+  u_o32_preload/n1643 (net)                     2                   0.00    1266.47 f
+  u_o32_preload/U786/Y (AO22x1_ASAP7_75t_R)              15.88     30.32    1296.79 f
+  u_o32_preload/n1640 (net)                     2                   0.00    1296.79 f
+  u_o32_preload/U748/Y (AO22x1_ASAP7_75t_R)              16.38     30.65    1327.44 f
+  u_o32_preload/n1683 (net)                     2                   0.00    1327.44 f
+  u_o32_preload/U2277/Y (AOI21xp5_ASAP7_75t_R)           24.34     17.79    1345.22 r
+  u_o32_preload/n1685 (net)                     1                   0.00    1345.22 r
+  u_o32_preload/U9036/Y (XNOR2x2_ASAP7_75t_R)            23.73     47.09    1392.32 f
+  u_o32_preload/n11686 (net)                    9                   0.00    1392.32 f
+  u_o32_preload/U2240/Y (AOI21xp5_ASAP7_75t_R)           32.72     19.34    1411.66 r
+  u_o32_preload/n11967 (net)                    2                   0.00    1411.66 r
+  u_o32_preload/U7655/Y (OAI21xp33_ASAP7_75t_R)          43.79     26.41    1438.07 f
+  u_o32_preload/n12524 (net)                    3                   0.00    1438.07 f
+  u_o32_preload/U14592/Y (AOI211xp5_ASAP7_75t_R)         35.27     25.46    1463.53 r
+  u_o32_preload/n12338 (net)                    1                   0.00    1463.53 r
+  u_o32_preload/U393/Y (AOI211xp5_ASAP7_75t_R)           26.74     18.77    1482.30 f
+  u_o32_preload/n12340 (net)                    1                   0.00    1482.30 f
+  u_o32_preload/U4/Y (O2A1O1Ixp33_ASAP7_75t_R)           36.01     24.87    1507.17 r
+  u_o32_preload/preload_wdata_o[494]_BAR (net)
+                                                2                   0.00    1507.17 r
+  u_o32_preload/preload_wdata_o[494]_BAR (o32_preload_rescaler_ACC_DEPTH_P16_MAX_BK_SUB8)
+                                                                    0.00    1507.17 r
+  n278 (net)                                                        0.00    1507.17 r
+  U107/Y (INVxp67_ASAP7_75t_R)                           54.82     39.31    1546.48 f
+  preload_wdata_o[494] (net)                    1                   0.00    1546.48 f
+  preload_wdata_o[494] (out)                             54.82      0.00    1546.48 f
+  data arrival time                                                         1546.48
+
+  clock clk (rise edge)                                          2000.00    2000.00
+  clock network delay (ideal)                                       0.00    2000.00
+  clock uncertainty                                               -50.00    1950.00
+  output external delay                                          -400.00    1550.00
+  data required time                                                        1550.00
+  ------------------------------------------------------------------------------------
+  data required time                                                        1550.00
+  data arrival time                                                        -1546.48
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  3.52
+
+
+1

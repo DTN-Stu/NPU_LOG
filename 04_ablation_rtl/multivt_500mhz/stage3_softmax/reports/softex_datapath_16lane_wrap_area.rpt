@@ -1,0 +1,88 @@
+ 
+****************************************
+Report : area
+Design : softex_datapath_16lane_wrap
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 10:28:18 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Warning: Design 'softex_datapath_16lane_wrap' contains 2 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Library(s) Used:
+
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_AO_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/AO_LVT_TT.db)
+    asap7sc7p5t_OA_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_LVT_TT.db)
+    asap7sc7p5t_OA_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db)
+    asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+    asap7sc7p5t_SEQ_SLVT_TT_nldm_220123 (File: /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db)
+
+Number of ports:                         3912
+Number of nets:                        103651
+Number of cells:                        99794
+Number of combinational cells:          92949
+Number of sequential cells:              6829
+Number of macros/black boxes:               0
+Number of buf/inv:                      19348
+Number of references:                       2
+
+Combinational area:               7145.701733
+Buf/Inv area:                      872.598430
+Noncombinational area:            2588.737303
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  9734.439036
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  ---------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-     Noncombi-  Black-
+                                  Total      Total    national   national   boxes   Design
+--------------------------------  ---------  -------  ---------  ---------  ------  -------------------------------------------------------------------------------------------------------------------------------
+softex_datapath_16lane_wrap       9734.4390    100.0     0.0437     0.0000  0.0000  softex_datapath_16lane_wrap
+u_softex_datapath                 9734.3953    100.0  4388.9153  1642.9327  0.0000  softex_datapath_256_4_0_16_I_stream_i_hwpe_stream_intf_stream__DATA_WIDTH_256I_stream_o_hwpe_stream_intf_stream__DATA_WIDTH_256
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum
+                                   217.8252      2.2   159.8260    57.9992  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__7
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum
+                                   216.6588      2.2   159.4177    57.2411  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__6
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_recursion.i_sum
+                                   277.1366      2.8   207.0068    70.1298  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__11
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum
+                                   216.7025      2.2   159.4615    57.2411  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__5
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum
+                                   223.8030      2.3   166.5619    57.2411  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__4
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_recursion.i_sum
+                                   275.6349      2.8   206.2633    69.3716  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__10
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_sum
+                                   276.9034      2.8   206.7736    70.1298  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__13
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum
+                                   226.4711      2.3   169.2301    57.2411  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__3
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum
+                                   223.5989      2.3   166.3578    57.2411  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__2
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_recursion.i_sum
+                                   275.8390      2.8   206.4674    69.3716  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__9
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum
+                                   223.2781      2.3   166.0370    57.2411  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__1
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum
+                                   220.6537      2.3   163.4126    57.2411  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__0
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_recursion.i_sum
+                                   275.6349      2.8   206.2633    69.3716  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__8
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_sum
+                                   275.9702      2.8   206.5986    69.3716  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__12
+u_softex_datapath/i_vect_sum/i_add_rec/gen_recursion.i_sum
+                                   276.4368      2.8   207.0652    69.3716  0.0000  fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__14
+--------------------------------  ---------  -------  ---------  ---------  ------  -------------------------------------------------------------------------------------------------------------------------------
+Total                                                 7145.7017  2588.7373  0.0000
+
+1

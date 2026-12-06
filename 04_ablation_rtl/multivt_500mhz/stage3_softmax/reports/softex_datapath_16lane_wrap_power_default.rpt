@@ -1,0 +1,79 @@
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : softex_datapath_16lane_wrap
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 10:28:25 2026
+****************************************
+
+
+Library(s) Used:
+
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_AO_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/AO_LVT_TT.db)
+    asap7sc7p5t_OA_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_LVT_TT.db)
+    asap7sc7p5t_OA_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db)
+    asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+    asap7sc7p5t_SEQ_SLVT_TT_nldm_220123 (File: /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db)
+
+
+Operating Conditions: PVT_0P7V_25C   Library: asap7sc7p5t_AO_RVT_TT_nldm_211120
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 0.7  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ps
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1pW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+softex_datapath_16lane_wrap               0.340    4.590 8.32e+06    4.938 100.0
+  u_softex_datapath (softex_datapath_256_4_0_16_I_stream_i_hwpe_stream_intf_stream__DATA_WIDTH_256I_stream_o_hwpe_stream_intf_stream__DATA_WIDTH_256)
+                                          0.340    4.589 8.32e+06    4.938 100.0
+    i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__6)
+                                       2.53e-03 9.89e-02 1.76e+05    0.102   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__5)
+                                       2.51e-03 9.89e-02 1.75e+05    0.102   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__4)
+                                       2.53e-03 9.89e-02 1.74e+05    0.102   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__3)
+                                       2.52e-03 9.88e-02 1.75e+05    0.102   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__2)
+                                       2.53e-03 9.89e-02 1.74e+05    0.102   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__1)
+                                       2.49e-03 9.88e-02 1.93e+05    0.102   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__0)
+                                       2.52e-03 9.89e-02 1.71e+05    0.102   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_a_plus_b.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__7)
+                                       2.55e-03    0.100 1.75e+05    0.103   2.1
+    i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_b_sum/gen_recursion.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__10)
+                                       2.67e-03    0.120 2.09e+05    0.122   2.5
+    i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_a_sum/gen_recursion.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__9)
+                                       2.63e-03    0.120 2.10e+05    0.122   2.5
+    i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_b_sum/gen_recursion.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__8)
+                                       2.61e-03    0.120 2.10e+05    0.122   2.5
+    i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_a_sum/gen_recursion.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__11)
+                                       2.68e-03    0.121 2.09e+05    0.124   2.5
+    i_vect_sum/i_add_rec/gen_recursion.i_b_sum/gen_recursion.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__12)
+                                       2.44e-03    0.120 2.07e+05    0.122   2.5
+    i_vect_sum/i_add_rec/gen_recursion.i_a_sum/gen_recursion.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__13)
+                                       2.36e-03    0.121 2.11e+05    0.123   2.5
+    i_vect_sum/i_add_rec/gen_recursion.i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__14)
+                                       1.93e-03    0.119 2.15e+05    0.122   2.5
+1

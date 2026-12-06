@@ -48,7 +48,10 @@ def parse_hier_area(path: Path, inst: str) -> float:
     if not path.exists():
         return 0.0
     txt = path.read_text(errors="ignore")
-    m = re.search(rf"^\s*{re.escape(inst)}\s+([\d.]+)", txt, re.MULTILINE)
+    if inst == "u_core/u_acc":
+        m = re.search(r"^\s*u_core/(?:GEN_ACC_[A-Z_]+\.)?u_acc\s+([\d.]+)", txt, re.MULTILINE)
+    else:
+        m = re.search(rf"^\s*{re.escape(inst)}\s+([\d.]+)", txt, re.MULTILINE)
     return float(m.group(1)) if m else 0.0
 
 
@@ -67,23 +70,32 @@ def parse_qor(path: Path) -> dict:
 
 
 def parse_vt(path: Path) -> dict:
-    if not path.exists():
-        return {"rvt": 0.0, "lvt": 0.0, "slvt": 0.0}
-    txt = path.read_text(errors="ignore")
-    rvt = lvt = slvt = 0.0
-    for line in txt.splitlines():
-        m = re.search(r"(RVT|LVT|SLVT).*?\(\s*([\d.]+)%\)", line)
-        if not m:
-            m = re.search(r"(RVT|LVT|SLVT)\s+[\d.]+\s+\(\s*([\d.]+)%\)", line)
-        if m:
-            vt, pct = m.group(1), float(m.group(2))
-            if vt == "RVT":
-                rvt += pct
-            elif vt == "LVT":
-                lvt += pct
-            elif vt == "SLVT":
-                slvt += pct
-    return {"rvt": rvt, "lvt": lvt, "slvt": slvt}
+    if path.exists():
+        txt = path.read_text(errors="ignore")
+        rvt = lvt = slvt = 0.0
+        for line in txt.splitlines():
+            if line.strip().startswith("Total") and (rvt > 0.0 or lvt > 0.0 or slvt > 0.0):
+                break
+            m = re.match(r"^\s*(RVT|LVT|SLVT)\s+[\d.]+\s+\(\s*([\d.]+)%\)", line)
+            if m:
+                vt, pct = m.group(1), float(m.group(2))
+                if vt == "RVT":
+                    rvt += pct
+                elif vt == "LVT":
+                    lvt += pct
+                elif vt == "SLVT":
+                    slvt += pct
+        if rvt > 0.0 or lvt > 0.0 or slvt > 0.0:
+            return {"rvt": rvt, "lvt": lvt, "slvt": slvt}
+    mix_path = path.with_name(path.name.replace("_vt.rpt", "_vt_mix.txt"))
+    if mix_path.exists():
+        mtxt = mix_path.read_text(errors="ignore")
+        mr = re.search(r"RVT=\d+\s*\(([\d.]+)%\)", mtxt)
+        ml = re.search(r"LVT=\d+\s*\(([\d.]+)%\)", mtxt)
+        ms = re.search(r"SLVT=\d+\s*\(([\d.]+)%\)", mtxt)
+        if mr and ml and ms:
+            return {"rvt": float(mr.group(1)), "lvt": float(ml.group(1)), "slvt": float(ms.group(1))}
+    return {"rvt": 0.0, "lvt": 0.0, "slvt": 0.0}
 
 
 def parse_power_mw(path: Path, top_name: str) -> dict:
@@ -161,18 +173,20 @@ def main():
         )
 
     print("\n### Stage 3: [C3] Softmax / Attention Engines (500 MHz, ASAP7 7nm Multi-Vt TT)")
-    print("| Engine | WNS (ps) | TNS (ps) | Leaf Cells | Comb (um2) | Seq (um2) | Total Area (um2) | Def Pwr (mW) | Sw/Int/Leak (mW) | RVT/LVT/SLVT (%) |")
-    print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    print("| Engine | WNS (ps) | TNS (ps) | Leaf Cells | Comb (um2) | Seq (um2) | Total Area (um2) | Def Pwr (mW) | Real SAIF Pwr (mW) | Sw/Int/Leak (mW) | RVT/LVT/SLVT (%) |")
+    print("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
     rep3 = base / "stage3_softmax" / "reports"
     for label, top in STAGE3_CONFIGS:
         ar = parse_area(rep3 / f"{top}_area.rpt")
         qor = parse_qor(rep3 / f"{top}_qor.rpt")
         vt = parse_vt(rep3 / f"{top}_vt.rpt")
         pd = parse_power_mw(rep3 / f"{top}_power_default.rpt", top)
+        pr = parse_power_mw(rep3 / f"{top}_power_saif_real.rpt", top)
+        p_use = pr if pr["total"] > 0 else pd
         print(
             f"| {label} | {qor['wns']:+.2f} | {qor['tns']:.2f} | {qor['leaf_cells']} | "
             f"{ar['comb']:.2f} | {ar['seq']:.2f} | **{ar['total']:.2f}** | "
-            f"**{pd['total']:.3f}** | {pd['sw']:.3f}/{pd['int']:.3f}/{pd['leak']:.4f} | "
+            f"{pd['total']:.3f} | **{pr['total']:.3f}** | {p_use['sw']:.3f}/{p_use['int']:.3f}/{p_use['leak']:.4f} | "
             f"{vt['rvt']:.1f}/{vt['lvt']:.1f}/{vt['slvt']:.1f} |"
         )
 

@@ -1,0 +1,519 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 10
+        -transition_time
+Design : cfg5_log8_int32_lazy_latch
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 19:39:22 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: PVT_0P7V_25C   Library: ASAP7_RVT_TT
+Wire Load Model Mode: top
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[0].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[0]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[0]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n567 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U671/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15532 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[0].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[0].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[9]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[9].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[9]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[9]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n586 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U558/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15541 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[9].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[9].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[8]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[8].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[8]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[8]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n584 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U560/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15540 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[8].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[8].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[7]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[7].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[7]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[7]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n582 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U563/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15539 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[7].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[7].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[6]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[6].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[6]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[6]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n580 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U564/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15538 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[6].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[6].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[5]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[5].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[5]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[5]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n578 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U566/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15537 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[5].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[5].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[4]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[4].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[4]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[4]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n576 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U568/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15536 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[4].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[4].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[3]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[3].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[3]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[3]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n574 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U569/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15535 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[3].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[3].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[2]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[2].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[2]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[2]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n572 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U683/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15534 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[2].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[2].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+  Startpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[1]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[1].bit_gen.u_dlatch/u_dhl
+            (positive level-sensitive latch clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Point                                       Fanout     Trans      Incr       Path
+  ------------------------------------------------------------------------------------
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[1]/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                                                          0.00      0.00 #     0.00 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.wdata_q_reg[1]/QN (DFFASRHQNx1_ASAP7_75t_R)
+                                                         29.36     57.81      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n570 (net)     2                   0.00      57.81 f
+  u_core/GEN_ACC_LATCH_GRP.u_acc/U687/Y (INVx2_ASAP7_75t_L)
+                                                         38.47     25.27      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/n15533 (net)
+                                               16                   0.00      83.08 r
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[1].bit_gen.u_dlatch/u_dhl/D (DHLx1_ASAP7_75t_R)
+                                                         38.47      0.00      83.08 r
+  data arrival time                                                           83.08
+
+  clock clk (rise edge)                                             0.00       0.00
+  clock network delay (ideal)                                       0.00       0.00
+  clock uncertainty                                               -50.00     -50.00
+  u_core/GEN_ACC_LATCH_GRP.u_acc/gen_latch_storage.col_gen[0].icg_gen[0].row_gen[1].bit_gen.u_dlatch/u_dhl/CLK (DHLx1_ASAP7_75t_R)
+                                                                    0.00     -50.00 r
+  time borrowed from endpoint                                     133.08      83.08
+  data required time                                                          83.08
+  ------------------------------------------------------------------------------------
+  data required time                                                          83.08
+  data arrival time                                                          -83.08
+  ------------------------------------------------------------------------------------
+  slack (MET)                                                                  0.00
+
+  Time Borrowing Information
+  ------------------------------------------------------------------------
+  user max_time_borrow                                            500.00   
+  ------------------------------------------------------------------------
+  max time borrow                                                 500.00   
+  ------------------------------------------------------------------------
+  actual time borrow                                              133.08   
+  clock uncertainty                                               -50.00   
+  ------------------------------------------------------------------------
+  time given to startpoint                                         83.08   
+  ------------------------------------------------------------------------
+
+
+1

@@ -1,0 +1,60 @@
+ 
+****************************************
+Report : area
+Design : log8llm_c3_attn_engine
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 09:57:20 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Warning: Design 'log8llm_c3_attn_engine' contains 3 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Library(s) Used:
+
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_AO_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/AO_LVT_TT.db)
+    asap7sc7p5t_OA_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_LVT_TT.db)
+    asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db)
+    asap7sc7p5t_AO_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/AO_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db)
+    asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db)
+    asap7sc7p5t_OA_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_SLVT_TT.db)
+
+Number of ports:                         3059
+Number of nets:                         36084
+Number of cells:                        33419
+Number of combinational cells:          29752
+Number of sequential cells:              3664
+Number of macros/black boxes:               0
+Number of buf/inv:                       5739
+Number of references:                      10
+
+Combinational area:               2200.559397
+Buf/Inv area:                      265.851722
+Noncombinational area:            1388.949111
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  3589.508508
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  ---------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-     Noncombi-  Black-
+                                  Total      Total    national   national   boxes   Design
+--------------------------------  ---------  -------  ---------  ---------  ------  -----------------------------------------------------------
+log8llm_c3_attn_engine            3589.5085    100.0    10.9350     8.3398  0.0000  log8llm_c3_attn_engine
+u_exp_free_softmax                1180.3093     32.9   725.4133   454.8960  0.0000  softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16
+u_l_accum                          492.8040     13.7   290.7544   202.0496  0.0000  l_accumulator_SCORE_FRAC16_NUM_QUERIES16
+u_o32_preload                     1897.1204     52.9  1173.4567   723.6637  0.0000  o32_preload_rescaler_ACC_DEPTH_P16_MAX_BK_SUB8
+--------------------------------  ---------  -------  ---------  ---------  ------  -----------------------------------------------------------
+Total                                                 2200.5594  1388.9491  0.0000
+
+1

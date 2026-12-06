@@ -1,0 +1,48 @@
+ 
+****************************************
+Report : area
+Design : cfg4_log8_int32_lazy_ff
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 12:02:22 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Library(s) Used:
+
+    ASAP7_RVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db)
+    ASAP7_LVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db)
+    ASAP7_SLVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db)
+
+Number of ports:                         4571
+Number of nets:                         86541
+Number of cells:                        82235
+Number of combinational cells:          73092
+Number of sequential cells:              9141
+Number of macros/black boxes:               0
+Number of buf/inv:                      11854
+Number of references:                       2
+
+Combinational area:               5707.647173
+Buf/Inv area:                      543.411186
+Noncombinational area:            2729.871628
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  8437.518801
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  ---------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-     Noncombi-  Black-
+                                  Total      Total    national   national   boxes   Design
+--------------------------------  ---------  -------  ---------  ---------  ------  ----------------------------------
+cfg4_log8_int32_lazy_ff           8437.5188    100.0     8.2231     0.0000  0.0000  cfg4_log8_int32_lazy_ff
+u_core                            8429.2957     99.9  4409.5752   262.7024  0.0000  log8_int32_lazy_core_16_16_72_16_1
+u_core/GEN_ACC_FF.u_acc           3757.0181     44.5  1289.8489  2467.1692  0.0000  latch_array_16_512_1_0
+--------------------------------  ---------  -------  ---------  ---------  ------  ----------------------------------
+Total                                                 5707.6472  2729.8716  0.0000
+
+1

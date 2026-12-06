@@ -1,0 +1,143 @@
+
+Warning:  Site Information is not available ... Have you run install_site?
+
+
+                           Design Compiler Graphical 
+                                 DC Ultra (TM)
+                                  DFTMAX (TM)
+                              Power Compiler (TM)
+                                 DesignWare (R)
+                                 DC Expert (TM)
+                               Design Vision (TM)
+                               HDL Compiler (TM)
+                               VHDL Compiler (TM)
+                                  DFT Compiler
+                               Design Compiler(R)
+
+               Version O-2018.06-SP1 for linux64 - Jul 19, 2018 
+
+                    Copyright (c) 1988 - 2018 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+Initializing...
+# =============================================================================
+# read_saif_multivt.tcl - Read gate-level SAIF into DC (ASAP7 Multi-Vt)
+# Usage: dc_shell -f read_saif_multivt.tcl -x "set DESIGN_NAME cfg5_log8_int32_lazy_latch; set STIM_TAG real"
+# =============================================================================
+if {![info exists DESIGN_NAME]} { set DESIGN_NAME "cfg5_log8_int32_lazy_latch" }
+if {![info exists STIM_TAG]}    { set STIM_TAG "real" }
+set BASE_DIR   [file normalize [file dirname [info script]]]
+/home/ICer/multivt_500mhz
+set REPORT_DIR [file join $BASE_DIR reports]
+/home/ICer/multivt_500mhz/reports
+set OUTPUT_DIR [file join $BASE_DIR output]
+/home/ICer/multivt_500mhz/output
+set SIM_DIR    [file join $BASE_DIR sim]
+/home/ICer/multivt_500mhz/sim
+set DB_MERGED "/home/ICer/asap7_multivt/merged"
+/home/ICer/asap7_multivt/merged
+set DB_ASAP7  "/home/ICer/vsq_syn/syn/libs/db/asap7"
+/home/ICer/vsq_syn/syn/libs/db/asap7
+set DB_MVT    "/home/ICer/asap7_multivt/db"
+/home/ICer/asap7_multivt/db
+set MERGED_DBS [list     [file join $DB_MERGED ASAP7_RVT_TT.db]     [file join $DB_MERGED ASAP7_LVT_TT.db]     [file join $DB_MERGED ASAP7_SLVT_TT.db]]
+/home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db
+set SPLIT_DBS [list     [file join $DB_ASAP7 AO_RVT_TT.db]     [file join $DB_ASAP7 OA_RVT_TT.db]     [file join $DB_ASAP7 SIMPLE_RVT_TT.db]     [file join $DB_ASAP7 INVBUF_RVT_TT.db]     [file join $DB_ASAP7 SEQ_RVT_TT.db]     [file join $DB_MVT   AO_LVT_TT.db]     [file join $DB_MVT   OA_LVT_TT.db]     [file join $DB_MVT   SIMPLE_LVT_TT.db]     [file join $DB_MVT   INVBUF_LVT_TT.db]     [file join $DB_MVT   SEQ_LVT_TT.db]     [file join $DB_MVT   AO_SLVT_TT.db]     [file join $DB_MVT   OA_SLVT_TT.db]     [file join $DB_MVT   SIMPLE_SLVT_TT.db]     [file join $DB_MVT   INVBUF_SLVT_TT.db]     [file join $DB_MVT   SEQ_SLVT_TT.db]]
+/home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db /home/ICer/asap7_multivt/db/AO_LVT_TT.db /home/ICer/asap7_multivt/db/OA_LVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db /home/ICer/asap7_multivt/db/SEQ_LVT_TT.db /home/ICer/asap7_multivt/db/AO_SLVT_TT.db /home/ICer/asap7_multivt/db/OA_SLVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db
+set_app_var search_path    [concat [list $DB_MERGED $DB_ASAP7 $DB_MVT] [get_app_var search_path]]
+/home/ICer/asap7_multivt/merged /home/ICer/vsq_syn/syn/libs/db/asap7 /home/ICer/asap7_multivt/db . /EDA/Synopsys/syn_v201806/libraries/syn /EDA/Synopsys/syn_v201806/minpower/syn /EDA/Synopsys/syn_v201806/dw/syn_ver /EDA/Synopsys/syn_v201806/dw/sim_ver
+set_app_var target_library $MERGED_DBS
+/home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db
+set_app_var link_library   [concat [list "*"] $MERGED_DBS $SPLIT_DBS]
+* /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db /home/ICer/asap7_multivt/db/AO_LVT_TT.db /home/ICer/asap7_multivt/db/OA_LVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db /home/ICer/asap7_multivt/db/SEQ_LVT_TT.db /home/ICer/asap7_multivt/db/AO_SLVT_TT.db /home/ICer/asap7_multivt/db/OA_SLVT_TT.db /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db
+read_ddc [file join $OUTPUT_DIR ${DESIGN_NAME}.ddc]
+Loading db file '/home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db'
+Loading db file '/home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/AO_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/OA_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SEQ_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/AO_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/OA_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db'
+Loading db file '/EDA/Synopsys/syn_v201806/libraries/syn/gtech.db'
+Loading db file '/EDA/Synopsys/syn_v201806/libraries/syn/standard.sldb'
+  Loading link library 'ASAP7_RVT_TT'
+  Loading link library 'ASAP7_LVT_TT'
+  Loading link library 'ASAP7_SLVT_TT'
+  Loading link library 'asap7sc7p5t_AO_RVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_OA_RVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_INVBUF_RVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_SEQ_RVT_TT_nldm_220123'
+  Loading link library 'asap7sc7p5t_AO_LVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_OA_LVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_INVBUF_LVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_SEQ_LVT_TT_nldm_220123'
+  Loading link library 'asap7sc7p5t_AO_SLVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_OA_SLVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120'
+  Loading link library 'asap7sc7p5t_SEQ_SLVT_TT_nldm_220123'
+  Loading link library 'gtech'
+Reading ddc file '/home/ICer/multivt_500mhz/output/cfg_fp8_e4m3_fp32_ff.ddc'.
+Information: Checking out the license 'DesignWare'. (SEC-104)
+Loaded 2 designs.
+Current design is 'cfg_fp8_e4m3_fp32_ff'.
+cfg_fp8_e4m3_fp32_ff latch_array_16_512_1_0
+current_design $DESIGN_NAME
+Current design is 'cfg_fp8_e4m3_fp32_ff'.
+{cfg_fp8_e4m3_fp32_ff}
+if {[link] == 0} {
+    puts "ERROR: Link failed in read_saif for $DESIGN_NAME!"
+    exit 1
+}
+
+  Linking design 'cfg_fp8_e4m3_fp32_ff'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (2 designs)               /home/ICer/multivt_500mhz/output/cfg_fp8_e4m3_fp32_ff.ddc, etc
+  ASAP7_RVT_TT (library)      /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db
+  ASAP7_LVT_TT (library)      /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db
+  ASAP7_SLVT_TT (library)     /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db
+  asap7sc7p5t_AO_RVT_TT_nldm_211120 (library) /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db
+  asap7sc7p5t_OA_RVT_TT_nldm_211120 (library) /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db
+  asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (library) /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db
+  asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (library) /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db
+  asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (library) /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db
+  asap7sc7p5t_AO_LVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/AO_LVT_TT.db
+  asap7sc7p5t_OA_LVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/OA_LVT_TT.db
+  asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db
+  asap7sc7p5t_INVBUF_LVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db
+  asap7sc7p5t_SEQ_LVT_TT_nldm_220123 (library) /home/ICer/asap7_multivt/db/SEQ_LVT_TT.db
+  asap7sc7p5t_AO_SLVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/AO_SLVT_TT.db
+  asap7sc7p5t_OA_SLVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/OA_SLVT_TT.db
+  asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db
+  asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (library) /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db
+  asap7sc7p5t_SEQ_SLVT_TT_nldm_220123 (library) /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db
+
+read_saif -input [file join $SIM_DIR ${DESIGN_NAME}_${STIM_TAG}.saif] -instance_name "tb_ablation_saif/dut"
+Warning: There are 10 objects not found during annotation. (PWR-452)
+1
+redirect [file join $REPORT_DIR ${DESIGN_NAME}_power_saif_${STIM_TAG}.rpt] { report_power -hierarchy }
+puts "INFO: $DESIGN_NAME SAIF ($STIM_TAG) power report written."
+INFO: cfg_fp8_e4m3_fp32_ff SAIF (uniform) power report written.
+exit
+
+Memory usage for main task 691 Mbytes.
+Memory usage for this session 691 Mbytes.
+CPU usage for this session 18 seconds ( 0.01 hours ).
+
+Thank you...

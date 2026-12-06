@@ -1,0 +1,41 @@
+Information: Updating design information... (UID-85)
+Warning: Design 'cfg_fp16_fp32_ff' contains 2 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : cfg_fp16_fp32_ff
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 13:37:28 2026
+****************************************
+
+
+Library(s) Used:
+
+    ASAP7_LVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db)
+    ASAP7_RVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db)
+    ASAP7_SLVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db)
+
+
+Operating Conditions: PVT_0P7V_25C   Library: ASAP7_RVT_TT
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 0.7  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ps
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1pW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+cfg_fp16_fp32_ff                         16.679   12.315 2.35e+08   29.230 100.0
+  u_ff_acc (latch_array_16_512_1_0)       0.638    1.447 1.92e+07    2.104   7.2
+1

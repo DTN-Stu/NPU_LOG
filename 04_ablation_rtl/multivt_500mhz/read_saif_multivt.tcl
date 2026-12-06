@@ -10,9 +10,14 @@ set REPORT_DIR [file join $BASE_DIR reports]
 set OUTPUT_DIR [file join $BASE_DIR output]
 set SIM_DIR    [file join $BASE_DIR sim]
 
-set DB_ASAP7 "/home/ICer/vsq_syn/syn/libs/db/asap7"
-set DB_MVT   "/home/ICer/asap7_multivt/db"
-set CELL_DBS [list \
+set DB_MERGED "/home/ICer/asap7_multivt/merged"
+set DB_ASAP7  "/home/ICer/vsq_syn/syn/libs/db/asap7"
+set DB_MVT    "/home/ICer/asap7_multivt/db"
+set MERGED_DBS [list \
+    [file join $DB_MERGED ASAP7_RVT_TT.db] \
+    [file join $DB_MERGED ASAP7_LVT_TT.db] \
+    [file join $DB_MERGED ASAP7_SLVT_TT.db]]
+set SPLIT_DBS [list \
     [file join $DB_ASAP7 AO_RVT_TT.db] \
     [file join $DB_ASAP7 OA_RVT_TT.db] \
     [file join $DB_ASAP7 SIMPLE_RVT_TT.db] \
@@ -29,9 +34,9 @@ set CELL_DBS [list \
     [file join $DB_MVT   INVBUF_SLVT_TT.db] \
     [file join $DB_MVT   SEQ_SLVT_TT.db]]
 
-set_app_var search_path    [concat [list $DB_ASAP7 $DB_MVT] [get_app_var search_path]]
-set_app_var target_library $CELL_DBS
-set_app_var link_library   [concat [list "*"] $CELL_DBS]
+set_app_var search_path    [concat [list $DB_MERGED $DB_ASAP7 $DB_MVT] [get_app_var search_path]]
+set_app_var target_library $MERGED_DBS
+set_app_var link_library   [concat [list "*"] $MERGED_DBS $SPLIT_DBS]
 
 read_ddc [file join $OUTPUT_DIR ${DESIGN_NAME}.ddc]
 current_design $DESIGN_NAME

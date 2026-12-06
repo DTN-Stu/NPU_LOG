@@ -71,12 +71,15 @@ run_one_config() {
     echo "=== DONE: $TOP ==="
 }
 
-run_one_config "cfg1_mxfp4_g16_fp32_ff"     "DUT_CFG1" "mxfp4"
-run_one_config "cfg2_nvfp4_fp32_ff"         "DUT_CFG2" "nvfp4"
-run_one_config "cfg6_log8_fp32_ff"          "DUT_CFG6" "log8"
-run_one_config "cfg4_log8_int32_lazy_ff"    "DUT_CFG4" "log8"
-run_one_config "cfg5_log8_int32_lazy_latch" "DUT_CFG5" "log8"
-run_one_config "cfg_fp8_e4m3_fp32_ff"       "DUT_FP8"  "fp8"
-run_one_config "cfg_fp16_fp32_ff"           "DUT_FP16" "fp16"
-
-echo "STAGE1_ALL_DONE"
+if [ $# -ge 3 ]; then
+    run_one_config "$1" "$2" "$3"
+else
+    run_one_config "cfg5_log8_int32_lazy_latch" "DUT_CFG5" "log8"
+    run_one_config "cfg4_log8_int32_lazy_ff"    "DUT_CFG4" "log8"
+    run_one_config "cfg6_log8_fp32_ff"          "DUT_CFG6" "log8"
+    run_one_config "cfg1_mxfp4_g16_fp32_ff"     "DUT_CFG1" "mxfp4"
+    run_one_config "cfg2_nvfp4_fp32_ff"         "DUT_CFG2" "nvfp4"
+    run_one_config "cfg_fp8_e4m3_fp32_ff"       "DUT_FP8"  "fp8"
+    run_one_config "cfg_fp16_fp32_ff"           "DUT_FP16" "fp16"
+    echo "STAGE1_ALL_DONE"
+fi

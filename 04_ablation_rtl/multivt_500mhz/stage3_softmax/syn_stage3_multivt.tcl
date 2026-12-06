@@ -97,28 +97,35 @@ if {[link] == 0} {
     exit 1
 }
 
-# Apply unified 500 MHz constraints (both wrappers expose clk and rst_n; adapt reset_n -> rst_n)
-create_clock -name clk -period $PERIOD_PS [get_ports clk]
+# Apply unified 500 MHz constraints (both wrappers expose clk and rst_n)
+create_clock -name clk -period $PERIOD_PS -waveform [list 0.0 [expr {$PERIOD_PS * 0.5}]] [get_ports clk]
 set_clock_uncertainty 50.0 [get_clocks clk]
-set_clock_gating_check -setup 50.0 -hold 50.0 [current_design]
-set_max_time_borrow 500.0 [all_clocks]
 
 set rst_port [get_ports -quiet {rst_n reset_n}]
 set in_ports [remove_from_collection [all_inputs] [add_to_collection [get_ports clk] $rst_port]]
 set_input_transition 50.0 $in_ports
-set_driving_cell -lib_cell NAND2x1_ASAP7_75t_R -pin Y $in_ports
+set_driving_cell -lib_cell BUFx4_ASAP7_75t_R -pin Y $in_ports
 
 set_input_delay  -clock clk -max 400.0 $in_ports
 set_input_delay  -clock clk -min 0.0   $in_ports
 set_output_delay -clock clk -max 400.0 [all_outputs]
 set_output_delay -clock clk -min 0.0   [all_outputs]
-set_load 0.02 [all_outputs]
+set_load -pin_load 5.0 [all_outputs]
+set_max_transition 100.0 [current_design]
+set_max_fanout 48 [current_design]
 if {[sizeof_collection $rst_port] > 0} {
     set_false_path -from $rst_port
 }
-set_max_area 0
 
-compile_ultra -no_autoungroup
+if {$DESIGN_NAME eq "log8llm_c3_attn_engine"} {
+    set keep_cells [get_cells -quiet {u_exp_free_softmax u_o32_preload u_l_accum}]
+} else {
+    set keep_cells [get_cells -quiet {u_softex_datapath}]
+}
+if {[sizeof_collection $keep_cells] > 0} {
+    set_ungroup $keep_cells false
+}
+compile_ultra
 
 redirect [file join $REPORT_DIR ${DESIGN_NAME}_area.rpt]         { report_area -hierarchy }
 redirect [file join $REPORT_DIR ${DESIGN_NAME}_power_default.rpt] { report_power -hierarchy }

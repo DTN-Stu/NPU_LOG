@@ -1,0 +1,11 @@
+Notice: timing checks disabled with +notimingcheck at compile-time
+Chronologic VCS simulator copyright 1991-2018
+Contains Synopsys proprietary information.
+Compiler version O-2018.09-SP2_Full64; Runtime version O-2018.09-SP2_Full64;  Dec  5 10:51 2026
+[tb_stage3_saif:SOFTEX] Completed 64 rows, out_beats=1024, capture_cycles=6773.
+$finish called from file "../tb_stage3_saif.sv", line 337.
+$finish at simulation time              1424500
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 14245000 ps
+CPU Time:     58.840 seconds;       Data structure size:  12.8Mb
+Sat Dec  5 10:52:19 2026

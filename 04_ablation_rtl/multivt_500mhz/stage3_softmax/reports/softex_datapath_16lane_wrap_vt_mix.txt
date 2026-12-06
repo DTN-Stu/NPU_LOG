@@ -1,0 +1,1 @@
+softex_datapath_16lane_wrap: total=99778 RVT=99196 (99.42%) LVT=558 (0.56%) SLVT=24 (0.02%)

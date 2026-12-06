@@ -54,7 +54,6 @@ module log8_int32_lazy_core #(
     // -------------------------------------------------------------------------
     logic [TOTAL_W-1:0]                      wdata, rdata1, rdata2;
     logic [ACC_DEPTH_P-1:0]                  slot_cleared;
-    logic [ACC_DEPTH_P-1:0][NUM_LANES_P-1:0] lane_cleared;
     logic [ACC_DEPTH_P-1:0][NUM_LANES_P-1:0] hi_is_sext;
     logic [NUM_LANES_P-1:0]                  wr_is_sext;
     logic [NUM_ICG_P-1:0]                    wen_grp;
@@ -104,7 +103,7 @@ module log8_int32_lazy_core #(
                 wire [15:0] r1_hi = hi_is_sext[lane_acc_idx_q1][i]
                                     ? {16{r1_lo[15]}}
                                     : rdata1[i*32 + 16 +: 16];
-                assign acc_old = lane_cleared[lane_acc_idx_q1][i]
+                assign acc_old = slot_cleared[lane_acc_idx_q1]
                                  ? 32'sd0
                                  : signed'({r1_hi, r1_lo});
             end
@@ -146,8 +145,8 @@ module log8_int32_lazy_core #(
                 .rdata2  (rdata2)
             );
         end else begin : GEN_ACC_LATCH_GRP
-            wire port_a_ren1 = |(lane_valid_q1 & ~lane_cleared[lane_acc_idx_q1]);
-            wire port_b_ren2 = tile_drain_req & ~(&lane_cleared[tile_drain_acc_idx]);
+            wire port_a_ren1 = any_lane_valid_q1 & ~slot_cleared[lane_acc_idx_q1];
+            wire port_b_ren2 = tile_drain_req    & ~slot_cleared[tile_drain_acc_idx];
 
             latch_array_grp #(
                 .DEPTH     (ACC_DEPTH_P),
@@ -180,7 +179,7 @@ module log8_int32_lazy_core #(
         for (int l = 0; l < NUM_LANES_P; l++) begin
             if (lane_valid_q1[l] && (tile_drain_acc_idx == lane_acc_idx_q1)) begin
                 drain_word_comb[l*32 +: 32] = wdata[l*32 +: 32];
-            end else if (ACC_USE_FF ? slot_cleared[tile_drain_acc_idx] : lane_cleared[tile_drain_acc_idx][l]) begin
+            end else if (slot_cleared[tile_drain_acc_idx]) begin
                 drain_word_comb[l*32 +: 32] = 32'd0;
             end else if (ACC_USE_FF) begin
                 drain_word_comb[l*32 +: 32] = rdata2[l*32 +: 32];
@@ -212,7 +211,6 @@ module log8_int32_lazy_core #(
     always_ff @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
             slot_cleared <= {ACC_DEPTH_P{1'b1}};
-            lane_cleared <= '1;
             hi_is_sext   <= '1;
             out_fp16_vec <= '0;
             out_valid    <= 1'b0;
@@ -221,14 +219,12 @@ module log8_int32_lazy_core #(
                 slot_cleared[lane_acc_idx_q1] <= 1'b0;
                 for (int l = 0; l < NUM_LANES_P; l++) begin
                     if (lane_valid_q1[l]) begin
-                        lane_cleared[lane_acc_idx_q1][l] <= 1'b0;
                         hi_is_sext[lane_acc_idx_q1][l]   <= wr_is_sext[l];
                     end
                 end
             end
             if (tile_drain_req && tile_clear_on_drain) begin
                 slot_cleared[tile_drain_acc_idx] <= 1'b1;
-                lane_cleared[tile_drain_acc_idx] <= '1;
                 hi_is_sext[tile_drain_acc_idx]   <= '1;
             end
 

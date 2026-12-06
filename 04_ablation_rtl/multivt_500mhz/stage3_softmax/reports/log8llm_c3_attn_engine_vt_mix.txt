@@ -1,0 +1,1 @@
+log8llm_c3_attn_engine: total=33416 RVT=33348 (99.80%) LVT=56 (0.17%) SLVT=12 (0.04%)

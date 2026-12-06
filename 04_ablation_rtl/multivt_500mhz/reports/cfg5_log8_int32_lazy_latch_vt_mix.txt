@@ -1,0 +1,1 @@
+cfg5_log8_int32_lazy_latch: total=87091 RVT=86030 (98.78%) LVT=896 (1.03%) SLVT=165 (0.19%)

@@ -1,0 +1,82 @@
+Information: Updating design information... (UID-85)
+Warning: Design 'softex_datapath_16lane_wrap' contains 2 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : softex_datapath_16lane_wrap
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 10:52:49 2026
+****************************************
+
+
+Library(s) Used:
+
+    asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_LVT_TT.db)
+    asap7sc7p5t_AO_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/AO_RVT_TT.db)
+    asap7sc7p5t_OA_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/OA_RVT_TT.db)
+    asap7sc7p5t_INVBUF_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/INVBUF_RVT_TT.db)
+    asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SIMPLE_RVT_TT.db)
+    asap7sc7p5t_AO_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/AO_LVT_TT.db)
+    asap7sc7p5t_OA_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_LVT_TT.db)
+    asap7sc7p5t_OA_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/OA_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_LVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_LVT_TT.db)
+    asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/SIMPLE_SLVT_TT.db)
+    asap7sc7p5t_INVBUF_SLVT_TT_nldm_211120 (File: /home/ICer/asap7_multivt/db/INVBUF_SLVT_TT.db)
+    asap7sc7p5t_SEQ_RVT_TT_nldm_220123 (File: /home/ICer/vsq_syn/syn/libs/db/asap7/SEQ_RVT_TT.db)
+    asap7sc7p5t_SEQ_SLVT_TT_nldm_220123 (File: /home/ICer/asap7_multivt/db/SEQ_SLVT_TT.db)
+
+
+Operating Conditions: PVT_0P7V_25C   Library: asap7sc7p5t_AO_RVT_TT_nldm_211120
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 0.7  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ps
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1pW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+softex_datapath_16lane_wrap               1.140    5.086 8.58e+06    6.235 100.0
+  u_softex_datapath (softex_datapath_256_4_0_16_I_stream_i_hwpe_stream_intf_stream__DATA_WIDTH_256I_stream_o_hwpe_stream_intf_stream__DATA_WIDTH_256)
+                                          1.140    5.086 8.58e+06    6.235 100.0
+    i_vect_sum_i_add_rec_gen_recursion_i_a_sum_gen_recursion_i_a_sum_gen_recursion_i_b_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__6)
+                                       6.31e-03    0.101 1.76e+05    0.108   1.7
+    i_vect_sum_i_add_rec_gen_recursion_i_a_sum_gen_recursion_i_b_sum_gen_recursion_i_a_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__5)
+                                       6.57e-03    0.101 1.77e+05    0.108   1.7
+    i_vect_sum_i_add_rec_gen_recursion_i_a_sum_gen_recursion_i_b_sum_gen_recursion_i_b_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__4)
+                                       6.17e-03    0.101 1.76e+05    0.107   1.7
+    i_vect_sum_i_add_rec_gen_recursion_i_b_sum_gen_recursion_i_a_sum_gen_recursion_i_a_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__3)
+                                       6.92e-03    0.101 1.77e+05    0.109   1.7
+    i_vect_sum_i_add_rec_gen_recursion_i_b_sum_gen_recursion_i_a_sum_gen_recursion_i_b_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__2)
+                                       6.51e-03    0.101 1.76e+05    0.108   1.7
+    i_vect_sum_i_add_rec_gen_recursion_i_b_sum_gen_recursion_i_b_sum_gen_recursion_i_a_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__1)
+                                       6.78e-03    0.101 1.95e+05    0.108   1.7
+    i_vect_sum_i_add_rec_gen_recursion_i_b_sum_gen_recursion_i_b_sum_gen_recursion_i_b_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__0)
+                                       6.25e-03    0.101 1.73e+05    0.107   1.7
+    i_vect_sum_i_add_rec_gen_recursion_i_a_sum_gen_recursion_i_a_sum_gen_recursion_i_a_sum_gen_a_plus_b_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__7)
+                                       7.11e-03    0.103 1.77e+05    0.110   1.8
+    i_vect_sum_i_add_rec_gen_recursion_i_a_sum_gen_recursion_i_b_sum_gen_recursion_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__10)
+                                       7.64e-03    0.122 2.12e+05    0.130   2.1
+    i_vect_sum_i_add_rec_gen_recursion_i_b_sum_gen_recursion_i_a_sum_gen_recursion_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__9)
+                                       7.38e-03    0.122 2.12e+05    0.130   2.1
+    i_vect_sum_i_add_rec_gen_recursion_i_b_sum_gen_recursion_i_b_sum_gen_recursion_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__8)
+                                       6.99e-03    0.122 2.13e+05    0.129   2.1
+    i_vect_sum_i_add_rec_gen_recursion_i_a_sum_gen_recursion_i_a_sum_gen_recursion_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__11)
+                                       8.00e-03    0.124 2.13e+05    0.132   2.1
+    i_vect_sum_i_add_rec_gen_recursion_i_b_sum_gen_recursion_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__12)
+                                       7.47e-03    0.123 2.11e+05    0.130   2.1
+    i_vect_sum_i_add_rec_gen_recursion_i_a_sum_gen_recursion_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__13)
+                                       8.18e-03    0.125 2.15e+05    0.133   2.1
+    i_vect_sum_i_add_rec_gen_recursion_i_sum (fpnew_fma_0_00000002_3__logic_Z_1yB___logic_Z_1yB__14)
+                                       8.25e-03    0.123 2.21e+05    0.131   2.1
+1

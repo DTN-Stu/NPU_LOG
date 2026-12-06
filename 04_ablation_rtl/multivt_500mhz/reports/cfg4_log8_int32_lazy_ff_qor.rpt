@@ -1,0 +1,83 @@
+ 
+****************************************
+Report : qor
+Design : cfg4_log8_int32_lazy_ff
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 12:02:29 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:              53.00
+  Critical Path Length:       1522.25
+  Critical Path Slack:           0.01
+  Critical Path Clk Period:   2000.00
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:        -58.51
+  Total Hold Violation:      -3904.80
+  No. of Hold Violations:      150.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:          2
+  Hierarchical Port Count:       3062
+  Leaf Cell Count:              82233
+  Buf/Inv Cell Count:           11854
+  Buf Cell Count:                 582
+  Inv Cell Count:               11272
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:     73092
+  Sequential Cell Count:         9141
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:     5707.647173
+  Noncombinational Area:  2729.871628
+  Buf/Inv Area:            543.411186
+  Total Buffer Area:            43.36
+  Total Inverter Area:         500.05
+  Macro/Black Box Area:      0.000000
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:              8437.518801
+  Design Area:            8437.518801
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:         83485
+  Nets With Violations:             0
+  Max Trans Violations:             0
+  Max Cap Violations:               0
+  -----------------------------------
+
+
+  Hostname: EDAServer
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                   80.41
+  Logic Optimization:                232.13
+  Mapping Optimization:              303.73
+  -----------------------------------------
+  Overall Compile Time:             1119.67
+  Overall Compile Wall Clock Time:   804.48
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+
+  Design (Hold)  WNS: 58.51  TNS: 3904.81  Number of Violating Paths: 150
+
+  --------------------------------------------------------------------
+
+
+1

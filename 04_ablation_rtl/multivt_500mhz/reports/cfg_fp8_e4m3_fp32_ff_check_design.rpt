@@ -1,0 +1,279 @@
+ 
+****************************************
+check_design summary:
+Version:     O-2018.06-SP1
+Date:        Sat Dec  5 12:39:25 2026
+****************************************
+
+                   Name                                            Total
+--------------------------------------------------------------------------------
+Inputs/Outputs                                                      1
+    Unconnected ports (LINT-28)                                     1
+
+Cells                                                             175
+    Cells do not drive (LINT-1)                                    91
+    Connected to power or ground (LINT-32)                         64
+    Nets connected to multiple pins on same cell (LINT-33)         20
+--------------------------------------------------------------------------------
+
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_77' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_79' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_81' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_83' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_85' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_87' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_89' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_91' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_93' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_95' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_97' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_99' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_101' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_103' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_105' does not drive any nets. (LINT-1)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', cell 'B_107' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_127' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_128' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_129' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_130' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_131' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_132' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_133' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_134' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_135' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_136' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_137' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_138' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_139' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_140' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_141' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_142' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_143' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_144' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_145' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_146' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_147' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_148' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_149' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_150' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_151' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_152' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_153' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_154' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_155' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_156' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_157' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_158' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_159' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_160' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_161' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_162' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_163' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_164' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_165' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_166' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_167' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_168' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_169' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_170' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_171' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_172' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_173' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_174' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_175' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_176' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_177' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_178' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_179' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_180' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_181' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_182' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_183' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_184' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_185' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_186' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_187' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_188' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_189' does not drive any nets. (LINT-1)
+Warning: In design 'fp8_e4m3_mul16', cell 'B_190' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'C3954' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'C3955' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'B_64' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'B_65' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'C3978' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'C3982' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'B_70' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'B_71' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'B_72' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'C4073' does not drive any nets. (LINT-1)
+Warning: In design 'fp32_norm_add_2in_MAG_W21_EXP_IN_W9_EXP_BIAS_OFFSET99', cell 'C4077' does not drive any nets. (LINT-1)
+Warning: In design 'latch_array_16_512_1_0', port 'reset_n' is not connected to any nets. (LINT-28)
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[0].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[1].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[2].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[3].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[4].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[5].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[6].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[7].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[8].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[9].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[10].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[11].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[12].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[13].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[14].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[8]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[7]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[6]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', a pin on submodule 'GEN_LANE[15].u_fp32_acc' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'prod_exp_i[5]' is connected to logic 0. 
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[0].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[1].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[2].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[3].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[4].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[5].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[6].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[7].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[8].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[9].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[10].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[11].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[12].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[13].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[14].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'GEN_LANE[15].u_fp32_acc'. (LINT-33)
+   Net '*Logic0*' is connected to pins 'prod_exp_i[8]', 'prod_exp_i[7]'', 'prod_exp_i[6]', 'prod_exp_i[5]'.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[3]' is connected to pins 'waddr[3]', 'raddr1[3]''.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[2]' is connected to pins 'waddr[2]', 'raddr1[2]''.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[1]' is connected to pins 'waddr[1]', 'raddr1[1]''.
+Warning: In design 'cfg_fp8_e4m3_fp32_ff', the same net is connected to more than one pin on submodule 'u_ff_acc'. (LINT-33)
+   Net 'lane_acc_idx_q1[0]' is connected to pins 'waddr[0]', 'raddr1[0]''.
+1

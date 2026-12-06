@@ -5,7 +5,7 @@
 if {![info exists DESIGN_NAME]} { set DESIGN_NAME "cfg5_log8_int32_lazy_latch" }
 if {![info exists PERIOD_PS]}   { set PERIOD_PS 2000.0 }
 
-set_host_options -max_cores 8
+set_host_options -max_cores 4
 
 set BASE_DIR   [file normalize [file dirname [info script]]]
 set RTL_DIR    [file join $BASE_DIR rtl]
@@ -19,29 +19,17 @@ file delete -force $WORK_LIB
 file mkdir $WORK_LIB
 define_design_lib WORK -path $WORK_LIB
 
-set DB_ASAP7 "/home/ICer/vsq_syn/syn/libs/db/asap7"
-set DB_MVT   "/home/ICer/asap7_multivt/db"
+set DB_MERGED "/home/ICer/asap7_multivt/merged"
 set CELL_DBS [list \
-    [file join $DB_ASAP7 AO_RVT_TT.db] \
-    [file join $DB_ASAP7 OA_RVT_TT.db] \
-    [file join $DB_ASAP7 SIMPLE_RVT_TT.db] \
-    [file join $DB_ASAP7 INVBUF_RVT_TT.db] \
-    [file join $DB_ASAP7 SEQ_RVT_TT.db] \
-    [file join $DB_MVT   AO_LVT_TT.db] \
-    [file join $DB_MVT   OA_LVT_TT.db] \
-    [file join $DB_MVT   SIMPLE_LVT_TT.db] \
-    [file join $DB_MVT   INVBUF_LVT_TT.db] \
-    [file join $DB_MVT   SEQ_LVT_TT.db] \
-    [file join $DB_MVT   AO_SLVT_TT.db] \
-    [file join $DB_MVT   OA_SLVT_TT.db] \
-    [file join $DB_MVT   SIMPLE_SLVT_TT.db] \
-    [file join $DB_MVT   INVBUF_SLVT_TT.db] \
-    [file join $DB_MVT   SEQ_SLVT_TT.db]]
+    [file join $DB_MERGED ASAP7_RVT_TT.db] \
+    [file join $DB_MERGED ASAP7_LVT_TT.db] \
+    [file join $DB_MERGED ASAP7_SLVT_TT.db]]
 
-set_app_var search_path        [concat [list $RTL_DIR $DB_ASAP7 $DB_MVT] [get_app_var search_path]]
-set_app_var synthetic_library  [list dw_foundation.sldb]
-set_app_var target_library     $CELL_DBS
-set_app_var link_library       [concat [list "*"] $CELL_DBS]
+set_app_var search_path                [concat [list $RTL_DIR $DB_MERGED] [get_app_var search_path]]
+set_app_var alib_library_analysis_path $DB_MERGED
+set_app_var synthetic_library          [list dw_foundation.sldb]
+set_app_var target_library             $CELL_DBS
+set_app_var link_library               [concat [list "*"] $CELL_DBS]
 
 set_app_var hdlin_auto_save_templates true
 set_app_var verilogout_no_tri         true
@@ -76,19 +64,18 @@ if {[link] == 0} {
 }
 
 source [file join $BASE_DIR constraints_500mhz.sdc]
-set_max_area 0
 
 redirect [file join $REPORT_DIR ${DESIGN_NAME}_check_design.rpt] { check_design }
 redirect [file join $REPORT_DIR ${DESIGN_NAME}_check_timing.rpt] { check_timing }
 
 puts "INFO: Synthesizing $DESIGN_NAME @ period=${PERIOD_PS}ps (ASAP7 Multi-Vt)"
-# Dissolve tiny leaf wrappers (4:2 compressor, 4b LUT, 1b DFF) while preserving
-# architectural boundaries (u_ff_acc, u_core, u_core/u_acc, dot_product_16, MULs).
-set leaf_ugrp [get_designs -quiet {fp4_mult_lut* compressor_4to2* dff_no_rst* dff*}]
-if {[sizeof_collection $leaf_ugrp] > 0} {
-    set_ungroup $leaf_ugrp true
+# Preserve only architectural accumulator/core boundaries queried by parse_multivt_reports.py
+set keep_cells [get_cells -hier -quiet -filter "full_name == u_ff_acc || full_name == u_core || full_name =~ u_core/*u_acc"]
+if {[sizeof_collection $keep_cells] > 0} {
+    puts "INFO: Preserving hierarchy on: [get_object_name $keep_cells]"
+    set_ungroup $keep_cells false
 }
-compile_ultra -no_autoungroup
+compile_ultra
 
 redirect [file join $REPORT_DIR ${DESIGN_NAME}_area.rpt]         { report_area -hierarchy }
 redirect [file join $REPORT_DIR ${DESIGN_NAME}_power_default.rpt] { report_power -hierarchy }

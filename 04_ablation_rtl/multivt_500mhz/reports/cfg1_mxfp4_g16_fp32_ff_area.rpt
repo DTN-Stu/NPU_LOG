@@ -1,0 +1,48 @@
+ 
+****************************************
+Report : area
+Design : cfg1_mxfp4_g16_fp32_ff
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 12:27:26 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Warning: Design 'cfg1_mxfp4_g16_fp32_ff' contains 1 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Library(s) Used:
+
+    ASAP7_RVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db)
+    ASAP7_LVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db)
+    ASAP7_SLVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db)
+
+Number of ports:                         3318
+Number of nets:                         90088
+Number of cells:                        87290
+Number of combinational cells:          77940
+Number of sequential cells:              9349
+Number of macros/black boxes:               0
+Number of buf/inv:                      13305
+Number of references:                     189
+
+Combinational area:               6146.490603
+Buf/Inv area:                      620.393586
+Noncombinational area:            2808.836907
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  8955.327510
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  ---------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-     Noncombi-  Black-
+                                  Total      Total    national   national   boxes   Design
+--------------------------------  ---------  -------  ---------  ---------  ------  ----------------------
+cfg1_mxfp4_g16_fp32_ff            8955.3275    100.0  4738.2667   341.5511  0.0000  cfg1_mxfp4_g16_fp32_ff
+u_ff_acc                          3875.5097     43.3  1408.2239  2467.2858  0.0000  latch_array_16_512_1_0
+--------------------------------  ---------  -------  ---------  ---------  ------  ----------------------
+Total                                                 6146.4906  2808.8369  0.0000
+
+1
