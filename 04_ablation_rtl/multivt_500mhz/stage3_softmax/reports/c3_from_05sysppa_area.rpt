@@ -1,0 +1,67 @@
+ 
+****************************************
+Report : area
+Design : c3_from_05sysppa_top
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 22:20:43 2026
+****************************************
+
+Information: Updating design information... (UID-85)
+Warning: Design 'c3_from_05sysppa_top' contains 2 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Library(s) Used:
+
+    ASAP7_RVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db)
+    ASAP7_LVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db)
+    ASAP7_SLVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db)
+
+Number of ports:                         3720
+Number of nets:                         32030
+Number of cells:                        28699
+Number of combinational cells:          26501
+Number of sequential cells:              2186
+Number of macros/black boxes:               0
+Number of buf/inv:                       5537
+Number of references:                       3
+
+Combinational area:               1961.578616
+Buf/Inv area:                      252.336063
+Noncombinational area:             828.668875
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  2790.247490
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  ---------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-     Noncombi-  Black-
+                                  Total      Total    national   national   boxes   Design
+--------------------------------  ---------  -------  ---------  ---------  ------  -----------------------------------------------------------
+c3_from_05sysppa_top              2790.2475    100.0     0.0000     0.0000  0.0000  c3_from_05sysppa_top
+u_exp_free_softmax                1196.3182     42.9   741.4222   454.8960  0.0000  softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16
+u_l_accum                          482.4959     17.3   183.8975   202.0496  0.0000  l_accumulator_SCORE_FRAC16_NUM_QUERIES16
+u_l_accum/u_l_rescaler              96.5488      3.5    96.5488     0.0000  0.0000  vsq_rescaler_32b_0
+u_o32_preload                     1111.4334     39.8   173.2104   171.7232  0.0000  o32_preload_rescaler_ACC_DEPTH_P16
+u_o32_preload/GEN_8LANE_RESC_0__u_rescaler
+                                    95.4844      3.4    95.4844     0.0000  0.0000  vsq_rescaler_32b_8
+u_o32_preload/GEN_8LANE_RESC_1__u_rescaler
+                                    96.1697      3.4    96.1697     0.0000  0.0000  vsq_rescaler_32b_7
+u_o32_preload/GEN_8LANE_RESC_2__u_rescaler
+                                    95.8635      3.4    95.8635     0.0000  0.0000  vsq_rescaler_32b_6
+u_o32_preload/GEN_8LANE_RESC_3__u_rescaler
+                                    95.6302      3.4    95.6302     0.0000  0.0000  vsq_rescaler_32b_5
+u_o32_preload/GEN_8LANE_RESC_4__u_rescaler
+                                    95.7760      3.4    95.7760     0.0000  0.0000  vsq_rescaler_32b_4
+u_o32_preload/GEN_8LANE_RESC_5__u_rescaler
+                                    96.0968      3.4    96.0968     0.0000  0.0000  vsq_rescaler_32b_3
+u_o32_preload/GEN_8LANE_RESC_6__u_rescaler
+                                    95.8489      3.4    95.8489     0.0000  0.0000  vsq_rescaler_32b_2
+u_o32_preload/GEN_8LANE_RESC_7__u_rescaler
+                                    95.6302      3.4    95.6302     0.0000  0.0000  vsq_rescaler_32b_1
+--------------------------------  ---------  -------  ---------  ---------  ------  -----------------------------------------------------------
+Total                                                 1961.5786   828.6689  0.0000
+
+1

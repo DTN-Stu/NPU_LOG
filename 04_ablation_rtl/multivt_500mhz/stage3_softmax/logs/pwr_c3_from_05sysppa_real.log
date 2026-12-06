@@ -1,0 +1,111 @@
+
+Warning:  Site Information is not available ... Have you run install_site?
+
+
+                           Design Compiler Graphical 
+                                 DC Ultra (TM)
+                                  DFTMAX (TM)
+                              Power Compiler (TM)
+                                 DesignWare (R)
+                                 DC Expert (TM)
+                               Design Vision (TM)
+                               HDL Compiler (TM)
+                               VHDL Compiler (TM)
+                                  DFT Compiler
+                               Design Compiler(R)
+
+               Version O-2018.06-SP1 for linux64 - Jul 19, 2018 
+
+                    Copyright (c) 1988 - 2018 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+Initializing...
+# =============================================================================
+# read_saif_05sysppa.tcl - Measure 500 MHz SAIF Power on 05_system_ppa [C3] netlist
+# =============================================================================
+set BASE_DIR   [file normalize [file dirname [info script]]]
+/home/ICer/multivt_500mhz/stage3_softmax
+set REPORT_DIR [file join $BASE_DIR reports]
+/home/ICer/multivt_500mhz/stage3_softmax/reports
+set OUTPUT_DIR [file join $BASE_DIR output]
+/home/ICer/multivt_500mhz/stage3_softmax/output
+set SIM_DIR    [file join $BASE_DIR sim]
+/home/ICer/multivt_500mhz/stage3_softmax/sim
+file mkdir $REPORT_DIR
+set DB_MERGED "/home/ICer/asap7_multivt/merged"
+/home/ICer/asap7_multivt/merged
+set CELL_DBS [list     [file join $DB_MERGED ASAP7_RVT_TT.db]     [file join $DB_MERGED ASAP7_LVT_TT.db]     [file join $DB_MERGED ASAP7_SLVT_TT.db]]
+/home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db
+set_app_var search_path    [concat [list $DB_MERGED] [get_app_var search_path]]
+/home/ICer/asap7_multivt/merged . /EDA/Synopsys/syn_v201806/libraries/syn /EDA/Synopsys/syn_v201806/minpower/syn /EDA/Synopsys/syn_v201806/dw/syn_ver /EDA/Synopsys/syn_v201806/dw/sim_ver
+set_app_var target_library $CELL_DBS
+/home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db
+set_app_var link_library   [concat [list "*"] $CELL_DBS]
+* /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db
+read_verilog [file join $OUTPUT_DIR c3_from_05sysppa_netlist.v]
+Loading db file '/home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db'
+Loading db file '/home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db'
+Loading db file '/EDA/Synopsys/syn_v201806/libraries/syn/gtech.db'
+Loading db file '/EDA/Synopsys/syn_v201806/libraries/syn/standard.sldb'
+  Loading link library 'ASAP7_RVT_TT'
+  Loading link library 'ASAP7_LVT_TT'
+  Loading link library 'ASAP7_SLVT_TT'
+  Loading link library 'gtech'
+Loading verilog file '/home/ICer/multivt_500mhz/stage3_softmax/output/c3_from_05sysppa_netlist.v'
+Detecting input file type automatically (-rtl or -netlist).
+Running DC verilog reader
+Performing 'read' command.
+Compiling source file /home/ICer/multivt_500mhz/stage3_softmax/output/c3_from_05sysppa_netlist.v
+Reading with netlist reader (equivalent to -netlist option).
+Verilog netlist reader completed successfully.
+Current design is now '/home/ICer/multivt_500mhz/stage3_softmax/output/softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16.db:softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16'
+Loaded 13 designs.
+Current design is 'softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16'.
+softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16 vsq_rescaler_32b_8 vsq_rescaler_32b_7 vsq_rescaler_32b_6 vsq_rescaler_32b_5 vsq_rescaler_32b_4 vsq_rescaler_32b_3 vsq_rescaler_32b_2 vsq_rescaler_32b_1 o32_preload_rescaler_ACC_DEPTH_P16 vsq_rescaler_32b_0 l_accumulator_SCORE_FRAC16_NUM_QUERIES16 c3_from_05sysppa_top
+current_design c3_from_05sysppa_top
+Current design is 'c3_from_05sysppa_top'.
+{c3_from_05sysppa_top}
+if {[link] == 0} {
+    puts "ERROR: Link failed for c3_from_05sysppa_top!"
+    exit 1
+}
+
+  Linking design 'c3_from_05sysppa_top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (13 designs)              /home/ICer/multivt_500mhz/stage3_softmax/output/c3_from_05sysppa_top.db, etc
+  ASAP7_RVT_TT (library)      /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db
+  ASAP7_LVT_TT (library)      /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db
+  ASAP7_SLVT_TT (library)     /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db
+
+# Match Stage 3 500 MHz operating frequency & I/O environment
+create_clock -name clk -period 2000.0 [get_ports clk]
+1
+set_clock_uncertainty 50.0 [get_clocks clk]
+1
+set in_ports [remove_from_collection [all_inputs] [get_ports clk]]
+{rst_n in_valid score_in[511] score_in[510] score_in[509] score_in[508] score_in[507] score_in[506] score_in[505] score_in[504] score_in[503] score_in[502] score_in[501] score_in[500] score_in[499] score_in[498] score_in[497] score_in[496] score_in[495] score_in[494] score_in[493] score_in[492] score_in[491] score_in[490] score_in[489] score_in[488] score_in[487] score_in[486] score_in[485] score_in[484] score_in[483] score_in[482] score_in[481] score_in[480] score_in[479] score_in[478] score_in[477] score_in[476] score_in[475] score_in[474] score_in[473] score_in[472] score_in[471] score_in[470] score_in[469] score_in[468] score_in[467] score_in[466] score_in[465] score_in[464] score_in[463] score_in[462] score_in[461] score_in[460] score_in[459] score_in[458] score_in[457] score_in[456] score_in[455] score_in[454] score_in[453] score_in[452] score_in[451] score_in[450] score_in[449] score_in[448] score_in[447] score_in[446] score_in[445] score_in[444] score_in[443] score_in[442] score_in[441] score_in[440] score_in[439] score_in[438] score_in[437] score_in[436] score_in[435] score_in[434] score_in[433] score_in[432] score_in[431] score_in[430] score_in[429] score_in[428] score_in[427] score_in[426] score_in[425] score_in[424] score_in[423] score_in[422] score_in[421] score_in[420] score_in[419] score_in[418] score_in[417] score_in[416] score_in[415] score_in[414] ...}
+set_input_transition 50.0 $in_ports
+1
+set_load -pin_load 5.0 [all_outputs]
+1
+set_false_path -from [get_ports rst_n]
+1
+read_saif -input [file join $SIM_DIR c3_from_05sysppa_real.saif] -instance_name "tb_stage3_05sysppa_saif/dut"
+Warning: There are 30 objects not found during annotation. (PWR-452)
+1
+redirect [file join $REPORT_DIR c3_from_05sysppa_area.rpt]            { report_area -hierarchy }
+redirect [file join $REPORT_DIR c3_from_05sysppa_power_saif_real.rpt] { report_power -hierarchy }
+redirect [file join $REPORT_DIR c3_from_05sysppa_vt.rpt]              { report_threshold_voltage_group }
+puts "INFO: c3_from_05sysppa_top 500MHz SAIF power report written."
+INFO: c3_from_05sysppa_top 500MHz SAIF power report written.
+exit
+
+Memory usage for main task 318 Mbytes.
+Memory usage for this session 318 Mbytes.
+CPU usage for this session 4 seconds ( 0.00 hours ).
+
+Thank you...

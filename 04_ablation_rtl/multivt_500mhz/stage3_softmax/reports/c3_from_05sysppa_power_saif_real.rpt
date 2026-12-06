@@ -1,0 +1,61 @@
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : c3_from_05sysppa_top
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 22:20:44 2026
+****************************************
+
+
+Library(s) Used:
+
+    ASAP7_RVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_RVT_TT.db)
+    ASAP7_LVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_LVT_TT.db)
+    ASAP7_SLVT_TT (File: /home/ICer/asap7_multivt/merged/ASAP7_SLVT_TT.db)
+
+
+Operating Conditions: PVT_0P7V_25C   Library: ASAP7_RVT_TT
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 0.7  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ps
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1pW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+c3_from_05sysppa_top                      0.652    1.916 3.24e+06    2.572 100.0
+  u_l_accum (l_accumulator_SCORE_FRAC16_NUM_QUERIES16)
+                                       6.89e-02    0.372 3.73e+05    0.441  17.2
+    u_l_rescaler (vsq_rescaler_32b_0)  2.96e-02 1.50e-02 7.50e+04 4.46e-02   1.7
+  u_o32_preload (o32_preload_rescaler_ACC_DEPTH_P16)
+                                          0.173    0.358 9.75e+05    0.532  20.7
+    GEN_8LANE_RESC_7__u_rescaler (vsq_rescaler_32b_1)
+                                       1.33e-02 7.54e-03 7.64e+04 2.09e-02   0.8
+    GEN_8LANE_RESC_6__u_rescaler (vsq_rescaler_32b_2)
+                                       1.33e-02 7.50e-03 7.57e+04 2.08e-02   0.8
+    GEN_8LANE_RESC_5__u_rescaler (vsq_rescaler_32b_3)
+                                       1.34e-02 7.61e-03 7.82e+04 2.10e-02   0.8
+    GEN_8LANE_RESC_4__u_rescaler (vsq_rescaler_32b_4)
+                                       1.42e-02 8.05e-03 8.07e+04 2.24e-02   0.9
+    GEN_8LANE_RESC_3__u_rescaler (vsq_rescaler_32b_5)
+                                       1.27e-02 7.20e-03 7.85e+04 2.00e-02   0.8
+    GEN_8LANE_RESC_2__u_rescaler (vsq_rescaler_32b_6)
+                                       1.42e-02 8.05e-03 8.17e+04 2.23e-02   0.9
+    GEN_8LANE_RESC_1__u_rescaler (vsq_rescaler_32b_7)
+                                       1.39e-02 7.93e-03 7.77e+04 2.20e-02   0.9
+    GEN_8LANE_RESC_0__u_rescaler (vsq_rescaler_32b_8)
+                                       1.32e-02 7.39e-03 9.70e+04 2.07e-02   0.8
+  u_exp_free_softmax (softmax_requantizer_BLOCK_SIZE16_SCORE_FRAC16_NUM_QUERIES16)
+                                          0.410    1.186 1.90e+06    1.599  62.2
+1

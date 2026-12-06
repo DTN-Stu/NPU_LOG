@@ -83,6 +83,18 @@ Reports in [stage3_softmax/reports/](file:///d:/LVThs/NPU_PRJ/NPU_LOG/04_ablatio
 - `u_l_accum` (`l_accumulator`): `492.80 µm²` (`13.7%` area), **`0.438 mW`** SAIF (`12.5%` power)
 - *Fairness note:* `log8llm_c3_attn_engine` includes full FlashAttention `O_32b` preload rescaling (`u_o32_preload` + `u_l_accum`), accounting for `66.6%` of its area and `53.5%` of its SAIF power, whereas `softex_datapath_16lane_wrap` is purely the BF16 2-pass online softmax compute datapath (without external TCDM/output rescaling) yet is still **`2.71×` larger** and consumes **`11.76×` higher energy/row**.
 
+### 3.2 `05_system_ppa` Bottom-Up `[C3]` Netlist @ 500 MHz SAIF Verification
+Extracted directly from `05_system_ppa/log8llm_bottomup/netlist_bu/u_core.v` (`c3_from_05sysppa_top`, `28,687` cells) and evaluated with VCS GLS SAIF at **500 MHz (`2 ns`)** on the identical 64 Llama-3.2-1B attention score rows (`1,028` capture cycles = `16.06 cyc/row`):
+
+| Scope (`05_system_ppa` Netlist @ `500 MHz`) | Area (µm²) | Sw / Int / Leak (mW / mW / µW) | **Real SAIF Pwr (mW)** | **Energy / Row (pJ)** | vs SoftEx 16L (Area / Pwr / Energy) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Standalone `u_exp_free_softmax`** | **`1,196.32`** | `0.410 / 1.186 / 1.90` | **`1.599`** | **`51.4`** | `8.14×` / `3.90×` / `25.68×` |
+| **`u_exp_free_softmax + u_l_accum`** | **`1,678.81`** | `0.479 / 1.558 / 2.27` | **`2.040`** | **`65.5`** | **`5.80×`** / **`3.06×`** / **`20.14×`** |
+| **Full 3-block `c3_from_05sysppa_top` (`+ u_o32_preload`)** | **`2,790.25`** | `0.652 / 1.916 / 3.24` | **`2.572`** | **`82.6`** | **`3.49×`** / **`2.42×`** / **`15.97×`** |
+
+- **Vt Mix (`c3_from_05sysppa_top`):** `99.54%` RVT (`28,556`), `0.26%` LVT (`74`), `0.20%` SLVT (`57`).
+- Both `u_exp_free_softmax` (`1.599` vs `1.592 mW`) and `u_l_accum` (`0.441` vs `0.438 mW`) match Stage 3 within `<0.7%`, while `05_system_ppa`'s compact `u_o32_preload` (`1,111.43 µm²`, `0.532 mW`) omits the separate `pv_p_dm` register bank added in Stage 3.
+
 ---
 
 ## 4. Stage 4 Status
