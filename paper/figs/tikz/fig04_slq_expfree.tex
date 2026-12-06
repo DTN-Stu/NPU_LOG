@@ -89,20 +89,20 @@
 \busslash{2.65}{1.50}{16$\times$1}{above}
 \node[font=\tiny, anchor=south west] at (1.28,1.52) {Sign};
 
-% Exponent + Mantissa split
-\draw[wquant] (1.12,1.84) -- (1.12,3.38) -- (1.88,3.38);
-\draw[wquant] (1.12,2.74) -- (1.88,2.74);
+% Exponent + Mantissa split & Bit-slice concat
+\node[opblock, minimum width=1.08cm, minimum height=0.80cm, inner sep=1.5pt] (catmu) at (2.54,3.06) {{\tiny\textbf{\{$E_j,M_j[9{:}7]$\}}}\\[-1pt]{\tiny 0 Mul / 0 Log}};
+\draw[wquant] (1.12,1.84) -- (1.12,3.38) -- (catmu.west |- 0,3.38);
+\draw[wquant] (1.12,2.74) -- (catmu.west |- 0,2.74);
 \busslash{1.50}{3.38}{5}{above}
-\node[font=\tiny, anchor=north] at (1.50,3.31) {$E$};
+\node[font=\tiny, anchor=north] at (1.50,3.31) {$E_j$};
 \busslash{1.50}{2.74}{3}{above}
-\node[font=\tiny, anchor=north] at (1.50,2.67) {$M_{9:7}$};
+\node[font=\tiny, anchor=north] at (1.50,2.67) {$M_j[9{:}7]$};
 
-% Bit-slice concat & special-case Mux
-\node[opblock, minimum width=1.12cm, minimum height=0.84cm] (catmu) at (2.44,3.06) {\textbf{\{$E,M_{9:7}$\}}\\[-1pt]{\tiny 0 Mul / 0 Log}};
-\muxLR{muxspec}{3.76}{3.06}{0.44}{0.88}{MUX}
+% Special-case Mux
+\muxLR{muxspec}{3.86}{3.06}{0.44}{0.88}{MUX}
 \draw[wquant] (catmu.east |- muxspec_IN1) -- (muxspec_IN1);
-\draw[wctrl] (3.14,2.28) node[anchor=north, font=\tiny] {\{0,247\}} |- (muxspec_IN2);
-\draw[wctrl] (3.76,3.84) node[anchor=south, font=\tiny] {$E{=}0/31$} -- (muxspec_SEL);
+\draw[wctrl] (3.32,2.28) node[anchor=north, font=\tiny] {\{0,247\}} |- (muxspec_IN2);
+\draw[wctrl] (3.86,3.84) node[anchor=south, font=\tiny] {$E_j{=}0/31$} -- (muxspec_SEL);
 
 % Max Tree 16:1
 \begin{scope}[shift={(5.34,4.35)}]
@@ -116,7 +116,7 @@
 \fill[teal!65!black] (4.46,3.06) circle (1.3pt);
 \draw[wquant] (4.46,3.06) -- (4.46,4.35) -- (MTa_IN);
 \busslash{4.46}{3.52}{16$\times$8}{right}
-\node[font=\tiny\bfseries, text=teal!70!black] at (4.65,4.52) {$\mu_i$};
+\node[font=\tiny\bfseries, text=teal!70!black] at (4.65,4.52) {$\mu_j$};
 
 % Top Dashed Box: LOG8 SCALE GEN
 \fill[violet!9, draw=black!55, dashed, line width=0.65pt] (6.15,5.38) rectangle (10.58,8.12);
@@ -158,7 +158,7 @@
 \node[cmpbox, minimum width=1.78cm, minimum height=0.72cm] (thcmp) at (8.22,3.26) {\textbf{7 Fixed Thresh.}\\[-1pt]{\tiny $\le \{2,6,\dots,36\}$}};
 \draw[wquant] (subdiff.east) -- (thcmp.west);
 \busslash{7.10}{3.26}{8}{above}
-\node[font=\tiny, anchor=north] at (7.10,3.20) {$\Delta_i$};
+\node[font=\tiny, anchor=north] at (7.10,3.20) {$\Delta_j$};
 
 \muxLR{muxmag}{10.02}{2.38}{0.42}{0.82}{MUX}
 \draw[wquant] (thcmp.east) -- (9.42,3.26) |- (muxmag_IN1);
@@ -166,14 +166,14 @@
 \draw[wctrl] ($(muxmag_IN2)+(-0.40,0)$) node[anchor=east, font=\tiny] {0} -- (muxmag_IN2);
 \draw[wctrl] (10.02,3.20) node[anchor=south, font=\tiny] {zero?} -- (muxmag_SEL);
 
-% Merge Sign + Mag -> 64b E2M1, then merge 8b s_log8 + 64b E2M1 -> 72b Log8-FP4 Packet
+% Merge Sign + Mag -> 64b E2M1, then merge 8b s + 64b E2M1 -> 72b Log8-FP4 Packet
 \draw[wquantn] (muxmag_OUT) -- (10.38,2.38);
 \fill[teal!65!black] (10.38,2.38) circle (1.3pt);
 \draw[wquantn] (10.38,2.38) -- (11.02,2.38);
 \busslash{10.80}{2.38}{64}{below}
 
 \draw[wscoren] (muxz_OUT) -| (11.02,4.02);
-\busslash{11.02}{5.60}{8 $s_{\log 8}$}{left}
+\busslash{11.02}{5.60}{8 $s$}{left}
 \draw[wquantn] (11.02,2.38) -- (11.02,4.02);
 \fill[teal!65!black] (11.02,4.02) circle (1.3pt);
 \draw[wquant] (11.02,4.02) -- (12.12,4.02);
@@ -210,9 +210,9 @@
 \draw[wscore] (14.36,2.30) |- (13.64,3.55) |- (MTb_IN);
 \busslash{13.64}{4.02}{16$\times$32}{left}
 
-% Top-Left Dashed Box: MAX UNIT & \Delta m
+% Top-Left Dashed Box: MAX UNIT & \Delta m_8
 \fill[violet!9, draw=black!55, dashed, line width=0.65pt] (12.62,5.50) rectangle (18.18,8.34);
-\node[font=\tiny\bfseries\itshape, anchor=north west, text=violet!70!black] at (12.69,8.28) {MAX UNIT \& $\Delta m$};
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=violet!70!black] at (12.69,8.28) {MAX UNIT \& $\Delta m_8$};
 
 \ffbox{ff_mq}{13.42}{7.12}{0.52}{0.68}{curr\\[-1pt]max}
 \node[cmpbox, minimum width=0.58cm, minimum height=0.44cm] (cmp_m) at (14.92,6.65) {$>?$};
@@ -248,10 +248,10 @@
 \draw[wscore] (14.00,7.12) |- (16.94,5.80) -- (subdm.west);
 \draw[wscore] (16.92,6.88) -| (subdm.north);
 
-% Delta m bus across clean open gap [18.18..19.58] into DENOMINATOR ACCUM
+% Delta m_8 bus across clean open gap [18.18..19.58] into DENOMINATOR ACCUM
 \draw[wrescn] (subdm.east) -- (19.88,5.80);
 \busslash{18.88}{5.80}{11}{below}
-\node[font=\tiny\bfseries, text=red!75!black, fill=white, inner sep=1.2pt, anchor=south] at (18.88,5.93) {$\Delta m{=}\{q,r\}$};
+\node[font=\tiny\bfseries, text=red!75!black, fill=white, inner sep=1.0pt, align=center, anchor=south] at (18.88,5.92) {$\Delta m_8$\\[-1.5pt]$\{q_m,r_m\}$};
 
 % Center x16 Stacked Card: EXP-FREE PROB. GEN (0 EXPU)
 \lanestack{16.05}{1.25}{23.60}{4.90}
@@ -312,7 +312,7 @@
 % Inner orange loop box
 \fill[orange!14, draw=orange!65!black, line width=0.55pt] (19.88,5.68) rectangle (24.92,7.68);
 \ffbox{ff_lq}{20.54}{7.06}{0.36}{0.68}{$\ell$}
-\node[opblock, minimum width=1.20cm, minimum height=0.52cm] (csd32) at (21.88,6.44) {\textbf{32b CSD}\\[-1pt]{\tiny $\cdot 2^{\Delta m/8}$}};
+\node[opblock, minimum width=1.20cm, minimum height=0.52cm] (csd32) at (21.88,6.44) {\textbf{32b CSD}\\[-1pt]{\tiny $\cdot 2^{\Delta m_8/8}$}};
 \muxLR{muxlresc}{23.42}{6.70}{0.42}{0.80}{MUX}
 \node[aluop] (addl) at (24.25,6.70) {$+$};
 
@@ -371,11 +371,11 @@
     \textbf{8-Lane CSD}\\[-1pt]
     \textbf{$O$-Rescaler}\\[2pt]
     {\tiny $8{\times}32\text{b}$ Q16.16 \textbullet\ 0 Mul}\\[-1pt]
-    {\tiny $O' = O \cdot 2^{\Delta m/8}$}\\[-1pt]
+    {\tiny $O' = O \cdot 2^{\Delta m_8/8}$}\\[-1pt]
     {\tiny $2{\times}256\text{b} \to 512\text{b}$}%
 };
 \draw[wresc] (21.88,5.80) -- (21.88,5.15) -- (24.16,5.15) arc[start angle=180,end angle=0,radius=0.09] -- (27.95,5.15) -- (ores.north);
-\node[font=\tiny\bfseries, text=red!75!black, fill=white, inner sep=1.2pt] at (26.15,5.15) {$\Delta m$};
+\node[font=\tiny\bfseries, text=red!75!black, fill=white, inner sep=1.2pt] at (26.15,5.15) {$\Delta m_8$};
 
 % O_32b Rd (256b) from SRAM -> O-Rescaler -> O'_32b (512b) -> D-Latch
 \draw[wresc] (27.95,1.00) -- (ores.south);
@@ -400,7 +400,7 @@
 \draw[wscore] (6.85,-0.55) -- (7.55,-0.55);
 \node[anchor=west, font=\scriptsize] at (7.62,-0.55) {Score / Running Max};
 \draw[wresc] (10.90,-0.55) -- (11.60,-0.55);
-\node[anchor=west, font=\scriptsize] at (11.67,-0.55) {$\Delta m$ ($2^{\Delta m/8}$) \& $O_{32\mathrm{b}}$ Rescale};
+\node[anchor=west, font=\scriptsize] at (11.67,-0.55) {$\Delta m_8$ ($2^{\Delta m_8/8}$) \& $O_{32\mathrm{b}}$ Rescale};
 \draw[wnorm] (15.80,-0.55) -- (16.50,-0.55);
 \node[anchor=west, font=\scriptsize] at (16.57,-0.55) {$\ell$-Accum \& $1/\ell$ LUT};
 

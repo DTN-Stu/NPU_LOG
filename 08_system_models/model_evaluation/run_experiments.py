@@ -13,10 +13,9 @@ from .hw_configs import (
 from .layer_runner import scale_to_full_model, simulate_layer
 from .llm_profiles import (
     LLMProfile,
-    llama_3_1_8b,
     llama_3_2_1b,
-    llama_3_2_3b,
-    qwen_2_5_1_5b,
+    qwen3_1_7b,
+    smollm2_1_7b,
 )
 from .sim_kernels import OpStats
 
@@ -36,6 +35,12 @@ def _stats_to_row(
     latency_ms = (stats_full.total_cycles / arch.freq_hz) * 1e3
     tok_per_s = tokens_processed / (stats_full.total_cycles / arch.freq_hz)
     denom_uJ = tokens_processed * 1e6  # pJ -> uJ/token
+    # Gate 3 Assertion: exact energy conservation
+    assert abs((stats_full.e_core_mac_pJ + stats_full.e_softmax_sfu_pJ + stats_full.e_quant_pJ + stats_full.e_uncore_pJ) - stats_full.e_logic_pJ) < 1e-6 * max(1.0, stats_full.e_logic_pJ)
+    assert abs((stats_full.e_sram_dyn_pJ + stats_full.e_sram_leak_pJ) - stats_full.e_sram_pJ) < 1e-6 * max(1.0, stats_full.e_sram_pJ)
+    assert abs((stats_full.e_logic_pJ + stats_full.e_sram_pJ) - stats_full.e_onchip_pJ) < 1e-6 * max(1.0, stats_full.e_onchip_pJ)
+    assert abs((stats_full.e_onchip_pJ + stats_full.e_dram_pJ) - stats_full.e_total_pJ) < 1e-6 * max(1.0, stats_full.e_total_pJ)
+
     row = {
         "model": model.name,
         "phase": phase,
@@ -48,7 +53,13 @@ def _stats_to_row(
         "latency_ms": round(latency_ms, 4),
         "tok_per_s": round(tok_per_s, 2),
         "dram_MB": round(stats_full.dram_total_bytes / (1024.0 * 1024.0), 4),
+        "dram_GB": round(stats_full.dram_total_bytes / (1024.0 * 1024.0 * 1024.0), 6),
         "sram_MB": round(stats_full.sram_total_bytes / (1024.0 * 1024.0), 4),
+        "total_energy_J": round(stats_full.e_total_pJ * 1e-12, 6),
+        "e_mac_uJ_per_tok": round(stats_full.e_core_mac_pJ / denom_uJ, 4),
+        "e_sm_sfu_uJ_per_tok": round(stats_full.e_softmax_sfu_pJ / denom_uJ, 4),
+        "e_quant_uJ_per_tok": round(stats_full.e_quant_pJ / denom_uJ, 4),
+        "e_uncore_uJ_per_tok": round(stats_full.e_uncore_pJ / denom_uJ, 4),
         "e_logic_uJ_per_tok": round(stats_full.e_logic_pJ / denom_uJ, 4),
         "e_sram_dyn_uJ_per_tok": round(stats_full.e_sram_dyn_pJ / denom_uJ, 4),
         "e_sram_leak_uJ_per_tok": round(stats_full.e_sram_leak_pJ / denom_uJ, 4),
@@ -74,10 +85,10 @@ def _write_csv(filename: str, rows: List[Dict[str, Any]]) -> str:
 
 
 def run_exp4_1_iso_baselines(params: Dict[str, Any]) -> None:
-    """Exp 4.1: 4 Iso-Resource baselines across 4 LLMs (Prefill + Decode)."""
+    """Exp 4.1: 4 Iso-256-MAC baselines across the 3 Section V-B LLMs (Prefill L=4096 + Decode N_kv=4096)."""
     baselines = build_iso_resource_baselines(params, dram_std="lpddr5_6400")
-    models = [llama_3_2_1b(), qwen_2_5_1_5b(), llama_3_2_3b(), llama_3_1_8b()]
-    workloads = [("Prefill", 512, 512, False), ("Decode", 1, 1024, True)]
+    models = [llama_3_2_1b(), smollm2_1_7b(), qwen3_1_7b()]
+    workloads = [("Prefill", 4096, 4096, False), ("Decode", 1, 4096, True)]
 
     rows: List[Dict[str, Any]] = []
     stage_rows: List[Dict[str, Any]] = []
@@ -123,7 +134,7 @@ def run_exp4_1_iso_baselines(params: Dict[str, Any]) -> None:
     _write_csv("exp4_1_iso_baselines.csv", rows)
     _write_csv("exp4_1_stage_breakdown.csv", stage_rows)
 
-    print("\n=== EXP 4.1: ISO-RESOURCE BASELINES (LPDDR5-6400 25.6 GB/s, 600 MHz, 288 KB SRAM) ===")
+    print("\n=== EXP 4.1: ISO-256-MAC BASELINES (LPDDR5-6400 25.6 GB/s, 500 MHz, 288 KB SRAM, Shared Fused SFU) ===")
     hdr = (
         f"{'Model':<13} {'Phase':<8} {'Arch':<15} {'Lat(ms)':>9} {'Tok/s':>8} "
         f"{'SpdUp':>6} {'DRAM(MB)':>9} {'SRAM(MB)':>9} {'OnChip(uJ)':>11} {'Tot(uJ/t)':>10} {'E_Red':>6}"
@@ -139,10 +150,10 @@ def run_exp4_1_iso_baselines(params: Dict[str, Any]) -> None:
 
 
 def run_exp4_2_context_scaling(params: Dict[str, Any]) -> None:
-    """Exp 4.2: Context length scaling L / N_kv in [128..4096] on Llama-3.2-1B."""
+    """Exp 4.2: Context length scaling L / N_kv in [128..16384] on Llama-3.2-1B."""
     baselines = build_iso_resource_baselines(params, dram_std="lpddr5_6400")
     model = llama_3_2_1b()
-    seq_lens = [128, 256, 512, 1024, 2048, 4096]
+    seq_lens = [128, 256, 512, 1024, 2048, 4096, 8192, 16384]
     rows: List[Dict[str, Any]] = []
 
     for phase, is_dec in [("Prefill", False), ("Decode", True)]:
@@ -162,7 +173,41 @@ def run_exp4_2_context_scaling(params: Dict[str, Any]) -> None:
                 )
                 rows.append(row)
 
+    # Gate 3 Assertions: strict physical monotonicity & TCDM spill threshold across L=128..16384
+    for phase in ("Prefill", "Decode"):
+        for arch in baselines:
+            sub = [r for r in rows if r["phase"] == phase and r["arch"] == arch.name]
+            assert [r["seq_len"] for r in sub] == seq_lens
+            for prev, curr in zip(sub[:-1], sub[1:]):
+                assert curr["dram_MB"] > prev["dram_MB"], (
+                    f"Non-monotonic DRAM for {arch.name} {phase}: "
+                    f"L={prev['seq_len']} ({prev['dram_MB']} MB) -> L={curr['seq_len']} ({curr['dram_MB']} MB)"
+                )
+                assert curr["total_energy_J"] > prev["total_energy_J"], (
+                    f"Non-monotonic Energy for {arch.name} {phase}: "
+                    f"L={prev['seq_len']} ({prev['total_energy_J']} J) -> L={curr['seq_len']} ({curr['total_energy_J']} J)"
+                )
+                assert curr["total_cycles"] > prev["total_cycles"], (
+                    f"Non-monotonic Cycles for {arch.name} {phase}: "
+                    f"L={prev['seq_len']} ({prev['total_cycles']}) -> L={curr['seq_len']} ({curr['total_cycles']})"
+                )
+
+    for L in seq_lens:
+        nv = [r for r in rows if r["phase"] == "Prefill" and r["seq_len"] == L and r["arch"] == "NVFP4_Unfused"][0]
+        lg = [r for r in rows if r["phase"] == "Prefill" and r["seq_len"] == L and r["arch"] == "Log8LLM_Full"][0]
+        if L <= 256:
+            # S_per_head <= 256 KB -> zero S/P DRAM spill in both NVFP4 and Log8LLM
+            assert abs(nv["attn_dram_MB"] - lg["attn_dram_MB"]) < 1e-3, (
+                f"Unexpected spill at L={L}: NVFP4={nv['attn_dram_MB']} vs Log8LLM={lg['attn_dram_MB']}"
+            )
+        else:
+            # L >= 512 -> S_per_head > 256 KB -> NVFP4 spills S to DRAM while Log8LLM does not
+            assert nv["attn_dram_MB"] > lg["attn_dram_MB"], (
+                f"Expected spill at L={L}: NVFP4={nv['attn_dram_MB']} <= Log8LLM={lg['attn_dram_MB']}"
+            )
+
     _write_csv("exp4_2_context_scaling.csv", rows)
+    print("\n[Gate 3 PASSED] All energy-conservation, monotonicity (DRAM, Energy, Cycles), and TCDM-spill assertions passed.")
 
 
 def run_exp4_3_ablation_ladder(params: Dict[str, Any]) -> None:
@@ -198,14 +243,14 @@ def run_exp4_3_ablation_ladder(params: Dict[str, Any]) -> None:
 
 
 def run_exp4_4_bw_sensitivity(params: Dict[str, Any]) -> None:
-    """Exp 4.4: DRAM bandwidth sensitivity sweep [8.0 .. 32.0] GB/s on Llama-3.2-1B."""
+    """Exp 4.4: DRAM bandwidth sensitivity sweep [4.0 .. 32.0] GB/s on Llama-3.2-1B."""
     model = llama_3_2_1b()
-    bws = [8.0, 12.8, 16.0, 25.6, 32.0]
+    bws = [4.0, 8.0, 12.8, 16.0, 25.6, 32.0]
     rows: List[Dict[str, Any]] = []
 
     for bw in bws:
         baselines = build_iso_resource_baselines(params, dram_std="lpddr5_6400", dram_bw_gbps=bw)
-        for phase, m_toks, n_kv, is_dec in [("Prefill", 512, 512, False), ("Decode", 1, 1024, True)]:
+        for phase, m_toks, n_kv, is_dec in [("Prefill", 4096, 4096, False), ("Decode", 1, 4096, True)]:
             for arch in baselines:
                 _, layer_tot = simulate_layer(model, arch, M=m_toks, N_kv=n_kv, is_decode=is_dec)
                 full_tot = scale_to_full_model(layer_tot, model.num_layers)

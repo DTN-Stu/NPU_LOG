@@ -120,7 +120,7 @@
 % --- Attention-Only Sub-Blocks (generous gap between ores @ 5.62 and sm/lacc @ 8.30!) ---
 \ifnum#2=0
     \node[opdim, minimum width=2.15cm, minimum height=0.98cm] (ores) at (5.62,2.65) {%
-        \textbf{8-Lane CSD}\\[-1pt]\textbf{$O$-Rescaler}\\[-1pt]{\tiny $O' = O \cdot 2^{\Delta m / 8}$}%
+        \textbf{8-Lane CSD}\\[-1pt]\textbf{$O$-Rescaler}\\[-1pt]{\tiny $O' = O \cdot 2^{\Delta m_8 / 8}$}%
     };
     \node[opdim, minimum width=2.10cm, minimum height=1.12cm] (sm) at (8.30,2.65) {%
         \textbf{Exp-Free Softmax}\\[-1pt]{\tiny 7 Thresh.\ (0 EXPU)}\\[-1pt]{\tiny No Score Spill}%
@@ -130,7 +130,7 @@
     };
 \else
     \node[opact, minimum width=2.15cm, minimum height=0.98cm, fill=red!10, draw=red!72!black, line width=0.78pt] (ores) at (5.62,2.65) {%
-        \textbf{8-Lane CSD}\\[-1pt]\textbf{$O$-Rescaler}\\[-1pt]{\tiny $O' = O \cdot 2^{\Delta m / 8}$}%
+        \textbf{8-Lane CSD}\\[-1pt]\textbf{$O$-Rescaler}\\[-1pt]{\tiny $O' = O \cdot 2^{\Delta m_8 / 8}$}%
     };
     \node[opact, minimum width=2.10cm, minimum height=1.12cm, fill=blue!10, draw=blue!68!black, line width=0.78pt] (sm) at (8.30,2.65) {%
         \textbf{Exp-Free Softmax}\\[-1pt]{\tiny 7 Thresh.\ (0 EXPU)}\\[-1pt]{\tiny \textbf{\textcolor{blue!72!black}{No Score Spill}}}%
@@ -212,7 +212,7 @@
     \fill[black] (9.50,6.98) circle (1.4pt);
     \fill[black] (9.60,6.98) circle (1.4pt);
     \draw[wscore] (9.60,6.98) |- (sm.east);
-    \node[font=\tiny\bfseries, text=blue!72!black, fill=white, inner sep=1pt] at (9.60,5.65) {$S$};
+    \node[font=\tiny\bfseries, text=blue!72!black, fill=white, inner sep=1pt] at (9.60,5.65) {$\tilde{S}$};
     \draw[wscore] (sm.north) -- (lacc.south);
     \draw[wscore] (lacc.east) -- (9.80,4.48) -- (9.80,7.32) -- (10.00,7.32);
     \node[font=\tiny\bfseries, text=blue!72!black, anchor=west] at (9.82,6.42) {$1/\ell$};
@@ -221,10 +221,10 @@
     \draw[wscore] (sm.south) -- (8.30,1.36);
     \node[font=\tiny\bfseries, text=blue!72!black, fill=white, inner sep=1pt] at (8.30,1.72) {$P$};
 
-    % Phase 2 (Red): SRAM(O_32b Rd) -> CSD O-Rescaler (with \Delta m in wide gap) -> Pre-Load MUX
+    % Phase 2 (Red): SRAM(O_32b Rd) -> CSD O-Rescaler (with \Delta m_8 in wide gap) -> Pre-Load MUX
     \draw[wresc] (5.62,1.36) -- (5.62,2.16);
     \draw[wresc] (sm.west) -- (ores.east);
-    \node[font=\tiny\bfseries, text=red!78!black, fill=white, inner sep=1pt, anchor=south] at (6.97,2.70) {$\Delta m$};
+    \node[font=\tiny\bfseries, text=red!78!black, fill=white, inner sep=1pt, anchor=south] at (6.97,2.70) {$\Delta m_8$};
     \draw[wresc] (ores.north) |- (mxlat_IN2);
     \node[font=\tiny\bfseries, text=red!78!black, fill=white, inner sep=1pt] at (5.62,5.20) {$O'_{32\mathrm{b}}$};
 
@@ -258,7 +258,7 @@
 \fill[black!10, draw=black!65, line width=0.65pt] (0.0,-0.82) rectangle (26.40,-0.16);
 \node[font=\scriptsize\bfseries, anchor=west] at (0.18,-0.49) {Operating Modes / Phases:};
 \draw[wgemm] (3.85,-0.49) -- (4.50,-0.49);
-\node[anchor=west, font=\scriptsize] at (4.56,-0.49) {GEMM / $P{\cdot}V^\top$ (Phase 3)};
+\node[anchor=west, font=\scriptsize] at (4.56,-0.49) {GEMM / $PV$ (Phase 3)};
 \draw[wscore] (8.65,-0.49) -- (9.30,-0.49);
 \node[anchor=west, font=\scriptsize] at (9.36,-0.49) {Phase 1 ($QK^\top$ + Exp-Free SM + $1/\ell$)};
 \draw[wresc] (14.40,-0.49) -- (15.05,-0.49);

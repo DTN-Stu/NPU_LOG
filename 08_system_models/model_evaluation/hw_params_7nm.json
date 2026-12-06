@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "description": "ASAP7 7nm @ 600 MHz (Vdd=0.7V) physical hardware parameters for Log8LLM IEEE TCAS-I evaluation",
-    "clock_freq_hz": 600000000,
+    "description": "ASAP7 7nm Multi-Vt @ 500 MHz (Vdd=0.7V, 25C) unified post-synthesis hardware parameters for Log8LLM IEEE TCAS-I evaluation",
+    "clock_freq_hz": 500000000,
     "macs_per_cycle": 256,
     "vdd_volts": 0.7
   },
@@ -27,85 +27,87 @@
   },
   "mac_arrays_iso256": {
     "log8_csd_latch": {
-      "status": "measured_asap7_7nm",
-      "area_um2": 8418.6,
-      "power_mw": 7.03,
-      "notes": "Scaled linearly from 5.856 mW @ 500 MHz to 600 MHz"
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 8461.2,
+      "power_mw": 6.197,
+      "notes": "Stage 1 V5 (C5): Log8 + Lazy INT32 + Split-MSB D-Latch, VCS GLS Real Llama-3.2-1B SAIF @ 500 MHz"
     },
     "nvfp4_fp32_ff": {
-      "status": "measured_asap7_7nm",
-      "area_um2": 10692.3,
-      "power_mw": 9.47,
-      "notes": "Scaled linearly from 7.893 mW @ 500 MHz to 600 MHz"
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 9793.1,
+      "power_mw": 8.485,
+      "notes": "Stage 1 V2 (C2): NVFP4 + FP32 + FF, VCS GLS Real Llama-3.2-1B SAIF @ 500 MHz"
     },
     "mxfp4_fp32_ff": {
-      "status": "measured_asap7_7nm",
-      "area_um2": 9747.7,
-      "power_mw": 7.12,
-      "notes": "Scaled linearly from 5.932 mW @ 500 MHz to 600 MHz"
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 8955.3,
+      "power_mw": 6.434,
+      "notes": "Stage 1 V1 (C1): MXFP4 + FP32 + FF, VCS GLS Real Llama-3.2-1B SAIF @ 500 MHz"
     },
     "fp8_e4m3_fp32_ff": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 21000.0,
-      "power_mw": 16.50,
-      "notes": "256x FP8-E4M3 MAC + FP32 FF accumulator (Zero-Shot PTQ)"
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 12754.3,
+      "power_mw": 10.352,
+      "notes": "Stage 1 B1: FP8-E4M3 + FP32 + FF, VCS GLS Real Llama-3.2-1B SAIF @ 500 MHz"
     },
     "fp16_fp32_ff": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 52000.0,
-      "power_mw": 32.00
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 26548.1,
+      "power_mw": 29.230,
+      "notes": "Stage 1 B2: FP16 + FP32 + FF, VCS GLS Real Llama-3.2-1B SAIF @ 500 MHz"
     }
   },
   "quantizers_16lane": {
     "slq_encoder_log8": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 420.0,
-      "power_mw": 0.35,
-      "latency_cycles": 2,
-      "notes": "0 mul, 0 div, 0 barrel shifter"
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 223.7,
+      "power_mw": 0.357,
+      "latency_cycles": 1,
+      "notes": "Stage 2 [C2]: 16-lane SLQ bit-slice encoder (0 mul/div/shift), VCS GLS Real Llama-3.2-1B SAIF @ 500 MHz"
     },
     "nvfp4_dyn_quantizer": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 3850.0,
-      "power_mw": 3.10,
-      "latency_cycles": 2,
-      "notes": "17 mul, 16 barrel shifters, 1 LUT"
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 821.2,
+      "power_mw": 0.972,
+      "latency_cycles": 1,
+      "notes": "Stage 2 [C2]: 16-lane NVFP4 block dynamic quantizer, VCS GLS Real Llama-3.2-1B SAIF @ 500 MHz"
     },
     "fp8_dyn_quantizer": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 2100.0,
-      "power_mw": 1.60,
-      "latency_cycles": 2,
-      "notes": "16-lane FP16 -> FP8-E4M3 1-pass streaming quantizer"
+      "status": "conservative_zero_overhead",
+      "area_um2": 0.0,
+      "power_mw": 0.0,
+      "latency_cycles": 0,
+      "notes": "Conservative zero-overhead native FP8 assumption (no unverified placeholder quantizer)"
     }
   },
   "softmax_units_16lane": {
     "exp_free_log8_c3": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 4200.0,
-      "power_mw": 2.80,
-      "nr_div_cycles": 4
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 2790.2,
+      "power_mw": 2.572,
+      "nr_div_cycles": 1,
+      "notes": "Stage 3 [C3] exact accelerator netlist (u_exp_free_softmax + u_l_accum + u_o32_preload), 16.06 cyc/256-key row @ 500 MHz"
     },
     "softex_bf16_16lane": {
-      "status": "placeholder_pending_syn",
-      "area_um2": 11500.0,
-      "power_mw": 9.50,
-      "nr_div_cycles": 16,
-      "notes": "16-lane BF16 SoftEx 3-pass TCDM + FP32 FMA Newton-Raphson"
+      "status": "measured_asap7_7nm_multivt_500mhz_saif",
+      "area_um2": 9734.4,
+      "power_mw": 6.235,
+      "nr_div_cycles": 74,
+      "notes": "Stage 3 PULP SoftEx 16-lane BF16 2-pass online softmax datapath, 105.83 cyc/256-key row = 2*16 + 73.83 @ 500 MHz"
     }
   },
   "sfu_units": {
     "custom_fp20_8lane": {
-      "status": "measured_asap7_7nm",
-      "area_um2": 6500.0,
-      "power_mw": 1.35,
+      "status": "measured_asap7_7nm_500mhz_saif",
+      "area_um2": 2113.6,
+      "power_mw": 1.126,
       "lanes": 8,
-      "notes": "Shared Iso-SFU across all 4 baselines (power scaled linearly from 1.126 mW @ 500 MHz to 600 MHz)"
+      "notes": "Shared Iso-SFU across all 4 systems: area=2113.6 um^2 (05_system_ppa/reports/reports_netlist_bu/snax_llm_top_clean_area.rpt), power=1.126 mW post-synthesis VCS SAIF @ 500 MHz (06_gls/reports_500mhz/power_500m_sfu_hier.rpt)"
     }
   },
   "uncore_and_timing": {
     "status": "calibrated_verilator_rtl",
-    "interconnect_dma_ctrl_mw": 8.50,
+    "interconnect_dma_ctrl_mw": 10.145,
     "dma_efficiency": 0.88,
     "tile_overhead_cycles": 12,
     "pingpong_prologue_epilogue_cycles": 24,
@@ -113,31 +115,18 @@
     "sfu_rmsnorm_cyc_per_vec_pass": 11.0,
     "sfu_rmsnorm_token_overhead_cycles": 25,
     "sfu_elem_cyc_per_vec": 4.0,
-    "attn_bk": 64,
-    "attn_blk_csr_overhead_cycles": 120,
-    "ep_skip_cycle_mode": false
+    "attn_bk": 128,
+    "attn_bk_rtl_tb": 64,
+    "attn_blk_csr_overhead_cycles": 24,
+    "attn_blk_csr_overhead_rtl_tb": 120,
+    "ep_skip_cycle_mode": false,
+    "notes": "uncore = 10.145 mW exact sum of all 11 non-core/non-SFU/non-SLQ/non-TCDM infrastructure blocks in 06_gls/reports_500mhz/power_500m_gemm_hier.rpt (u_read_fp16_b 0.253 + u_read_fp16 0.331 + u_write_out 2.825 + u_wt_streamer 3.089 + u_act_streamer 0.276 + u_transpose_ctrl 0.0274 + u_transpose_buffer 1.502 + u_sfu_seq 0.176 + u_seq 0.861 + u_csr 0.569 + u_interconnect 0.236 = 10.1454 mW)."
   },
   "ep_skip_rates": {
-    "status": "placeholder_pending_eval",
+    "status": "disabled_conservative",
     "threshold_log8": -48,
-    "prefill": {
-      "64": 0.15,
-      "128": 0.28,
-      "256": 0.42,
-      "512": 0.56,
-      "1024": 0.68,
-      "2048": 0.76,
-      "4096": 0.82
-    },
-    "decode": {
-      "64": 0.18,
-      "128": 0.32,
-      "256": 0.48,
-      "512": 0.62,
-      "1024": 0.72,
-      "2048": 0.80,
-      "4096": 0.86
-    }
+    "prefill": {},
+    "decode": {}
   },
   "rtl_calibration_targets": {
     "status": "measured_verilator_5_032",

@@ -24,21 +24,16 @@
 \setcounter{dbltopnumber}{4}
 \setcounter{totalnumber}{6}
 
-\newcommand{\tbd}{\textit{TBD}}
-
 \begin{document}
 
 \title{Log8LLM: A Multiplier-Less Log8-FP4 Edge LLM Accelerator with One-Pass Streaming Quantization and Exp-Free FlashAttention}
 
-\author{Author~One, Author~Two, and Author~Three%
-\thanks{Manuscript received December 4, 2026. %
-Affiliation details are withheld as a placeholder for review. %
-All hardware benchmarks, RTL simulations, and post-route 7\,nm ASAP7 implementations are evaluated on the complete \texttt{Log8LLM} SoC.}}
+\author{Nguyen~Duong and Trang~Hoang}
 
 \maketitle
 
 \begin{abstract}
-Deploying Large Language Models (LLMs) at the mobile edge is severely bottlenecked by off-chip DRAM traffic, non-linear operator latency, and the hardware cost of floating-point microscaling datapaths. Existing 4-bit block formats either suffer up to $4.8$\,dB periodic quantization ripples under pure power-of-two scales (OCP MXFP4) or require expensive floating-point E4M3 multipliers and two-pass dynamic range search (NVFP4). In this work, we present \textbf{Log8LLM}, an end-to-end multiplier-less Log8-FP4 edge LLM accelerator co-designing number representation, exponential-free online FlashAttention, and system-level memory streaming across four core innovations. First (\textbf{[C1]}), we introduce a signed S4.3 Log8-FP4 format ($1/8$-octave resolution, $4.50$\,b/elem) paired with a 3-term Canonical Signed Digit (CSD) multiplier-less fractional scaler, a 32-bit integer lazy accumulator, and a 1\,KB 1W2R clock-gated D-latch buffer featuring bit-exact split 16b+16b MSB sign-extension gating ($-43.8\%$ latch toggles). Second (\textbf{[C2]}), a 1-pass Streaming Log-Quantizer (SLQ) encodes 16-element vectors into 72-bit packets directly from FP16 bit-fields with zero multipliers, dividers, or shifters ($235.8\,\mu\mathrm{m}^2$ post-route). Third (\textbf{[C3]}), we eliminate exponential lookup tables and per-score dividers from FlashAttention by canceling $\exp(\cdot)$ and $1/\ell$ analytically within the base-2 score requantizer, coupled with an on-the-fly 8-lane CSD rescaler, autonomous head-slice iteration, and lossless $e_P < -48$ block skipping. Fourth (\textbf{[C4]}), we unify compute around a 288-KB 32-bank native 72-bit TCDM with a 34-port sparse crossbar ($5.7\times$ fewer crosspoints), a $512\text{b}\leftrightarrow 8\times 72\text{b}$ gearbox DMA, an 8-lane pipelined FP20 Special Function Unit, and a double-buffered $16\times 16$ V-transpose engine. In 7\,nm ASAP7 iso-256-MAC SAIF-annotated evaluation at $500$\,MHz, our compute core achieves $25.4\%$ lower area ($7{,}195.7\,\mu\mathrm{m}^2$) and $25.8\%$ lower power ($5.856$\,mW, $43.72$\,TOPS/W) than an NVFP4 baseline ($1.81\times$ composite PPA efficiency). Placed and routed in Cadence Innovus ($0.2008\,\mathrm{mm}^2$ die, $500$\,MHz clean setup/hold) and verified bit-accurately against full-scale Llama-3.2-1B Layer~0 ($0.999765$ 128k-vocab logits cosine similarity), calibrated system modeling across four 1B--8B LLMs projects up to $4.51\times$ prefill energy reduction, $163.8\times$ lower attention DRAM traffic at $S{=}4096$, and $3.51\times$ decode speedup over FP16.
+Edge Large Language Model (LLM) inference is bottlenecked by off-chip DRAM traffic, softmax hardware overhead, and floating-point microscaling datapaths. Existing 4-bit block formats either suffer $4.8$\,dB quantization ripples under power-of-two scales (MXFP4) or require E4M3 scale multipliers, FP32 accumulators, and multiplier-heavy quantizers (NVFP4). We present \textbf{Log8LLM}, an end-to-end multiplier-less edge LLM accelerator with three co-designed innovations. First, a $1/8$-octave \texttt{Log8-FP4} format ($4.5$\,b/elem) replaces scale multiplication with integer addition, a 3-term Canonical Signed Digit (CSD) scaler, and a split-MSB clock-gated D-latch accumulator. Second, a one-pass Streaming Log-Quantizer (SLQ) encodes FP16 bit-fields without multipliers, dividers, or shifters ($3.67\times$ smaller area, $2.72\times$ lower energy vs.\ NVFP4). Third, an exponential-free online FlashAttention engine replaces $\exp(\cdot)$ with log-domain thresholding, rescales outputs via Shift-CSD arithmetic, and defers $1/\ell$ to end-of-row normalization ($3.49\times$ smaller area, $15.97\times$ lower energy/row vs.\ BF16 SoftEx) without score/probability spills. Under zero-shot W4A4KV4 PTQ on Llama-3.2-1B, SmolLM2-1.7B, and Qwen3-1.7B, Log8LLM cuts WikiText-2 perplexity by $41.8\%$--$93.7\%$ over MXFP4 and tracks NVFP4 within $0.30$--$1.04$\,PPL while quantizing attention probabilities to 4 bits. In 7\,nm multi-$V_t$ at $500$\,MHz (real Llama-3.2-1B activity), the iso-256-MAC core cuts area by $13.6\%$ and power by $27.0\%$ ($6.20$\,mW, $41.31$\,TOPS/W) vs.\ NVFP4; the post-route SoC with 288-KB SRAM spans $0.201\,\mathrm{mm}^2$ at $45.10$\,mW ($5.68$\,TOPS/W, $1.27$\,TOPS/mm$^2$). RTL-calibrated system modeling projects $4.50\times$ prefill and $3.56\times$ decode total energy reductions over FP16 ($3.49\times$ decode speedup), plus $1.44\times$ lower prefill energy than NVFP4 at $4\text{K}$ context widening to $2.80\times$ ($3.55\times$ less DRAM) at $16\text{K}$.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -48,18 +43,18 @@ Edge Large Language Model (LLM) accelerator, microscaling FP4 quantization, Log8
 \section{Introduction}
 \label{sec:intro}
 
-Deploying autoregressive Large Language Models (LLMs) such as Llama-3~\cite{dubey2024llama3} and Qwen2.5~\cite{yang2024qwen25} directly on mobile and edge platforms enables low-latency, privacy-preserving intelligence, yet remains fundamentally limited by tight power ($<1$\,W) and off-chip memory bandwidth ($16\text{--}32$\,GB/s LPDDR) budgets~\cite{yu2024cambriconllm,lee2025clat,fang2026hikv}. Edge Transformer~\cite{vaswani2017attention} inference suffers from a dual-regime memory bottleneck across its two execution phases. During prompt \emph{prefill} ($M{=}L$ parallel tokens), unfused attention kernels that materialize intermediate score and probability matrices in external memory incur quadratic $O(L^2)$ DRAM traffic growth as context length scales. Conversely, during autoregressive \emph{decode} ($M{=}1$ token per step), linear projections degenerate into matrix--vector operations with very low arithmetic intensity, making execution strictly memory-bandwidth-bound due to repeatedly streaming multi-billion-parameter weights and growing KV caches from DRAM. As illustrated by the motivation profile on Llama-3.2-1B in Fig.~\ref{fig:motivation}, external DRAM transfers dominate total token energy in both prefill and decode, while unfused attention traffic rapidly escalates with sequence length.
+Deploying autoregressive Large Language Models (LLMs) such as Llama-3~\cite{dubey2024llama3} and Qwen3~\cite{yang2025qwen3} directly on mobile and edge platforms enables low-latency, privacy-preserving intelligence, yet remains fundamentally limited by tight power ($<1$\,W) and off-chip memory bandwidth ($16\text{--}32$\,GB/s LPDDR) budgets~\cite{yu2024cambriconllm,lee2025clat,fang2026hikv}. Edge Transformer~\cite{vaswani2017attention} inference suffers from a dual-regime memory bottleneck across its two execution phases. During prompt \emph{prefill} ($M{=}L$ parallel tokens), unfused attention kernels that materialize intermediate score and probability matrices in external memory incur quadratic $O(L^2)$ DRAM traffic growth as context length scales. Conversely, during autoregressive \emph{decode} ($M{=}1$ token per step), linear projections degenerate into matrix--vector operations with very low arithmetic intensity, making execution strictly memory-bandwidth-bound due to repeatedly streaming multi-billion-parameter weights and growing KV caches from DRAM. As illustrated by the motivation profile on Llama-3.2-1B in Fig.~\ref{fig:motivation}, external DRAM transfers dominate total token energy in both prefill and decode, while unfused attention traffic rapidly escalates with sequence length.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig01_motivation.pdf}
-\caption{Edge LLM motivation profile on Llama-3.2-1B (RTL-calibrated 7\,nm/LPDDR5-$25.6$\,GB/s model, Section~\ref{sec:eval}): (a)~Normalized token energy breakdown for FP16 and FP8 in prefill ($L{=}512$) and decode ($N_{\mathrm{KV}}{=}1024$), illustrating off-chip DRAM dominance; (b)~Attention DRAM traffic versus sequence length $L$, contrasting quadratic $O(L^2)$ growth under unfused execution once intermediate $S$/$P$ matrices exceed the 288\,KB on-chip SRAM ($L{\ge}512$) against linear $O(L)$ 4-bit FlashAttention with no $S$/$P$ spill.}
+\caption{Edge LLM motivation profile on Llama-3.2-1B (RTL-calibrated $500$\,MHz 7\,nm/LPDDR5-$25.6$\,GB/s model, Section~\ref{sec:eval}): (a)~Normalized token energy breakdown for FP16 and FP8 in prefill ($L{=}4096$) and decode ($N_{\mathrm{KV}}{=}4096$), illustrating off-chip DRAM dominance; (b)~Attention DRAM traffic versus sequence length $L{=}128\text{--}16\text{K}$, contrasting quadratic $O(L^2)$ growth under unfused execution once intermediate $S$/$P$ matrices exceed the 288\,KB on-chip SRAM ($L{\ge}512$) against 4-bit FlashAttention with no $S$/$P$ spill.}
 \label{fig:motivation}
 \end{figure}
 
 Overcoming this off-chip memory wall without sacrificing model quality requires compressing weights, activations, and KV caches to 4-bit precision alongside fused on-chip FlashAttention; however, once matrix arithmetic shrinks to 4~bits, the dominant on-chip silicon area and power bottlenecks shift to floating-point microscaling units and transcendental softmax hardware. In particular, existing edge LLM accelerators leave three critical gaps unresolved:
 \begin{enumerate}
-\item \textit{Heavy DRAM Traffic and Multi-Pass Softmax in Non-Linear Accelerators:} Detached softmax and non-linear engines such as SoftEx~\cite{belano2025softex} operate in BF16 and rely on multi-pass (three-pass) SRAM sweeps alongside substantial off-chip data movement. Even when online FlashAttention~\cite{dao2022flashattention,dao2024flashattention2} is adopted to eliminate $O(L^2)$ DRAM score spills, conventional hardware realizations still depend on area- and power-hungry exponential units, lookup tables, iterative dividers, and floating-point partial-output rescaling~\cite{stevens2021softermax,liu2024consmax,alexandridis2025flashd} that rival the matrix engine once GEMM is compressed to 4 bits.
+\item \textit{Heavy DRAM Traffic and Multi-Pass Softmax in Non-Linear Accelerators:} Detached softmax and non-linear engines such as SoftEx~\cite{belano2025softex} operate in BF16 and perform two-pass online softmax sweeps over materialized score rows in memory (unfused attention, without dedicated hardware $O$-rescaling or score-spill-free FlashAttention fusion), incurring substantial memory traffic. Even when online FlashAttention~\cite{dao2022flashattention,dao2024flashattention2} is adopted to eliminate $O(L^2)$ DRAM score spills, conventional hardware realizations still depend on area- and power-hungry exponential units, lookup tables, iterative dividers, and floating-point partial-output rescaling~\cite{stevens2021softermax,liu2024consmax,alexandridis2025flashd} that rival the matrix engine once GEMM is compressed to 4 bits.
 \item \textit{Accuracy--Hardware Trade-Off in 4-Bit Microscaling (MXFP4 vs.\ NVFP4):} Block-scaled 4-bit floating-point formats preserve dynamic range without irregular outlier handling, but existing standards sit at opposite extremes~\cite{rouhani2023microscaling,nvidia2025nvfp4,liao2026mix}. OCP MXFP4~\cite{rouhani2023microscaling} constrains shared scales to coarse power-of-two \texttt{E8M0} exponents, keeping hardware simple at the expense of severe zero-shot Post-Training Quantization (PTQ) accuracy collapse unless costly software rotations or retraining are applied~\cite{ashkboos2024quarot,liu2025spinquant}. In contrast, NVIDIA NVFP4~\cite{nvidia2025nvfp4} recovers zero-shot PTQ accuracy through finer \texttt{E4M3} block scales, but imposes steep circuit overhead: FP8 scale multipliers in every processing element, FP32 accumulators, and a multiplier- and shifter-heavy dynamic quantizer for online activations~\cite{hu2025mant,liao2026mix}.
 \item \textit{Incomplete End-to-End Zero-Shot PTQ Transformer Support:} Many low-bit attention and Transformer accelerators either depend on Quantization-Aware Training (QAT)~\cite{keller2023vsq,islamoglu2023ita} or leave activations, KV caches, or non-linear layers in higher precision~\cite{wang2025ofqllm,fang2026hikv}, falling short of executing a complete Transformer decoder layer end-to-end under zero-shot PTQ.
 \end{enumerate}
@@ -80,7 +75,7 @@ The rest of this paper is organized as follows. Section~\ref{sec:bg} examines ed
 \subsection{Edge LLM Decoder Characteristics: Prefill vs.\ Decode \& GQA}
 \label{subsec:bg_llm}
 
-Contemporary open-weight edge LLMs such as Llama-3~\cite{dubey2024llama3} and Qwen2.5~\cite{yang2024qwen25} cascade $L_{\mathrm{lyr}}$ homologous pre-norm decoder blocks~\cite{vaswani2017attention}. Executing one Transformer layer end-to-end comprises six consecutive computational stages:
+Contemporary open-weight edge LLMs such as Llama-3~\cite{dubey2024llama3}, SmolLM2~\cite{allal2025smollm2}, and Qwen3~\cite{yang2025qwen3} cascade $L_{\mathrm{lyr}}$ homologous pre-norm decoder blocks~\cite{vaswani2017attention}. Executing one Transformer layer end-to-end comprises six consecutive computational stages:
 (1)~pre-attention Root Mean Square Normalization (\textbf{RMSNorm});
 (2)~linear projections for query, key, and value ($W_Q, W_K, W_V$) coupled with Rotary Position Embeddings (\textbf{QKV+RoPE});
 (3)~Grouped-Query Attention (\textbf{GQA Attention}), computing scaled dot-product scores $S{=}QK^\top/\sqrt{d_h}$, row-wise softmax, and context aggregation $PV$;
@@ -88,12 +83,12 @@ Contemporary open-weight edge LLMs such as Llama-3~\cite{dubey2024llama3} and Qw
 (5)~a gated SwiGLU Feed-Forward Network (\textbf{SwiGLU FFN}), evaluating $\mathrm{FFN}(\mathbf{x}){=}(\mathrm{SiLU}(\mathbf{x}W_{\mathrm{gate}}) \odot (\mathbf{x}W_{\mathrm{up}}))$~\cite{shazeer2020glu}; and
 (6)~down projection with the second residual addition (\textbf{Down+Res}).
 
-Deploying these six stages under tight mobile power and LPDDR bandwidth budgets exposes two diametrically opposed operating regimes~\cite{yu2024cambriconllm,lee2025clat,fang2026hikv}. During prompt \emph{prefill} ($M{=}L$ parallel tokens), projection GEMMs enjoy high weight reuse and remain compute-utilization-limited; however, unfused attention kernels that write full $L\times L$ intermediate score ($S$) and probability ($P$) matrices out to DRAM suffer quadratic $O(L^2)$ memory traffic explosion as context length $L$ grows. Conversely, during autoregressive token \emph{decode} ($M{=}1$ token per step), every linear projection reduces to matrix--vector multiplication whose arithmetic intensity drops below $1$\,OP/Byte, rendering execution strictly DRAM-bandwidth-bound by streaming model weights and the accumulated Key--Value (KV) cache~\cite{fang2026hikv}. To alleviate KV-cache growth, modern decoders employ Grouped-Query Attention (GQA)~\cite{dubey2024llama3,yang2024qwen25}, sharing each KV head across $G{=}H_q/H_{kv}$ query heads (e.g., $G{=}4$ in Llama-3.2-1B). Co-grouping those $G$ query heads on-chip amortizes KV-cache DRAM reads by $G\times$, shifting decode bottlenecks further toward compact 4-bit weight/KV storage and zero-overhead non-linear pipelines.
+Deploying these six stages under tight mobile power and LPDDR bandwidth budgets exposes two diametrically opposed operating regimes~\cite{yu2024cambriconllm,lee2025clat,fang2026hikv}. During prompt \emph{prefill} ($M{=}L$ parallel tokens), projection GEMMs enjoy high weight reuse and remain compute-utilization-limited; however, unfused attention kernels that write full $L\times L$ intermediate score ($S$) and probability ($P$) matrices out to DRAM suffer quadratic $O(L^2)$ memory traffic explosion as context length $L$ grows. Conversely, during autoregressive token \emph{decode} ($M{=}1$ token per step), every linear projection reduces to matrix--vector multiplication whose arithmetic intensity drops below $1$\,OP/Byte, rendering execution strictly DRAM-bandwidth-bound by streaming model weights and the accumulated Key--Value (KV) cache~\cite{fang2026hikv}. To alleviate KV-cache growth, modern decoders employ Grouped-Query Attention (GQA)~\cite{dubey2024llama3,yang2025qwen3}, sharing each KV head across $G{=}H_q/H_{kv}$ query heads (e.g., $G{=}4$ in Llama-3.2-1B). Co-grouping those $G$ query heads on-chip amortizes KV-cache DRAM reads by $G\times$, shifting decode bottlenecks further toward compact 4-bit weight/KV storage and zero-overhead non-linear pipelines.
 
 \subsection{Accuracy--Hardware Trade-Off in 4-Bit Microscaling (MXFP4 vs.\ NVFP4)}
 \label{subsec:bg_fp4}
 
-Sub-8-bit Post-Training Quantization (PTQ) directly compresses off-chip DRAM energy in proportion to memory footprint~\cite{frantar2023gptq,lin2024awq,xiao2023smoothquant}. Unlike coarse per-tensor quantization, microscaling block floating-point formats partition each vector $\mathbf{x}\in\mathbb{R}^B$ ($B{=}16$ or $32$) into a group sharing a single scale factor $S$ over 4-bit \texttt{E2M1} elements $q_i \in \pm\{0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0\}$, representing $\hat{x}_i = S \cdot q_i$~\cite{rouhani2023microscaling,nvidia2025nvfp4}. To pinpoint why scale resolution dictates zero-shot PTQ robustness on compact LLMs, we define the \emph{octave phase} of a block peak $|x|_{\max}$ as
+Sub-8-bit Post-Training Quantization (PTQ) directly compresses off-chip DRAM energy in proportion to memory footprint~\cite{frantar2023gptq,lin2024awq,xiao2023smoothquant}. Unlike coarse per-tensor quantization, microscaling block floating-point formats partition each vector $\mathbf{x}\in\mathbb{R}^B$ ($B{=}16$ or $32$) into a group sharing a single block scale factor $S_{\mathrm{blk}}$ over 4-bit \texttt{E2M1} elements $q_j \in \pm\{0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0\}$, representing $\hat{x}_j = S_{\mathrm{blk}} \cdot q_j$~\cite{rouhani2023microscaling,nvidia2025nvfp4}. To pinpoint why scale resolution dictates zero-shot PTQ robustness on compact LLMs, we define the \emph{octave phase} of a block peak $|x|_{\max}$ as
 \begin{equation}
 \phi(\mathbf{x}) = \mathrm{frac}\!\left(\log_2\!\left(\frac{|x|_{\max}}{6}\right)\right) \in [0, 1).
 \label{eq:oct_phase}
@@ -101,7 +96,7 @@ Sub-8-bit Post-Training Quantization (PTQ) directly compresses off-chip DRAM ene
 
 Evaluating Signal-to-Quantization-Noise Ratio (SQNR) across $N{=}10{,}496$ Llama-3.2-1B activation blocks ($B{=}16$, Fig.~\ref{fig:sqnr}) exposes a stark accuracy--hardware dilemma between standardized MXFP4 and NVFP4~\cite{rouhani2023microscaling,nvidia2025nvfp4,liao2026mix}. OCP MXFP4 enforces power-of-two \texttt{E8M0} block scales ($\phi{=}0$, $1.0$-octave steps), keeping PE scale alignment shift-only. However, as $\phi(\mathbf{x})$ sweeps $[0,1)$, unaligned block peaks either leave upper \texttt{E2M1} codes idle under \texttt{ceil} scaling or clip block maxima above $6.0$ under \texttt{floor} rounding~\cite{liao2026mix}. This produces up to $4.8$\,dB periodic sawtooth SQNR collapse (Fig.~\ref{fig:sqnr}), depressing mean SQNR to $19.03$\,dB (\texttt{floor}) and $19.16$\,dB (\texttt{ceil}) and triggering severe zero-shot PTQ perplexity degradation unless heavy software Hadamard rotations or retraining are applied~\cite{ashkboos2024quarot,liu2025spinquant}.
 
-NVIDIA NVFP4~\cite{nvidia2025nvfp4} narrows the group size to $B{=}16$ and adopts floating-point \texttt{E4M3} block scales (paired with an FP32 tensor scale), flattening the octave ripple to $20.76$\,dB mean SQNR (Fig.~\ref{fig:sqnr}). Crucially, at $B{=}16$, both NVFP4 and finer logarithmic formats enable one-pass streaming dynamic quantization over a 16-element vector window; the decisive distinction therefore lies in arithmetic circuit cost rather than pass count. Because NVFP4's \texttt{E4M3} scale carries an arbitrary 3-bit mantissa, hardware engines forfeit multiplier-free scaling and must pay three steep silicon penalties~\cite{hu2025mant,chen2025bitmod,ramachandran2025microscopiq,liao2026mix}: (1)~a floating-point scale multiplier inside every MAC PE, (2)~an FP32 accumulation back-end, and (3)~a heavy dynamic activation quantizer requiring 17 multipliers, 16 barrel shifters, and a reciprocal lookup table across a 16-lane pipeline. As overlaid in Fig.~\ref{fig:sqnr} and derived in Section~\ref{sec:algo}, uniform $1/8$-octave logarithmic scaling removes these ripples ($20.55$\,dB mean SQNR) while replacing all floating-point scale multipliers and quantizer dividers/shifters with integer additions and fixed comparisons.
+NVIDIA NVFP4~\cite{nvidia2025nvfp4} narrows the group size to $B{=}16$ and adopts floating-point \texttt{E4M3} block scales (paired with an FP32 tensor scale), flattening the octave ripple to $20.76$\,dB mean SQNR (Fig.~\ref{fig:sqnr}). Crucially, at $B{=}16$, both NVFP4 and finer logarithmic formats enable one-pass streaming dynamic quantization over a 16-element vector window; the decisive distinction therefore lies in arithmetic circuit cost rather than pass count. Because NVFP4's \texttt{E4M3} scale carries an arbitrary 3-bit mantissa, hardware engines forfeit multiplier-free scaling and incur steep silicon penalties~\cite{hu2025mant,chen2025bitmod,ramachandran2025microscopiq,liao2026mix}: floating-point scale multipliers inside each MAC PE, FP32 accumulation back-ends, and a multiplier-, barrel-shifter-, and reciprocal-LUT-heavy dynamic activation quantizer across parallel lanes (evaluated directly at iso-throughput in Section~\ref{subsec:core_ppa}). As overlaid in Fig.~\ref{fig:sqnr} and derived in Section~\ref{sec:algo}, uniform $1/8$-octave logarithmic scaling removes these ripples ($20.55$\,dB mean SQNR) while replacing all floating-point scale multipliers and quantizer dividers/shifters with integer additions and fixed comparisons.
 
 \begin{figure}[t]
 \centering
@@ -121,7 +116,7 @@ m^{(b)} &= \max\!\left(m^{(b-1)},\, \max_{t \in b} s_t\right), \label{eq:bg_m} \
 \end{align}
 followed by a single final division $\mathbf{o} = \tilde{\mathbf{o}}^{(N_b)} / \ell^{(N_b)}$ once all KV tiles complete.
 
-When GEMM arithmetic shrinks to 4-bit block microscaling, directly executing~(\ref{eq:bg_m})--(\ref{eq:bg_o}) exposes three hardware bottlenecks~\cite{stevens2021softermax,liu2024consmax,belano2025softex,alexandridis2025flashd,zadouri2026flashattention4}. First, evaluating $e^x$ and $1/\ell^{(N_b)}$ typically demands multi-segment piecewise-linear (PWL) units, exponential lookup tables, or Newton--Raphson dividers whose silicon area and energy rival those of a compact 4-bit MAC array~\cite{stevens2021softermax,islamoglu2023ita,alexandridis2025flashd}. Second, detached softmax accelerators such as SoftEx~\cite{belano2025softex} perform three-pass SRAM sweeps (max reduction, exponentiation/sum, and normalization) in BF16 without fusing $QK^\top$ and $PV$ into an on-chip loop, sustaining high SRAM/DRAM traffic alongside heavy non-linear circuitry. Third, dynamically rescaling $\tilde{\mathbf{o}}^{(b-1)}$ by $e^{m^{(b-1)}-m^{(b)}}$ at each tile boundary forces costly floating-point conversions and multiplications across integer PE accumulators~\cite{antonio2025snax,yi2025opengemm,zadouri2026flashattention4,zhang2025sageattention3}.
+When GEMM arithmetic shrinks to 4-bit block microscaling, directly executing~(\ref{eq:bg_m})--(\ref{eq:bg_o}) exposes three hardware bottlenecks~\cite{stevens2021softermax,liu2024consmax,belano2025softex,alexandridis2025flashd,zadouri2026flashattention4}. First, evaluating $e^x$ and $1/\ell^{(N_b)}$ typically demands multi-segment piecewise-linear (PWL) units, exponential lookup tables, or Newton--Raphson dividers whose silicon area and energy rival those of a compact 4-bit MAC array~\cite{stevens2021softermax,islamoglu2023ita,alexandridis2025flashd}. Second, detached softmax accelerators such as SoftEx~\cite{belano2025softex} perform two-pass online memory sweeps (online max/denominator accumulation, Newton--Raphson inversion, and normalization writeback) over materialized score rows in BF16 without dedicated hardware $O$-rescaling or score-spill-free $QK^\top$/$PV$ fusion, sustaining high SRAM/DRAM traffic alongside heavy non-linear circuitry. Third, dynamically rescaling $\tilde{\mathbf{o}}^{(b-1)}$ by $e^{m^{(b-1)}-m^{(b)}}$ at each tile boundary forces costly non-matmul floating-point conversions and multiplications across quantized attention pipelines~\cite{zadouri2026flashattention4,zhang2025sageattention3}.
 
 \begin{table}[t]
 \centering
@@ -134,13 +129,13 @@ When GEMM arithmetic shrinks to 4-bit block microscaling, directly executing~(\r
 \toprule
 \textbf{Design} & \textbf{Precision / Format} & \textbf{4b PTQ} & \textbf{Mul.-Free Scale} & \textbf{Online Softmax} & \textbf{Attn.\ Spill} & \textbf{Decoder Scope} \\
 \midrule
-ITA~\cite{islamoglu2023ita}      & INT8 (Sym.)      & No (INT8)    & N/A          & Int.\ Softmax  & Partial ($S$/$P$) & Attn.\ + Linear \\
-VSQ~\cite{keller2023vsq}         & INT4 (Per-Vec.)  & No (QAT)     & No (FP32)    & SW / Aux       & Off-Chip          & GEMM Only \\
-SoftEx~\cite{belano2025softex}   & BF16             & No (BF16)    & N/A          & 3-Pass Exp HW  & SRAM / DRAM       & MatMul + NL \\
-OFQ-LLM~\cite{wang2025ofqllm}    & Mixed INT4/8     & Partial      & Shift/Int    & Offload / Aux  & Off-Chip          & Linear + Attn. \\
-MiX~\cite{liao2026mix}           & MiX-4.5b (FP4)   & Yes          & No (FP Mul)  & EXPU / LUT     & Fused             & VLM / LLM \\
-HiKV~\cite{fang2026hikv}         & FP16             & No (FP16)    & N/A          & RIS + Score    & Off-Chip          & KV Decode \\
-\textbf{Log8LLM (Ours)}          & \textbf{Log8-FP4 (4.5b)} & \textbf{Yes} & \textbf{Yes (CSD+SLQ)} & \textbf{Exp-Free Online} & \textbf{Zero Spill} & \textbf{All 6 Stages} \\
+ITA~\cite{islamoglu2023ita}      & INT8 (Sym.)      & No (QAT)     & N/A               & Int.\ Softmax  & Partial ($S$/$P$) & Attn.\ + Linear \\
+VSQ~\cite{keller2023vsq}         & INT4 (Per-Vec.)  & No (QAT)     & No (FP Mul)       & Approx.\ SM    & Off-Chip          & BERT / ResNet \\
+SoftEx~\cite{belano2025softex}   & BF16             & No (BF16)    & N/A               & 2-Pass Exp HW  & SRAM / DRAM       & MatMul + NL \\
+OFQ-LLM~\cite{wang2025ofqllm}    & Mixed INT4/8     & Yes          & Shift / Int       & Offload / Aux  & Off-Chip          & Linear + Attn. \\
+MiX~\cite{liao2026mix}           & MiX-4.5b (FP4)   & Yes          & Hybrid (Shift/FP) & K-Smoother     & Fused             & VLM / LLM \\
+HiKV~\cite{fang2026hikv}         & FP16             & No (FP16)    & N/A               & RIS + Score    & Off-Chip          & KV Decode \\
+\textbf{Log8LLM (Ours)}          & \textbf{Log8-FP4 (4.5b)} & \textbf{Yes} & \textbf{Yes (CSD+SLQ)} & \textbf{Exp-Free Online} & \textbf{Zero Spill} & \textbf{Full LLM Layer} \\
 \bottomrule
 \end{tabular}%
 }
@@ -165,41 +160,41 @@ Spacing shared scales at uniform $1/8$-octave increments yields a multiplicative
 Consider the dot product between a \texttt{Log8-FP4} activation block $(\mathbf{a}, s_a)$ and weight block $(\mathbf{w}, s_w)$. Because block scales live in the base-2 logarithmic domain, scale multiplication reduces strictly to an exact 8-bit integer addition decomposed by arithmetic division by 8:
 \begin{equation}
 \begin{aligned}
-s_{\mathrm{eff}} &= s_a + s_w = 8q + r, \\
-q &= \lfloor s_{\mathrm{eff}}/8 \rfloor \in \mathbb{Z},\quad r = s_{\mathrm{eff}} \bmod 8 \in \{0,1,\dots,7\}.
+s_{\mathrm{eff}} &= s_a + s_w = 8q_s + r_s, \\
+q_s &= \lfloor s_{\mathrm{eff}}/8 \rfloor \in \mathbb{Z},\quad r_s = s_{\mathrm{eff}} \bmod 8 \in \{0,1,\dots,7\}.
 \end{aligned}
 \label{eq:scale_add}
 \end{equation}
-Here, the signed integer quotient $q$ governs an exact power-of-two barrel shift, leaving only the 3-bit sub-octave residual $2^{r/8}$. Let $P = \sum_{j=0}^{15} (2a_j)(2w_j) \in [-2304, +2304]$ denote the exact integer ($\mathrm{Q2}$) intra-block dot product. Instead of using an 8-bit floating-point scale multiplier as in NVFP4, we evaluate $P \cdot 2^{r/8}$ using an 8-entry, 3-term Canonical Signed Digit (CSD) fractional constant $m_r \approx 32 \cdot 2^{r/8}$ (Table~\ref{tab:csd}):
+Here, the signed integer quotient $q_s$ governs an exact power-of-two barrel shift, leaving only the 3-bit sub-octave residual $2^{r_s/8}$. Let $D = \sum_{j=0}^{15} (2a_j)(2w_j) \in [-2304, +2304]$ denote the exact integer ($\mathrm{Q2}$) intra-block dot product. Instead of using an 8-bit floating-point scale multiplier as in NVFP4, we evaluate $D \cdot 2^{r_s/8}$ using an 8-entry, 3-term Canonical Signed Digit (CSD) fractional constant $m_{r_s} \approx 32 \cdot 2^{r_s/8}$ (Table~\ref{tab:csd}):
 \begin{equation}
 \begin{aligned}
-P \cdot 2^{r/8} \approx \frac{P \cdot m_r}{32}
-&= \frac{1}{32}\!\left(P \cdot 2^{k_0} \pm P \cdot 2^{k_1} \pm P \cdot 2^{k_2}\right), \\
+D \cdot 2^{r_s/8} \approx \frac{D \cdot m_{r_s}}{32}
+&= \frac{1}{32}\!\left(D \cdot 2^{k_0} \pm D \cdot 2^{k_1} \pm D \cdot 2^{k_2}\right), \\
 &\qquad k_0 \in \{5, 6\}.
 \end{aligned}
 \label{eq:csd}
 \end{equation}
-Because $m_r$ contains at most three signed non-zero power-of-two terms, every sub-octave scaling collapses to adding three shifted copies of $P$, achieving $0.80\%$ RMS relative error and $1.65\%$ ($0.14$\,dB) peak error across $r \in \{0,\dots,7\}$ with zero multipliers before shifting by $q$ into fixed-point \texttt{Q16.16} integer accumulation.
+Because $m_{r_s}$ contains at most three signed non-zero power-of-two terms, every sub-octave scaling collapses to adding three shifted copies of $D$, achieving $0.80\%$ RMS relative error and $1.65\%$ ($0.14$\,dB) peak error across $r_s \in \{0,\dots,7\}$ with zero multipliers before shifting by $q_s$ into fixed-point \texttt{Q16.16} integer accumulation.
 
 \begin{table}[t]
 \centering
-\caption{Exact 3-Term CSD Fractional Scaling Constants Approximating $2^{r/8} \approx m_r/32$}
+\caption{Exact 3-Term CSD Fractional Scaling Constants Approximating $2^{r_s/8} \approx m_{r_s}/32$}
 \label{tab:csd}
 \footnotesize
 \setlength{\tabcolsep}{4.0pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}ccccc@{}}
 \toprule
-\textbf{Residual $r$} & \textbf{Exact $32{\cdot}2^{r/8}$} & \textbf{CSD $m_r$} & \textbf{Shift-Add Form ($32\times$ Gain, 0 Mul)} & \textbf{Rel.\ Error} \\
+\textbf{Residual $r_s$} & \textbf{Exact $32{\cdot}2^{r_s/8}$} & \textbf{CSD $m_{r_s}$} & \textbf{Shift-Add Form ($32\times$ Gain, 0 Mul)} & \textbf{Rel.\ Error} \\
 \midrule
-$0$ & $32.00$ & $32$ & $P \cdot 2^{5}$                                 & $0.00\%$ \\
-$1$ & $34.90$ & $35$ & $P \cdot 2^{5} + P \cdot 2^{1} + P \cdot 2^{0}$ & $+0.30\%$ \\
-$2$ & $38.05$ & $38$ & $P \cdot 2^{5} + P \cdot 2^{2} + P \cdot 2^{1}$ & $-0.14\%$ \\
-$3$ & $41.50$ & $41$ & $P \cdot 2^{5} + P \cdot 2^{3} + P \cdot 2^{0}$ & $-1.21\%$ \\
-$4$ & $45.25$ & $46$ & $P \cdot 2^{5} + P \cdot 2^{4} - P \cdot 2^{1}$ & $+1.65\%$ \\
-$5$ & $49.35$ & $49$ & $P \cdot 2^{5} + P \cdot 2^{4} + P \cdot 2^{0}$ & $-0.71\%$ \\
-$6$ & $53.82$ & $54$ & $P \cdot 2^{6} - P \cdot 2^{3} - P \cdot 2^{1}$ & $+0.34\%$ \\
-$7$ & $58.69$ & $59$ & $P \cdot 2^{6} - P \cdot 2^{2} - P \cdot 2^{0}$ & $+0.53\%$ \\
+$0$ & $32.00$ & $32$ & $D \cdot 2^{5}$                                 & $0.00\%$ \\
+$1$ & $34.90$ & $35$ & $D \cdot 2^{5} + D \cdot 2^{1} + D \cdot 2^{0}$ & $+0.30\%$ \\
+$2$ & $38.05$ & $38$ & $D \cdot 2^{5} + D \cdot 2^{2} + D \cdot 2^{1}$ & $-0.14\%$ \\
+$3$ & $41.50$ & $41$ & $D \cdot 2^{5} + D \cdot 2^{3} + D \cdot 2^{0}$ & $-1.21\%$ \\
+$4$ & $45.25$ & $46$ & $D \cdot 2^{5} + D \cdot 2^{4} - D \cdot 2^{1}$ & $+1.65\%$ \\
+$5$ & $49.35$ & $49$ & $D \cdot 2^{5} + D \cdot 2^{4} + D \cdot 2^{0}$ & $-0.71\%$ \\
+$6$ & $53.82$ & $54$ & $D \cdot 2^{6} - D \cdot 2^{3} - D \cdot 2^{1}$ & $+0.34\%$ \\
+$7$ & $58.69$ & $59$ & $D \cdot 2^{6} - D \cdot 2^{2} - D \cdot 2^{0}$ & $+0.53\%$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -208,7 +203,7 @@ $7$ & $58.69$ & $59$ & $P \cdot 2^{6} - P \cdot 2^{2} - P \cdot 2^{0}$ & $+0.53\
 \subsection{One-Pass Bit-Field Streaming Log-Quantization}
 \label{subsec:slq}
 
-An IEEE-754 FP16 activation is represented as $x_j = (-1)^{\sigma_j} \cdot 2^{E_j - 15}(1 + M_j/2^{10})$ with biased 5-bit exponent $E_j \in \{0,\dots,31\}$ and 10-bit mantissa $M_j \in \{0,\dots,1023\}$. Conventional dynamic FP4 quantizers such as NVFP4 compute the true block peak $|x|_{\max}$, convert or look up $1/S_{\mathrm{E4M3}}$, and multiply or barrel-shift all 16 elements to find nearest \texttt{E2M1} codes~\cite{liao2026mix}. We eliminate all multipliers, dividers, reciprocal LUTs, and shifters by exploiting Mitchell's logarithmic identity $\log_2(1 + f) \approx f$ directly at the bit-field level. Concatenating $E_j$ with only the top 3 mantissa bits $M_j[9{:}7]$ forms an 8-bit unsigned $1/8$-octave logarithmic magnitude index $\mu_j \approx 8\log_2|x_j| + 120$:
+An IEEE-754 FP16 activation is represented as $x_j = (-1)^{\sigma_j} \cdot 2^{E_j - 15}(1 + M_j/2^{10})$ with biased 5-bit exponent $E_j \in \{0,\dots,31\}$ and 10-bit mantissa $M_j \in \{0,\dots,1023\}$. Conventional dynamic FP4 quantizers such as NVFP4 compute the true block peak $|x|_{\max}$, convert or look up $1/S_{\mathrm{E4M3}}$, and multiply or barrel-shift all 16 elements to find nearest \texttt{E2M1} codes~\cite{nvidia2025nvfp4,liao2026mix}. We eliminate all multipliers, dividers, reciprocal LUTs, and shifters by exploiting Mitchell's logarithmic identity $\log_2(1 + f) \approx f$ directly at the bit-field level. Concatenating $E_j$ with only the top 3 mantissa bits $M_j[9{:}7]$ forms an 8-bit unsigned $1/8$-octave logarithmic magnitude index $\mu_j \approx 8\log_2|x_j| + 120$:
 \begin{equation}
 \mu_j =
 \begin{cases}
@@ -259,39 +254,39 @@ e_P &= \mathrm{clip}_{[-128,\, 127]}\!\left(\left\lfloor 8\!\left(\tilde{s}_{\ma
 \end{aligned}
 \label{eq:pblk}
 \end{equation}
-where $21 = \mathrm{round}(8\log_2 6)$ is an invariant scale offset across all sub-blocks that cancels identically when dividing $\tilde{\mathbf{o}}^{(N_b)}/\ell^{(N_b)}$, and $2^{e_P/8}$ reuses the exact 3-term CSD constant $m_{r_P}/32$ from Table~\ref{tab:csd}. When a KV tile spans multiple 16-key sub-blocks whose running row maximum increases mid-tile from $m_{\mathrm{sub}}$ to final tile max $m^{(b)}$, already-emitted sub-block exponents remain exact by applying the integer exponent offset $\lfloor 8(m_{\mathrm{sub}} - m^{(b)}) \rfloor$ to $e_P$ prior to $P V^\top$ accumulation, avoiding any re-reading or recomputation of scores.
+where $21 = \mathrm{round}(8\log_2 6)$ is an invariant scale offset across all sub-blocks that cancels identically when dividing $\tilde{\mathbf{o}}^{(N_b)}/\ell^{(N_b)}$, and $2^{e_P/8}$ reuses the exact 3-term CSD constant $m_{r_P}/32$ from Table~\ref{tab:csd}. When a KV tile spans multiple 16-key sub-blocks whose running row maximum increases mid-tile from $m_{\mathrm{sub}}$ to final tile max $m^{(b)}$, already-emitted sub-block exponents remain exact by applying the integer exponent offset $\lfloor 8(m_{\mathrm{sub}} - m^{(b)}) \rfloor$ to $e_P$ prior to $P V$ accumulation, avoiding any re-reading or recomputation of scores.
 
 \subsubsection{Online Shift-CSD Rescaling \& Deferred Single-Shot $1/\ell$}
-Whenever tile $b$ raises the running maximum ($\Delta m = m^{(b-1)} - m^{(b)} < 0$ in \texttt{Q16.16}), directly reading the arithmetic integer part and top three fractional bits of $\Delta m$ extracts its $1/8$-octave step $8q_m + r_m = \lfloor 8\,\Delta m \rfloor$ ($q_m \le 0$, $r_m \in \{0,\dots,7\}$) with zero division. Both the denominator and \texttt{Q16.16} partial output rescale online via the shared multiplier-less Shift-CSD operator $\mathrm{CSD}(z, q, r) = (z \ggg (-q)) \cdot \frac{m_r}{32}$:
+Whenever tile $b$ raises the running maximum ($\Delta m = m^{(b-1)} - m^{(b)} < 0$ in octaves, \texttt{Q16.16}), directly reading the integer part and top three fractional bits of $\Delta m$ extracts its $1/8$-octave integer step $\Delta m_8 \triangleq \lfloor 8\,\Delta m \rfloor = 8q_m + r_m$ ($q_m \le 0$, $r_m \in \{0,\dots,7\}$) with zero division, so $2^{\Delta m} \approx 2^{\Delta m_8 / 8}$. Both the denominator and \texttt{Q16.16} partial output rescale online via the shared multiplier-less Shift-CSD operator $\mathrm{CSD}(z, q_m, r_m) = (z \ggg (-q_m)) \cdot \frac{m_{r_m}}{32}$:
 \begin{equation}
 \begin{aligned}
 \ell^{(b)} &= \mathrm{CSD}\!\left(\ell^{(b-1)}, q_m, r_m\right) + \sum_{b_{\mathrm{sub}} \subset b} \Delta \ell_{b_{\mathrm{sub}}}, \\
-\tilde{\mathbf{o}}^{(b)} &= \mathrm{CSD}\!\left(\tilde{\mathbf{o}}^{(b-1)}, q_m, r_m\right) + \tilde{P}_b V_b^\top.
+\tilde{\mathbf{o}}^{(b)} &= \mathrm{CSD}\!\left(\tilde{\mathbf{o}}^{(b-1)}, q_m, r_m\right) + \tilde{P}_b V_b.
 \end{aligned}
 \label{eq:csd_online}
 \end{equation}
-Only after the final KV tile $b{=}N_b$ completes does a single 5-bit leading-one-normalized lookup in a shared 32-entry reciprocal LUT produce $1/\ell^{(N_b)}$, yielding normalized head outputs $\mathbf{o} = \tilde{\mathbf{o}}^{(N_b)} \cdot (1/\ell^{(N_b)})$ encoded back into \texttt{Log8-FP4} via~(\ref{eq:slq_mu})--(\ref{eq:slq_scale}). Algorithm~\ref{alg:flashattn} summarizes the four-phase execution per query tile.
+Only after the final KV tile $b{=}N_b$ completes does a single leading-one-normalized lookup in a shared 32-entry reciprocal LUT produce $1/\ell^{(N_b)}$, yielding normalized head outputs $\mathbf{o} = \tilde{\mathbf{o}}^{(N_b)} \cdot (1/\ell^{(N_b)})$ encoded back into \texttt{Log8-FP4} via~(\ref{eq:slq_mu})--(\ref{eq:slq_scale}). Algorithm~\ref{alg:flashattn} summarizes the four-phase execution per query tile.
 
 \begin{algorithm}[t]
 \caption{Exp-Free Log-Domain Online FlashAttention (4-Phase Tile Execution)}
 \label{alg:flashattn}
 \begin{algorithmic}[1]
-\REQUIRE Query tile $Q$ (\texttt{Log8-FP4}, folded via (\ref{eq:wq_fold})), KV tiles $\{(K_b, V_b^\top)\}_{b=1}^{N_b}$ (\texttt{Log8-FP4}), causal/padding mask $M$
+\REQUIRE Query tile $Q$ (\texttt{Log8-FP4}, folded via (\ref{eq:wq_fold})), KV tiles $\{(K_b, V_b)\}_{b=1}^{N_b}$ (\texttt{Log8-FP4}), causal/padding mask $\mathcal{M}$
 \ENSURE Normalized attention output $O$ (\texttt{Log8-FP4})
 \STATE Initialize $m \leftarrow -\infty$, $\ell \leftarrow 0$, $\tilde{O} \leftarrow \mathbf{0}$ (\texttt{Q16.16})
 \FOR{KV tile $b = 1, \dots, N_b$}
     \STATE \textbf{Phase 1 ($QK^\top$ \& Exp-Free Softmax --- 0 Score Spill):}
     \STATE Compute base-2 log scores $\tilde{S}_b = Q K_b^\top$ (\texttt{Q16.16}) via (\ref{eq:scale_add})--(\ref{eq:csd}), keeping $\tilde{S}_b$ on-chip
-    \STATE Apply mask $M$, find sub-block peaks $\tilde{s}_{\mathrm{bmax}}$, and update $m^{(b)} = \max(m^{(b-1)}, \max \tilde{s}_{\mathrm{bmax}})$ with $\Delta m = m^{(b-1)} - m^{(b)}$
+    \STATE Apply mask $\mathcal{M}$, find sub-block peaks $\tilde{s}_{\mathrm{bmax}}$, and update $m^{(b)} = \max(m^{(b-1)}, \max \tilde{s}_{\mathrm{bmax}})$ with $\Delta m_8 = \lfloor 8(m^{(b-1)} - m^{(b)}) \rfloor$
     \STATE Compute $d_t = \tilde{s}_{\mathrm{bmax}} - \tilde{s}_t$, map to \texttt{E2M1} codes $q_{P,t}$ via (\ref{eq:exp_cancel}), and write $P_b$ (\texttt{Log8-FP4}, (\ref{eq:pblk})) to on-chip SRAM
     \STATE Compute $\Delta \ell_b$ via 3-term CSD and track sub-block maximum offsets within tile $b$
     \STATE \textbf{Phase 2 (Online CSD Rescaling --- $b > 1$):}
-    \STATE Decompose $\lfloor 8\,\Delta m \rfloor = 8q_m + r_m$; update $\ell^{(b)} \leftarrow \mathrm{CSD}(\ell^{(b-1)}, q_m, r_m) + \Delta \ell_b$ via (\ref{eq:csd_online})
+    \STATE Decompose $\Delta m_8 = 8q_m + r_m$; update $\ell^{(b)} \leftarrow \mathrm{CSD}(\ell^{(b-1)}, q_m, r_m) + \Delta \ell_b$ via (\ref{eq:csd_online})
     \IF{$b > 1$}
         \STATE Rescale $\tilde{O}' \leftarrow \mathrm{CSD}(\tilde{O}^{(b-1)}, q_m, r_m)$ into accumulator buffer
     \ENDIF
     \STATE \textbf{Phase 3 (Context Accumulation):}
-    \STATE Reconcile intra-tile sub-block exponent offsets on $P_b$ and accumulate $\tilde{O}^{(b)} \leftarrow \tilde{O}' + \tilde{P}_b V_b^\top$ (\texttt{Q16.16})
+    \STATE Reconcile intra-tile sub-block exponent offsets on $P_b$ and accumulate $\tilde{O}^{(b)} \leftarrow \tilde{O}' + \tilde{P}_b V_b$ (\texttt{Q16.16})
     \STATE \textbf{Phase 4 (Conditional Drain):}
     \IF{$b < N_b$}
         \STATE Retain intermediate $\tilde{O}^{(b)}$ (\texttt{Q16.16}) in on-chip SRAM
@@ -311,12 +306,12 @@ Only after the final KV tile $b{=}N_b$ completes does a single 5-bit leading-one
 
 Fig.~\ref{fig:sys_arch} illustrates the top-level \textbf{Log8LLM} SoC architecture, and Table~\ref{tab:arch_specs} summarizes its architectural parameters. Following a top-down organization centered on our three arithmetic and dataflow contributions, the accelerator integrates a 16-lane, 256-MAC \texttt{Log8-FP4} compute core (\textbf{[C1]}), a 16-lane one-pass Streaming Log-Quantizer (SLQ, \textbf{[C2]}), and a multiplier-less Exp-Free FlashAttention engine (\textbf{[C3]}) comprising the exp-free softmax generator, shared denominator accumulator with 32-entry $1/\ell$ LUT, and 8-lane CSD $O$-rescaler.
 
-To execute all six Transformer decoder stages end-to-end on-chip without host-CPU offloads, the compute core is supported by a compact set of system infrastructure blocks: (1)~a 288-KB dual-buffered unified on-chip SRAM (32 banks) connected via a 34-port sparse crossbar to four asymmetric data streamers and a bidirectional DMA engine bridging the 512-bit external LPDDR interface to packed $4.5$\,b/elem on-chip streams; (2)~an 8-lane pipelined FP20 Special Function Unit (In-Line SFU) sharing internal arithmetic units for RMSNorm, RoPE, residual additions, and multiplier-less piecewise-linear SwiGLU, alongside a double-buffered $16{\times}16$ V-Transpose engine that reorients value projections into transposed $V^\top$ tiles ahead of SLQ; and (3)~an RV32I host core that writes Control and Status Registers (CSRs) once per layer stage, delegating multi-tile GEMM and FlashAttention sequencing---including head-dimension slicing and dual-buffer memory swaps---to a lightweight Top Controller with zero per-tile host interrupts.
+To execute all six Transformer decoder stages end-to-end on-chip without host-CPU offloads, the compute core is supported by a compact set of system infrastructure blocks: (1)~a 288-KB dual-buffered unified on-chip SRAM (32 banks) connected via a banked sparse TCDM interconnect to four asymmetric data streamers and a bidirectional DMA engine bridging the external LPDDR interface to packed $4.5$\,b/elem on-chip streams; (2)~an 8-lane pipelined In-Line Special Function Unit (In-Line SFU) sharing internal arithmetic units for RMSNorm, RoPE, residual additions, and multiplier-less piecewise-linear SwiGLU, alongside a double-buffered $16{\times}16$ V-Transpose engine that reorients value projections into transposed $V^\top$ memory tiles ahead of SLQ (enabling $P V$ accumulation to reuse the identical weight-streaming MAC datapath); and (3)~an external host CSR interface that configures control registers once per layer stage, delegating multi-tile GEMM and FlashAttention sequencing---including head-dimension slicing and dual-buffer memory swaps---to a lightweight Top Controller with zero per-tile host interrupts.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.76\textwidth]{fig05_system_arch.pdf}
-\caption{Top-level \textbf{Log8LLM} SoC architecture integrating the 256-MAC \texttt{Log8-FP4} compute core (\textbf{[C1]}), 1-pass SLQ encoder (\textbf{[C2]}), and Exp-Free FlashAttention engine (\textbf{[C3]}), supported by unified dual-buffer SRAM, DMA, In-Line FP20 SFU, $16{\times}16$ V-Transpose, and Top Controller orchestration.}
+\caption{Top-level \textbf{Log8LLM} accelerator architecture integrating the 256-MAC \texttt{Log8-FP4} compute core (\textbf{[C1]}), 1-pass SLQ encoder (\textbf{[C2]}), and Exp-Free FlashAttention engine (\textbf{[C3]}), supported by unified dual-buffer SRAM, DMA, In-Line SFU, $16{\times}16$ V-Transpose, and Top Controller orchestration.}
 \label{fig:sys_arch}
 \end{figure*}
 
@@ -330,14 +325,14 @@ To execute all six Transformer decoder stages end-to-end on-chip without host-CP
 \toprule
 \textbf{Subsystem} & \textbf{Architectural Specification} \\
 \midrule
-Technology / Clock & ASAP7 7\,nm / 500\,MHz (Post-Route P\&R; 600\,MHz Post-Syn.) \\
+Technology / Clock & ASAP7 7\,nm Multi-$V_t$ / 500\,MHz (Post-Syn.\ \& Post-Route) \\
 Data Format & \texttt{Log8-FP4} ($B{=}16$ \texttt{E2M1} + 8-bit signed S4.3 scale, $4.50$\,b/elem) \\
 Compute Core [C1] & 16 PE Lanes $\times$ 16 MACs = 256 MACs/cyc (256\,GOPS @ 500\,MHz); 3-Term CSD (0 scale multipliers) \\
 Accumulator [C1] & 1\,KB ($16{\times}512\text{b}$) 1W2R D-Latch, \texttt{Q16.16} INT32, Split 16b+16b MSB Clock Gating ($-43.8\%$ toggles), Lazy FP16 Drain \\
 Quantizer [C2] & 16-Lane 1-Pass SLQ (2-cycle latency; 0 Mul / 0 Div / 0 Shifter) \\
 Attention [C3] & Exp-Free Online Softmax (0 EXPU, 0 score spill), 32-bit CSD $\ell$-Accum + shared 32-entry $1/\ell$ LUT, 8-Lane CSD $O$-Rescaler \\
-On-Chip SRAM & 288-KB Dual-Buffer Unified SRAM (32 banks), 34-Port Sparse Crossbar \\
-Support Units & $512\text{b}\leftrightarrow 8{\times}72\text{b}$ DMA, 8-Lane FP20 In-Line SFU, $16{\times}16$ V-Transpose, RV32I + Top Controller \\
+On-Chip SRAM & 288-KB Dual-Buffer Unified SRAM (32 banks), Banked Sparse Interconnect \\
+Support Units & Gearbox DMA, 8-Lane In-Line SFU, $16{\times}16$ V-Transpose, Top Controller + Host CSR \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -351,9 +346,9 @@ A central design objective of \textbf{Log8LLM} is maximizing silicon utilization
 \item \textbf{Linear / GEMM Mode (Fig.~\ref{fig:flash_df}(a)):} Input multiplexers route \texttt{Log8-FP4} weights (\textit{Wt}) and activations (\textit{Act}) from on-chip SRAM into the 16-lane MAC array, while attention-specific blocks remain idle and clock-gated. Partial sums accumulate in \texttt{Q16.16} inside the 1\,KB 1W2R D-latch and drain upon tile completion through the Lazy FP16 Drain normalizer into the In-Line SFU (for fused RMSNorm, RoPE, SwiGLU, or residual addition) or the $16{\times}16$ V-Transpose unit (for $V_{\mathrm{proj}}$). The resulting FP16 vector streams straight into 1-Pass SLQ, writing packed \texttt{Log8-FP4} outputs back to on-chip SRAM without intermediate off-chip round-trips.
 
 \item \textbf{4-Phase Exp-Free FlashAttention Mode (Fig.~\ref{fig:flash_df}(b)):} Realizing Algorithm~\ref{alg:flashattn}, the hardware orchestrates four closed-loop phases across the shared fabric:
-(1)~\emph{Phase~1 ($QK^\top$ \& Exp-Free Softmax --- Zero Score Spill):} SRAM streams $Q$ and $K$ tiles into the MAC array; raw \texttt{Q16.16} base-2 scores $S$ drain straight into Exp-Free Softmax without ever writing $S$ to SRAM or DRAM. Softmax updates running maxima $m$, forwards $\Delta m$ to the rescaler and $\Delta \ell$ to the $\ell$-accumulator, and writes quantized \texttt{Log8-FP4} probability tiles $P$ directly into on-chip SRAM (\textit{P Wr} port, zero DRAM traffic).
-(2)~\emph{Phase~2 (Online $O_{32\mathrm{b}}$ CSD Pre-Load):} For subsequent KV tiles ($b > 1$), intermediate \texttt{Q16.16} partial outputs $O_{32\mathrm{b}}$ stream from SRAM ($O_{32\mathrm{b}}$ Rd) through the 8-Lane CSD $O$-Rescaler ($O' = O \cdot 2^{\Delta m/8}$) and pre-load into the D-latch via the Pre-Load MUX.
-(3)~\emph{Phase~3 ($P{\cdot}V^\top$ Context Accumulation):} Input multiplexers switch to SRAM-resident $P$ and $V^\top$ tiles, reusing the identical 16-lane MAC array to accumulate $PV^\top$ onto the rescaled $O'$ inside the D-latch (reconciling any intra-tile sub-block exponent offset on $P$ on the fly).
+(1)~\emph{Phase~1 ($QK^\top$ \& Exp-Free Softmax --- Zero Score Spill):} SRAM streams $Q$ and $K$ tiles into the MAC array; raw \texttt{Q16.16} base-2 scores $\tilde{S}$ drain straight into Exp-Free Softmax without ever writing $\tilde{S}$ to SRAM or DRAM. Softmax updates running maxima $m$, forwards the $1/8$-octave step $\Delta m_8$ to the rescaler and $\Delta \ell$ to the $\ell$-accumulator, and writes quantized \texttt{Log8-FP4} probability tiles $P$ directly into on-chip SRAM (\textit{P Wr} port, zero DRAM traffic).
+(2)~\emph{Phase~2 (Online $O_{32\mathrm{b}}$ CSD Pre-Load):} For subsequent KV tiles ($b > 1$), intermediate \texttt{Q16.16} partial outputs $O_{32\mathrm{b}}$ stream from SRAM ($O_{32\mathrm{b}}$ Rd) through the 8-Lane CSD $O$-Rescaler ($O' = O \cdot 2^{\Delta m_8/8}$) and pre-load into the D-latch via the Pre-Load MUX.
+(3)~\emph{Phase~3 ($P V$ Context Accumulation):} Input multiplexers switch to SRAM-resident $P$ and transposed $V^\top$ tiles, reusing the identical 16-lane MAC array to accumulate $PV$ onto the rescaled $O'$ inside the D-latch (reconciling any intra-tile sub-block exponent offset on $P$ on the fly).
 (4)~\emph{Phase~4 (Conditional Drain):} Intermediate KV tiles ($b < N_b$) bypass FP16 normalization and write raw \texttt{Q16.16} $O_{32\mathrm{b}}$ back to on-chip SRAM. Only on the final KV tile ($b = N_b$) does Lazy FP16 Drain multiply by the single shared $1/\ell$ reciprocal, bypass the inactive In-Line SFU, and re-quantize final $O_{\mathrm{attn}}$ via 1-Pass SLQ into SRAM.
 \end{itemize}
 
@@ -372,17 +367,17 @@ Both prompt prefill and autoregressive GQA decode map seamlessly onto Fig.~\ref{
 Fig.~\ref{fig:mac_dlatch} details the 2-stage microarchitecture of the 256-MAC \texttt{Log8-FP4} compute core, split-MSB D-latch accumulator, and lazy FP16 drain unit:
 
 \begin{itemize}
-\item \textbf{Stage 1A \& 1B (Scale Sync, Dot Product \& 3-Term CSD):} At the activation input (\textit{Act / P}), an optional Scale Sync adder applies intra-tile exponent offset $\Delta e_P$ during $PV^\top$ execution before broadcasting the 64-bit \texttt{E2M1} payload and 8-bit \texttt{Log8} scale to 16 parallel PE lanes ($256$\,MACs/cycle). Inside each lane, sixteen 4-bit FP4 LUT multipliers compute exact \texttt{Q2} products condensed by a $4{:}2$ CSA + CPA reduction tree ($13$\,b). Concurrently, an 8-bit signed scale adder computes $s_a + s_w = 8q + r$ per~(\ref{eq:scale_add}). The 3-bit residual $r$ selects three hardwired shifted copies of the intra-block dot product ($\ll 5$ or $\ll 6$, $r$-Shift Term~1, $r$-Shift Term~2) summed by a single 19-bit $3{:}2$ CSA + CPA per~(\ref{eq:csd}) with zero multipliers. A bidirectional barrel shifter then aligns the 19-bit \texttt{Q7} scaled product by $q + 9$ into saturating 32-bit \texttt{Q16.16} accumulation.
+\item \textbf{Stage 1A \& 1B (Scale Sync, Dot Product \& 3-Term CSD):} At the activation input (\textit{Act / P}), an optional Scale Sync adder applies intra-tile exponent offset $\Delta e_P$ during $PV$ execution before broadcasting the 64-bit \texttt{E2M1} payload and 8-bit \texttt{Log8} scale to 16 parallel PE lanes ($256$\,MACs/cycle). Inside each lane, sixteen 4-bit FP4 LUT multipliers compute exact \texttt{Q2} products condensed by a $4{:}2$ CSA + CPA reduction tree into the intra-block dot product $D$. Concurrently, an 8-bit signed scale adder computes $s_a + s_w = 8q_s + r_s$ per~(\ref{eq:scale_add}). The 3-bit residual $r_s$ selects three hardwired shifted copies of $D$ summed by a single $3{:}2$ CSA + CPA per~(\ref{eq:csd}) with zero multipliers, followed by a bidirectional barrel shifter aligning the scaled product by $q_s$ into saturating 32-bit \texttt{Q16.16} accumulation.
 
 \item \textbf{Stage 2 (Split-MSB 1W2R D-Latch Accumulator):} Rather than using power-hungry flip-flop accumulators at 256-MAC throughput, we employ a 1\,KB ($16{\times}512\text{b}$) 1W2R D-latch array supporting single-cycle Port-A partial-sum read-modify-write (RMW) concurrent with Port-B draining. Exploiting the narrow dynamic magnitude of early \texttt{Q16.16} partial sums, a combinational Sign Match detector tests whether the upper half $[31{:}16]$ equals the sign extension of the lower half $[15{:}0]$. Whenever matched, an Upper Clock Gate disables clock toggling on the upper 16-bit latch bank---cutting latch clock toggles by $43.8\%$---while recording a 1-bit Sign-Ext.\ Flag that losslessly reconstructs full 32-bit values on Port-A readback.
 
-\item \textbf{Port-B Lazy FP16 Drain:} Instead of normalizing after every MAC cycle as in FP32 accumulators, conversion from \texttt{Q16.16} to IEEE-754 FP16 (32-bit LZC + barrel shift + RNE rounding) executes only once per completed output tile on Port~B, amortizing normalization to $1.2\%$ of core power. The drain unit integrates a single final-tile $1/\ell$ multiplier (bypassed in GEMM and intermediate attention tiles), a Raw $O_{32\mathrm{b}}$ ($512\text{b} \to 2{\times}256\text{b}$) bypass path for intermediate KV tiles, and a direct $512\text{b}$ tap streaming $QK^\top$ scores straight to Exp-Free Softmax.
+\item \textbf{Port-B Lazy FP16 Drain:} Instead of normalizing after every MAC cycle as in FP32 accumulators, conversion from \texttt{Q16.16} to IEEE-754 FP16 (leading-zero count, barrel shift, and RNE rounding) executes only once per completed output tile on Port~B, amortizing normalization to $4.8\%$ of post-route core power ($0.75$\,mW of $15.70$\,mW, Table~\ref{tab:sys_breakdown}). The drain unit integrates a single final-tile $1/\ell$ multiplier (bypassed in GEMM and intermediate attention tiles), a raw 32-bit partial-output bypass path ($O_{32\mathrm{b}}$) for intermediate KV tiles, and a direct score tap streaming $QK^\top$ scores straight to Exp-Free Softmax.
 \end{itemize}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig06_mac_dlatch.pdf}
-\caption{Microarchitecture of the multiplier-less 256-MAC \texttt{Log8-FP4} compute core (\textbf{[C1]}), featuring Scale Sync, 3-term CSD fractional scaling, saturating \texttt{Q16.16} accumulation in a 1\,KB 1W2R D-latch with split 16b+16b MSB sign-extension clock gating ($-43.8\%$ clock toggles), and Port-B Lazy FP16 Drain ($1.2\%$ of core power).}
+\caption{Microarchitecture of the multiplier-less 256-MAC \texttt{Log8-FP4} compute core (\textbf{[C1]}), featuring Scale Sync, 3-term CSD fractional scaling, saturating \texttt{Q16.16} accumulation in a 1\,KB 1W2R D-latch with split 16b+16b MSB sign-extension clock gating ($-43.8\%$ clock toggles), and Port-B Lazy FP16 Drain ($4.8\%$ of post-route core power).}
 \label{fig:mac_dlatch}
 \end{figure*}
 
@@ -392,12 +387,12 @@ Fig.~\ref{fig:mac_dlatch} details the 2-stage microarchitecture of the 256-MAC \
 Fig.~\ref{fig:slq_sm} presents the circuit microarchitectures of the one-pass SLQ encoder and the complete Exp-Free FlashAttention engine:
 
 \begin{itemize}
-\item \textbf{One-Pass Streaming Log-Quantizer ([C2], Fig.~\ref{fig:slq_sm}(a)):} Operating as a 2-cycle feedforward pipeline at 16 FP16 elements ($256\text{b}$) per cycle, Stage~1 slices the 5-bit exponent $E$ and top 3 mantissa bits $M_{9:7}$ directly into the 8-bit log proxy $\mu_i$ per~(\ref{eq:slq_mu})---handling zero/subnormal ($0$) and saturation ($247$) via a MUX---and extracts $\mu_{\max}$ through a 4-level $16{:}1$ comparator tree. Stage~2 subtracts constant $140$ and clamps to $[-128, 127]$ to emit the shared 8-bit \texttt{Log8} scale $s_{\log 8}$ (forcing $0$ when $\mu_{\max} = 0$), while 16 parallel 8-bit subtractors compute $\Delta_i = \mu_{\max} - \mu_i$ and compare against seven fixed thresholds $\{2, 6, \dots, 36\}$ per~(\ref{eq:slq_scale}) to emit $64\text{b}$ \texttt{E2M1} codes merged with $s_{\log 8}$ and Sign bits into one \texttt{Log8-FP4} packet per cycle. Unlike an NVFP4 dynamic activation quantizer (also 1-pass at $B{=}16$, but requiring 17 multipliers, 16 barrel shifters, and a reciprocal LUT), SLQ consumes zero multipliers, zero dividers, and zero barrel shifters.
+\item \textbf{One-Pass Streaming Log-Quantizer ([C2], Fig.~\ref{fig:slq_sm}(a)):} Operating as a 2-cycle feedforward pipeline at 16 FP16 elements per cycle, Stage~1 slices each element's 5-bit exponent $E_j$ and top 3 mantissa bits $M_j[9{:}7]$ directly into the 8-bit log proxy $\mu_j$ per~(\ref{eq:slq_mu}) and extracts $\mu_{\max}$ through a 4-level $16{:}1$ comparator tree. Stage~2 subtracts constant $140$ and clamps to $[-128, 127]$ to emit the shared 8-bit \texttt{Log8} scale $s$, while 16 parallel 8-bit subtractors compute $\Delta_j = \mu_{\max} - \mu_j$ and compare against seven fixed thresholds $\{2, 6, \dots, 36\}$ per~(\ref{eq:slq_scale}) to pack $64\text{b}$ \texttt{E2M1} payloads with $s$ into one $72\text{b}$ \texttt{Log8-FP4} packet per cycle. Unlike an NVFP4 dynamic activation quantizer (which requires multipliers, barrel shifters, and a reciprocal LUT), SLQ consumes zero multipliers, zero dividers, and zero barrel shifters.
 
 \item \textbf{Exp-Free Online FlashAttention Engine ([C3], Fig.~\ref{fig:slq_sm}(b)):} Three tightly coupled multiplier-less units execute all online softmax and rescaling operations:
-(1)~\emph{Exp-Free Softmax \& Running Max Unit:} Incoming $16{\times}32\text{b}$ \texttt{Q16.16} scores pass through a mask MUX ($-\infty$) into a $16{:}1$ max tree extracting $\tilde{s}_{\mathrm{bmax}}$. A single-cycle feedback loop tracks per-query running maxima $m$ and emits the 11-bit $1/8$-octave shift $\Delta m{=}\{q,r\}$ whenever a new maximum is detected. Sixteen parallel lanes compute $e_P$ ($\gg 13$, $-21$, round+clamp per~(\ref{eq:pblk})) and integer differences $d_t = \tilde{s}_{\mathrm{bmax}} - \tilde{s}_t$ compared against seven fixed \texttt{Q16.16} thresholds (0 EXPU, (\ref{eq:exp_cancel})), writing $72\text{b}$ \texttt{Log8-FP4} probabilities $P$ straight to on-chip SRAM (\textit{P Wr}, zero score spill), while a 3-Term CSD block scales summed magnitudes $2|P_t|$ into $\Delta\ell$.
-(2)~\emph{Denominator Accumulator \& Shared 32-Entry $1/\ell$ LUT:} Tracks per-query 32-bit denominators $\ell$, rescaling prior sums via a single 32-bit CSD unit ($\cdot\,2^{\Delta m/8}$, (\ref{eq:csd_online})) when $m$ increases. Upon draining the final KV tile, a shared 31-bit LZC + shift normalizer indexes a $32{\times}16\text{b}$ reciprocal LUT ($2^{15}/(1+k/32)$), supplying the 21-bit $1/\ell$ factor once per row to Lazy FP16 Drain.
-(3)~\emph{8-Lane CSD $O$-Rescaler:} Streams $256\text{b/cycle}$ ($8{\times}32\text{b}$ \texttt{Q16.16}) of intermediate $O_{32\mathrm{b}}$ from on-chip SRAM ($O_{32\mathrm{b}}$ Rd), applies $O' = O \cdot 2^{\Delta m/8}$ across eight parallel multiplier-less CSD lanes using $\Delta m$, and packs two 256-bit cycles into $512\text{b}$ $O'_{32\mathrm{b}}$ feeding the D-latch pre-load port.
+(1)~\emph{Exp-Free Softmax \& Running Max Unit:} Incoming 16-lane \texttt{Q16.16} scores pass through a causal/padding mask into a $16{:}1$ max tree extracting $\tilde{s}_{\mathrm{bmax}}$. A single-cycle feedback loop tracks per-query running maxima $m$ and emits the $1/8$-octave step $\Delta m_8 = 8q_m + r_m$ whenever a new maximum is detected. Sixteen parallel lanes compute $e_P$ per~(\ref{eq:pblk}) and integer differences $d_t = \tilde{s}_{\mathrm{bmax}} - \tilde{s}_t$ compared against seven fixed \texttt{Q16.16} thresholds (0 EXPU, (\ref{eq:exp_cancel})), writing $72\text{b}$ \texttt{Log8-FP4} probabilities $P$ straight to on-chip SRAM (\textit{P Wr}, zero score spill), while a 3-Term CSD block accumulates $\Delta\ell$.
+(2)~\emph{Denominator Accumulator \& Shared 32-Entry $1/\ell$ LUT:} Tracks per-query 32-bit denominators $\ell$, rescaling prior sums via a single 32-bit CSD unit ($\cdot\,2^{\Delta m_8/8}$, (\ref{eq:csd_online})) when $m$ increases. Upon draining the final KV tile, a leading-one shift normalizer indexes a shared 32-entry reciprocal LUT, supplying $1/\ell$ once per row to Lazy FP16 Drain.
+(3)~\emph{8-Lane CSD $O$-Rescaler:} Streams intermediate \texttt{Q16.16} partial outputs $O_{32\mathrm{b}}$ from on-chip SRAM ($O_{32\mathrm{b}}$ Rd), applies $O' = O \cdot 2^{\Delta m_8/8}$ across eight parallel multiplier-less CSD lanes using $\Delta m_8$, and feeds rescaled $O'_{32\mathrm{b}}$ into the D-latch pre-load port.
 \end{itemize}
 
 \begin{figure*}[t]
@@ -415,29 +410,29 @@ Fig.~\ref{fig:slq_sm} presents the circuit microarchitectures of the one-pass SL
 \label{subsec:method}
 
 \subsubsection{Algorithmic Evaluation Setup}
-Quantization and attention accuracy are evaluated in PyTorch using bit-exact software models of the Log8-FP4 CSD arithmetic, 1-pass SLQ encoder, and exponent-free FlashAttention kernel across three open-weight edge LLMs: Llama-3.2-1B~\cite{dubey2024llama3}, SmolLM2-1.7B, and Qwen3-1.7B-Base. Perplexity (PPL) is measured on WikiText-2 and C4 under strictly training-free round-to-nearest (RTN) post-training quantization---without Hadamard rotation, smoothing, or calibration. All linear projections and KV-cache tensors are quantized to W4A4KV4 (retaining \texttt{embed\_tokens} and \texttt{lm\_head} in FP16), comparing Log8LLM against FP16, MXFP4 ($B{=}32$ and iso-bitwidth $B{=}16$, both OCP floor and ceil variants), and NVFP4 ($B{=}16$, both 1-level \texttt{UE4M3} and 2-level \texttt{FP32+UE4M3}) at $\texttt{seq\_len}{=}2048$ across the full WikiText-2 test split and 128 C4 chunks. While all baselines retain FP32 Softmax, Log8LLM additionally quantizes the attention probability matrix $P$ to 4-bit via exponent-free Softmax.
+Quantization and attention accuracy are evaluated in PyTorch using bit-exact software models of the Log8-FP4 CSD arithmetic, 1-pass SLQ encoder, and exponential-free FlashAttention kernel across three open-weight edge LLMs: Llama-3.2-1B~\cite{dubey2024llama3}, SmolLM2-1.7B~\cite{allal2025smollm2}, and Qwen3-1.7B-Base~\cite{yang2025qwen3} (hereafter Qwen3-1.7B). Perplexity (PPL) is measured on WikiText-2 and C4 under strictly training-free round-to-nearest (RTN) post-training quantization---without Hadamard rotation, smoothing, or calibration. All linear projections and KV-cache tensors are quantized to W4A4KV4 (retaining token embedding and output projection layers in FP16), comparing Log8LLM against FP16, MXFP4 ($B{=}32$ and iso-bitwidth $B{=}16$, both OCP floor and ceil variants), and NVFP4 ($B{=}16$, both 1-level \texttt{UE4M3} and 2-level \texttt{FP32+UE4M3}) at sequence length $L{=}2048$ across the full WikiText-2 test split and 128 C4 chunks. While all baselines retain FP32 Softmax, Log8LLM additionally quantizes the attention probability matrix $P$ to 4-bit via exponential-free Softmax.
 
 \subsubsection{Hardware Synthesis and System Modeling Setup}
 The complete Log8LLM accelerator ($256$\,MACs/cycle, $288$-KB 32-bank unified SRAM) and all component-level MAC/accumulator ablation variants are implemented in synthesizable SystemVerilog and synthesized with Synopsys Design Compiler targeting the ASAP7 7\,nm FinFET multi-$V_t$ standard-cell library ($0.7$\,V, $25^\circ$C) at a unified system clock frequency of $500$\,MHz, followed by post-route physical implementation in Cadence Innovus. The 32 single-port $256{\times}4{\times}72$-bit SRAM banks are characterized using 6T ASAP7 SRAM macro models ($0.0602$\,pJ/bit read, $0.0667$\,pJ/bit write, $1.60$\,mW total static leakage), and off-chip memory is modeled as a 32-bit JEDEC LPDDR5-6400 channel ($25.6$\,GB/s peak bandwidth, $9.0$\,pJ/bit).
 
 \subsubsection{RTL Verification and Analytical Model Calibration}
-End-to-end functional correctness of the full accelerator RTL is verified in Verilator using real pretrained weights from Llama-3.2-1B Layer~0 ($d_{\mathrm{model}}{=}2048$, $d_{\mathrm{ff}}{=}8192$, GQA 4:1, $40$\,MB DRAM image); injecting the RTL-computed Layer~0 output into Layers~1--15 yields a $0.9998$ cosine similarity across all $128{,}256$ vocabulary logits against pure FP16 inference and preserves the exact top-5 predicted next tokens. To evaluate full-model throughput and energy across 1B--8B LLMs and up to 64K context lengths, we build a tile-accurate analytical simulator calibrated against cycle-accurate Verilator simulation of a complete 6-stage Transformer decoder layer ($d_{\mathrm{model}}{=}512$, $d_{\mathrm{ff}}{=}1536$, GQA 4:1) at $500$\,MHz with a $25.6$\,GB/s token-bucket DRAM limiter. Under dual-buffer ping-pong execution, each operator's latency is modeled as $T_{\mathrm{op}} = T_{\mathrm{pro/epi}} + \max(T_{\mathrm{comp}},\, T_{\mathrm{DMA}})$ with calibrated DMA efficiency $\eta_{\mathrm{DMA}} = 0.88$, and total energy sums synthesis-derived active logic, SRAM dynamic/leakage, and LPDDR5 access energies. Across the full decoder layer, the simulator tracks RTL execution within $-5.72\%$ for compute-bound prefill ($M{=}64$, $N_{\mathrm{kv}}{=}64$; $+8.63\%$ DRAM traffic) and $-4.42\%$ for memory-bound decode ($M{=}1$, $N_{\mathrm{kv}}{=}256$; $-0.23\%$ DRAM traffic).
+End-to-end functional correctness of the full accelerator RTL is verified in Verilator using real pretrained weights from Llama-3.2-1B Layer~0 ($d_{\mathrm{model}}{=}2048$, $d_{\mathrm{ff}}{=}8192$, GQA 4:1); injecting the RTL-computed Layer~0 output into Layers~1--15 yields a $0.9998$ cosine similarity across all $128{,}256$ vocabulary logits against pure FP16 inference and preserves the exact top-5 predicted next tokens. To evaluate full-model throughput and energy across edge LLMs and up to $16\text{K}$ context lengths, we build a tile-accurate analytical simulator calibrated against cycle-accurate Verilator simulation of a complete 6-stage Transformer decoder layer ($d_{\mathrm{model}}{=}512$, $d_{\mathrm{ff}}{=}1536$, GQA 4:1) at $500$\,MHz with a bandwidth-limited $25.6$\,GB/s DRAM model. Under dual-buffer ping-pong execution, each operator's latency is modeled as $T_{\mathrm{op}} = T_{\mathrm{pro/epi}} + \max(T_{\mathrm{comp}},\, T_{\mathrm{DMA}})$ with calibrated DMA efficiency $\eta_{\mathrm{DMA}} = 0.88$, and total energy sums synthesis-derived active logic, SRAM dynamic/leakage, and LPDDR5 access energies. Across the full decoder layer, the simulator tracks RTL execution within $-6.03\%$ for compute-bound prefill ($M{=}64$, $N_{\mathrm{KV}}{=}64$; $+8.63\%$ DRAM traffic) and $-4.87\%$ for memory-bound decode ($M{=}1$, $N_{\mathrm{KV}}{=}256$; $-0.23\%$ DRAM traffic).
 
 
 \subsection{Algorithmic Accuracy Evaluation}
 \label{subsec:algo_rtl}
 
-Table~\ref{tab:ptq} compares strictly training-free W4A4KV4 round-to-nearest (RTN) perplexity across three 1B--2B edge LLMs at full $\texttt{seq\_len}{=}2048$ against FP16, $4.25$\,b/elem MXFP4 ($B{=}32$), and iso-bitwidth $4.50$\,b/elem baselines (\texttt{MXFP4} $B{=}16$ OCP floor, \texttt{MXFP4} $B{=}16$ ceil, 1-level \texttt{NVFP4} without global FP32 scaling, and 2-level \texttt{NVFP4}). Across all tested architectures, \textbf{Log8LLM (Ours)}---incorporating the 0-gate SLQ encoder (\textbf{[C2]}), 3-term CSD fractional scaling (\textbf{[C1]}), and 4-bit exponent-free Softmax (\textbf{[C3]}) while baselines retain FP32 Softmax---consistently avoids the severe degradation of power-of-two MXFP4 scales, outperforms iso-hardware 1-level \texttt{NVFP4} on Llama-3.2-1B and Qwen3-1.7B-Base, and closely tracks 2-level \texttt{NVFP4}.
+Table~\ref{tab:ptq} compares strictly training-free W4A4KV4 round-to-nearest (RTN) perplexity across three 1B--2B edge LLMs at $L{=}2048$ against FP16, $4.25$\,b/elem MXFP4 ($B{=}32$), and iso-bitwidth $4.50$\,b/elem baselines (\texttt{MXFP4} $B{=}16$ OCP floor, \texttt{MXFP4} $B{=}16$ ceil, 1-level \texttt{NVFP4} without global FP32 scaling, and 2-level \texttt{NVFP4}). Across all tested architectures, \textbf{Log8LLM (Ours)}---incorporating the 0-gate SLQ encoder (\textbf{[C2]}), 3-term CSD fractional scaling (\textbf{[C1]}), and 4-bit exponential-free Softmax (\textbf{[C3]}) while baselines retain FP32 Softmax---consistently avoids the severe degradation of power-of-two MXFP4 scales, outperforms iso-hardware 1-level \texttt{NVFP4} on Llama-3.2-1B and Qwen3-1.7B, and closely tracks 2-level \texttt{NVFP4}.
 
 \begin{table*}[t]
 \centering
-\caption{Training-Free W4A4KV4 PTQ Perplexity ($\downarrow$, Full WikiText-2 / 128-Chunk C4) Across Edge LLMs (\texttt{seq\_len=2048}, $B{=}16$ Unless Noted)}
+\caption{Training-Free W4A4KV4 PTQ Perplexity ($\downarrow$, Full WikiText-2 / 128-Chunk C4) Across Edge LLMs ($L{=}2048$, $B{=}16$ Unless Noted)}
 \label{tab:ptq}
 \footnotesize
 \setlength{\tabcolsep}{6.0pt}
 \begin{tabular}{@{}lclccc@{}}
 \toprule
-\textbf{Format / Method} & \textbf{Bit/elem} & \textbf{Scale / Softmax} & \textbf{Llama-3.2-1B} & \textbf{SmolLM2-1.7B} & \textbf{Qwen3-1.7B-Base} \\
+\textbf{Format / Method} & \textbf{Bit/elem} & \textbf{Scale / Softmax} & \textbf{Llama-3.2-1B} & \textbf{SmolLM2-1.7B} & \textbf{Qwen3-1.7B} \\
 \midrule
 FP16 & 16.00 & Native FP16 / FP32 & 9.76 / 13.72 & 8.11 / 12.95 & 9.39 / 15.26 \\
 MXFP4 ($B{=}32$, floor) & 4.25 & 1-lvl E8M0 / FP32 & 54.84 / 82.27 & 170.98 / 189.33 & 50.26 / 76.67 \\
@@ -455,12 +450,12 @@ Two quantitative findings emerge from Table~\ref{tab:ptq}:
 \begin{enumerate}
 \item \emph{Substantial gains over iso-bitwidth MXFP4:} At an identical $4.50$\,b/elem storage budget ($B{=}16$), Log8LLM reduces WikiText-2 perplexity relative to standard OCP \texttt{MXFP4} (floor) by $66.0\%$ on Llama-3.2-1B ($48.28 \to 16.41$), $93.7\%$ ($15.9\times$ lower PPL) on SmolLM2-1.7B ($188.84 \to 11.88$), and $41.8\%$ on Qwen3-1.7B-Base ($22.38 \to 13.04$). Even against the ceil-fixed \texttt{MXFP4} ($B{=}16$) variant, Log8LLM reduces perplexity by $46.1\%$, $64.2\%$, and $46.7\%$, respectively, because uniform $1/8$-octave spacing eliminates the up to $4.8$\,dB periodic sawtooth SQNR drop analyzed in Section~\ref{subsec:bg_fp4}.
 
-\item \emph{Advantage over 1-level NVFP4 and parity with 2-level NVFP4:} Under a fair single-level block-scale budget without global FP32 tensor calibration, Log8LLM directly outperforms 1-level \texttt{NVFP4} on full WikiText-2 for both Llama-3.2-1B ($16.41$ vs.\ $16.56$, $-0.15$\,PPL) and Qwen3-1.7B-Base ($13.04$ vs.\ $13.10$, $-0.07$\,PPL), and tracks full 2-level \texttt{NVFP4} within $+0.30$\,PPL on Qwen3-1.7B-Base ($13.04$ vs.\ $12.73$), $+0.92$ on Llama-3.2-1B ($16.41$ vs.\ $15.49$), and $+1.04$ on SmolLM2-1.7B ($11.88$ vs.\ $10.84$)---even though NVFP4 retains exact FP32 Softmax probabilities while Log8LLM quantizes $P$ to 4 bits. Directly measuring the quantized FlashAttention output $O$ against FP16 Softmax confirms cosine similarities of $0.9796$ on Llama-3.2-1B ($12.73\%$ rel.\ L1), $0.9170$ on SmolLM2-1.7B ($15.07\%$), and $0.9783$ on Qwen3-1.7B-Base ($11.21\%$).
+\item \emph{Advantage over 1-level NVFP4 and parity with 2-level NVFP4:} Under a fair single-level block-scale budget without global FP32 tensor calibration, Log8LLM directly outperforms 1-level \texttt{NVFP4} on full WikiText-2 for both Llama-3.2-1B ($16.41$ vs.\ $16.56$, $-0.15$\,PPL) and Qwen3-1.7B-Base ($13.04$ vs.\ $13.10$, $-0.07$\,PPL), and tracks full 2-level \texttt{NVFP4} within $+0.30$\,PPL on Qwen3-1.7B-Base ($13.04$ vs.\ $12.73$), $+0.92$ on Llama-3.2-1B ($16.41$ vs.\ $15.49$), and $+1.04$ on SmolLM2-1.7B ($11.88$ vs.\ $10.84$)---even though NVFP4 retains exact FP32 Softmax probabilities while Log8LLM quantizes $P$ to 4 bits.
 \end{enumerate}
 
 \begin{table}[t]
 \centering
-\caption{Progressive Hardware Approximation Ablation on Qwen3-1.7B-Base (\texttt{seq\_len=2048})}
+\caption{Progressive Hardware Approximation Ablation on Qwen3-1.7B ($L{=}2048$)}
 \label{tab:algo_ablation}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -480,80 +475,76 @@ Ref & NVFP4 (2-lvl) & 2-level FP32+UE4M3, FP32 SM & 12.732 (ref) & 20.464 (ref) 
 }
 \end{table}
 
-To isolate the accuracy cost of each hardware simplification, Table~\ref{tab:algo_ablation} evaluates a four-step cumulative ladder on Qwen3-1.7B-Base. Replacing 2-level \texttt{NVFP4} with ideal 1-level \texttt{Log8-FP4} costs only $+0.052$ WT2 PPL ($+0.41\%$), confirming that uniform $1/8$-octave scaling matches dual-level \texttt{UE4M3}. Substituting divisions/logarithms with the multiplier-less 1-pass SLQ encoder adds $+0.159$ WT2 ($+0.641$ C4 due to the $-2.24\%$ peak bias from truncating lower mantissa bits), replacing fractional $2^{r/8}$ multipliers with 3-term CSD adds only $+0.026$ WT2 ($-0.038$ C4), and quantizing Softmax probabilities $P$ to 4 bits via exponent-free Softmax adds $+0.067$ WT2 ($+0.267$ C4). Across all three hardware optimizations combined (\textbf{[C1]}--\textbf{[C3]}), cumulative perplexity degradation over ideal \texttt{Log8-FP4} is bounded to just $+0.252$ on WikiText-2 and $+0.870$ on C4.
+To isolate the accuracy cost of each hardware simplification, Table~\ref{tab:algo_ablation} evaluates a four-step cumulative ladder on Qwen3-1.7B-Base. Replacing 2-level \texttt{NVFP4} with ideal 1-level \texttt{Log8-FP4} costs only $+0.052$ WT2 PPL ($+0.41\%$), confirming that uniform $1/8$-octave scaling matches dual-level \texttt{UE4M3}. Substituting divisions/logarithms with the multiplier-less 1-pass SLQ encoder adds $+0.159$ WT2 ($+0.641$ C4 due to the $-2.24\%$ peak bias from truncating lower mantissa bits), replacing fractional $2^{r/8}$ multipliers with 3-term CSD adds only $+0.026$ WT2 ($-0.038$ C4), and quantizing Softmax probabilities $P$ to 4 bits via exponential-free Softmax adds $+0.067$ WT2 ($+0.267$ C4). Across all three hardware optimizations combined (\textbf{[C1]}--\textbf{[C3]}), cumulative perplexity degradation over ideal \texttt{Log8-FP4} is bounded to just $+0.252$ on WikiText-2 and $+0.870$ on C4.
 
 \subsection{Circuit-Level Ablation and Component PPA}
 \label{subsec:core_ppa}
 
 \subsubsection{Iso-256-MAC Compute Core Ablation ([C1])}
-To isolate the silicon cost of each arithmetic and accumulator optimization in \textbf{[C1]}, Table~\ref{tab:core_ablation} compares seven iso-throughput ($256$\,MACs/cycle $= 0.256$\,TOPS), iso-frequency ($500$\,MHz) compute cores targeting ASAP7 7\,nm multi-$V_t$ ($0.7$\,V, $25^\circ$C): full-precision \texttt{FP16} and \texttt{FP8-E4M3} baselines alongside five 4-bit microscaling variants (\texttt{C1}--\texttt{C5}) sharing an identical 16-element \texttt{E2M1} dot-product tree and 16-slot ($1$\,KB) accumulator depth. All synthesized variants close timing with zero negative slack ($\mathrm{WNS} \ge 0.00$\,ps), and power is annotated via gate-level SAIF activity from real quantized Llama-3.2-1B activations ($4{,}000$ capture cycles) as well as uniform random stimuli.
+To isolate the silicon cost of each arithmetic and accumulator optimization in \textbf{[C1]}, Table~\ref{tab:core_ablation} compares seven iso-throughput ($256$\,MACs/cycle $= 0.256$\,TOPS), iso-frequency ($500$\,MHz) compute cores targeting ASAP7 7\,nm multi-$V_t$ ($0.7$\,V, $25^\circ$C): full-precision \texttt{FP16} and \texttt{FP8-E4M3} baselines alongside five 4-bit microscaling variants (\texttt{V1}--\texttt{V5}) sharing an identical 16-element \texttt{E2M1} dot-product tree and 16-slot ($1$\,KB) accumulator depth. All synthesized variants close timing with zero negative slack ($\mathrm{WNS} \ge 0.00$\,ps), and power is annotated via gate-level SAIF activity from real quantized Llama-3.2-1B activations ($4{,}000$ capture cycles) as well as uniform random stimuli.
 
 \begin{table*}[t]
 \centering
-\caption{Iso-256-MAC 7\,nm ASAP7 Compute Core Ablation \& Precision Baselines ($500$\,MHz, $0.7$\,V, $0.256$\,TOPS Peak, Llama-3.2-1B SAIF)}
+\caption{Iso-256-MAC 7\,nm ASAP7 Multi-$V_t$ Compute Core Ablation \& Precision Baselines ($500$\,MHz, $0.7$\,V, $0.256$\,TOPS Peak, VCS GLS SAIF)}
 \label{tab:core_ablation}
 \footnotesize
 \setlength{\tabcolsep}{4.0pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llccccccc@{}}
 \toprule
-\textbf{Config} & \textbf{Format / Accumulator} & \textbf{Total Area} & \textbf{Datapath} & \textbf{Accum.} & \textbf{Pwr Real / Unif.} & \textbf{Area Eff.} & \textbf{Energy Eff.} \\
+\textbf{Variant} & \textbf{Format / Accumulator} & \textbf{Total Area} & \textbf{Datapath} & \textbf{Accum.} & \textbf{Pwr Real / Unif.} & \textbf{Area Eff.} & \textbf{Energy Eff.} \\
  & & ($\mu\mathrm{m}^2$) & ($\mu\mathrm{m}^2$) & ($\mu\mathrm{m}^2$) & (mW) & (TOPS/mm$^2$) & (TOPS/W) \\
 \midrule
-\texttt{FP16} & FP16 + FP32 + FF & TBD & TBD & TBD & TBD & TBD & TBD \\
-\texttt{FP8} & FP8-E4M3 + FP32 + FF & TBD & TBD & TBD & TBD & TBD & TBD \\
-\texttt{C1}$^\dagger$ & MXFP4 ($B{=}16$) + FP32 + FF & 8,642.5 & 4,415.8 & 4,226.8 & 5.932 / 7.225 & 29.62 & 43.16 \\
-\texttt{C2}$^\dagger$ & NVFP4 ($B{=}16$) + FP32 + FF & 9,643.2 & 5,424.1 & 4,219.1 & 7.893 / 8.530 & 26.55 & 32.43 \\
-\texttt{C3}$^\dagger$ & Log8 ($B{=}16$) + FP32 + FF & 9,105.6 & 4,881.7 & 4,223.9 & 7.316 / 8.013 & 28.11 & 34.99 \\
-\texttt{C4}$^\dagger$ & Log8 + Lazy INT32 + FF & 7,892.8 & 3,776.4 & 4,116.5 & 6.397 / 6.525 & 32.43 & 40.02 \\
-\textbf{\texttt{C5} (Ours)}$^\dagger$ & \textbf{Log8 + Lazy INT32 + Split-MSB D-Latch} & \textbf{7,195.7} & \textbf{3,768.6} & \textbf{3,427.0} & \textbf{5.856 / 5.982} & \textbf{35.58} & \textbf{43.72} \\
+\texttt{FP16} & FP16 + FP32 + FF & 26,548.1 & 22,678.4 & 3,869.7 & 29.230 / 31.812 & 9.64 & 8.76 \\
+\texttt{FP8} & FP8-E4M3 + FP32 + FF & 12,754.3 & 8,884.5 & 3,869.8 & 10.352 / 12.948 & 20.07 & 24.73 \\
+\texttt{V1} & MXFP4 ($B{=}16$) + FP32 + FF & 8,955.3 & 5,079.8 & 3,875.5 & 6.434 / 7.679 & 28.59 & 39.79 \\
+\texttt{V2} & NVFP4 ($B{=}16$) + FP32 + FF & 9,793.1 & 5,923.5 & 3,869.5 & 8.485 / 9.027 & 26.14 & 30.17 \\
+\texttt{V3} & Log8 ($B{=}16$) + FP32 + FF & 9,272.9 & 5,398.5 & 3,874.5 & 7.605 / 8.340 & 27.61 & 33.66 \\
+\texttt{V4} & Log8 + Lazy INT32 + FF & 8,437.5 & 4,680.5 & 3,757.0 & 6.655 / 6.747 & 30.34 & 38.47 \\
+\textbf{\texttt{V5} (Ours)} & \textbf{Log8 + Lazy INT32 + Split-MSB D-Latch} & \textbf{8,461.2} & \textbf{4,915.6} & \textbf{3,545.6} & \textbf{6.197 / 6.718} & \textbf{30.26} & \textbf{41.31} \\
 \bottomrule
-\multicolumn{8}{@{}l@{}}{\scriptsize $^\dagger$Baseline 7\,nm RVT synthesis; unified multi-$V_t$ synthesis with shared dot-product tree and Split-MSB latch array (plus FP16/FP8) pending.} \\
 \end{tabular}%
 }
 \end{table*}
 
 Three incremental hardware gains are isolated in Table~\ref{tab:core_ablation}:
 \begin{enumerate}
-\item \emph{Multiplier-less 3-term CSD scaling (\texttt{C3} vs.\ \texttt{C2} and \texttt{C1}):} On an identical FP32+FF backend, upgrading coarse power-of-two \texttt{MXFP4} (\texttt{C1}) to \texttt{NVFP4} (\texttt{C2}) incurs $+1{,}008.4\,\mu\mathrm{m}^2$ ($+22.8\%$) datapath area and $+1.961$\,mW ($+33.1\%$) power due to 8-bit \texttt{E4M3} scale multipliers. Replacing those multipliers with integer scale addition and 3-term CSD scaling (\texttt{C3}) eliminates $53.8\%$ of that area overhead and cuts total power by $7.3\%$.
-\item \emph{Lazy INT32 accumulation (\texttt{C4} vs.\ \texttt{C3}):} Moving FP16 normalization out of the inner RMW loop into an operand-isolated drain stage reduces datapath area by $22.6\%$ and datapath power by $25.0\%$, while directly enabling shift-based $O$-rescaling for FlashAttention.
-\item \emph{Split-MSB clock-gated D-latch storage (\texttt{C5} vs.\ \texttt{C4}):} Replacing flip-flop accumulators with clock-gated 1W2R D-latches trims accumulator area by $16.7\%$ and accumulator power by $20.0\%$. Combined, \textbf{\texttt{C5} (Ours)} achieves $25.4\%$ lower area and $25.8\%$ lower real-LLM power than \texttt{NVFP4} (\texttt{C2}), reaching $35.58$\,TOPS/mm$^2$ and $43.72$\,TOPS/W ($+34.8\%$ over \texttt{NVFP4})---surpassing even the coarse \texttt{MXFP4} core (\texttt{C1}).
+\item \emph{Multiplier-less 3-term CSD scaling (\texttt{V3} vs.\ \texttt{V2} and \texttt{V1}):} On an identical FP32+FF backend, upgrading coarse power-of-two \texttt{MXFP4} (\texttt{V1}) to \texttt{NVFP4} (\texttt{V2}) incurs $+843.7\,\mu\mathrm{m}^2$ ($+16.6\%$) datapath area and $+2.051$\,mW ($+31.9\%$) real SAIF power due to 8-bit \texttt{E4M3} scale multipliers. Replacing those multipliers with integer scale addition and 3-term CSD scaling (\texttt{V3}) eliminates $62.2\%$ of that datapath area penalty ($-8.9\%$ datapath area, $-5.3\%$ total area) and cuts total power by $10.4\%$.
+\item \emph{Lazy INT32 accumulation (\texttt{V4} vs.\ \texttt{V3}):} Moving FP32 normalization out of the inner RMW loop into an operand-isolated drain stage reduces datapath area by $13.3\%$, total area by $9.0\%$, and real SAIF power by $12.5\%$ ($-22.1\%$ datapath power), while relaxing timing so RVT cell share rises from $74.2\%$ to $99.8\%$ ($9.8\times$ lower leakage: $70.8$ to $7.3\,\mu$W) and directly enabling shift-based $O$-rescaling for FlashAttention.
+\item \emph{Split-MSB clock-gated D-latch storage (\texttt{V5} vs.\ \texttt{V4} and baselines):} Replacing flip-flop accumulators with split 16b+16b clock-gated 1W2R D-latches trims accumulator macro area by $5.6\%$ ($3{,}545.6$ vs.\ $3{,}757.0\,\mu\mathrm{m}^2$) and slashes accumulator SAIF power by $31.9\%$ ($1.429$ vs.\ $2.098$\,mW), cutting whole-core power by $6.9\%$ ($6.197$ vs.\ $6.655$\,mW) at iso-total-area ($+0.28\%$, as the sign-extension detector, 256-bit flag bank, and reconstruction multiplexers in the datapath wrapper offset the D-latch cell saving against compact resetless flip-flops at $1$\,KB depth). Combined, \textbf{\texttt{V5} (Ours)} achieves $13.6\%$ lower area, $27.0\%$ lower real SAIF power, and $6.6\times$ lower leakage than \texttt{NVFP4} (\texttt{V2}), reaching $30.26$\,TOPS/mm$^2$ and $41.31$\,TOPS/W ($+36.9\%$ energy efficiency over \texttt{NVFP4}); it also outperforms \texttt{MXFP4} (\texttt{V1}) by $5.5\%$ in area and $3.7\%$ in real power ($-12.5\%$ uniform), while delivering $1.51\times$/$3.14\times$ smaller area and $1.67\times$/$4.72\times$ lower power than \texttt{FP8}/\texttt{FP16}.
 \end{enumerate}
 
 \subsubsection{On-Chip Quantizer ([C2]) and Exp-Free Attention Engine ([C3]) PPA}
-Table~\ref{tab:unit_ppa} evaluates the remaining two core datapath contributions at iso-throughput ($16$ lanes/cycle, $500$\,MHz, ASAP7 7\,nm multi-$V_t$) against direct hardware baselines: a 2-level \texttt{NVFP4} dynamic quantizer and the 16-lane BF16 \texttt{SoftEx}~\cite{belano2025softex} engine.
+Table~\ref{tab:unit_ppa} evaluates the remaining two core datapath contributions at iso-throughput ($16$ lanes/cycle, $500$\,MHz, ASAP7 7\,nm multi-$V_t$) against direct hardware baselines: a 16-lane \texttt{NVFP4} dynamic quantizer and the 16-lane BF16 \texttt{SoftEx}~\cite{belano2025softex} engine.
 
 \begin{table*}[t]
 \centering
-\caption{Iso-16-Lane Dynamic Quantizer (\textbf{[C2]}) and Softmax / Attention Engine (\textbf{[C3]}) PPA Comparison (ASAP7 7\,nm Multi-$V_t$)}
+\caption{Iso-16-Lane Dynamic Quantizer (\textbf{[C2]}) and Softmax / Attention Engine (\textbf{[C3]}) PPA Comparison (ASAP7 7\,nm Multi-$V_t$, $500$\,MHz)}
 \label{tab:unit_ppa}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{4.0pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llcccc@{}}
 \toprule
-\textbf{Sub-System} & \textbf{Implementation} & \textbf{Area ($\mu\mathrm{m}^2$)} & \textbf{Power (mW)} & \textbf{Latency / Mode} & \textbf{Savings vs.\ Baseline} \\
+\textbf{Sub-System} & \textbf{Implementation (16-Lane, 500\,MHz)} & \textbf{Area ($\mu\mathrm{m}^2$)} & \textbf{Power (mW)} & \textbf{Energy / Unit} & \textbf{Savings vs.\ Baseline} \\
 \midrule
-Quantizer (\textbf{[C2]}) & NVFP4 Dynamic Quantizer (FP32+UE4M3) & TBD & TBD & 2-Pass (Global Amax) & Baseline ($1.0\times$) \\
-Quantizer (\textbf{[C2]}) & \textbf{1-Pass SLQ Encoder (Ours)} & \textbf{224.6}$^\ddagger$ & \textbf{0.173}$^\ddagger$ & \textbf{1-Pass Streaming (0 Mul/Div)} & \textbf{TBD} \\
+Quantizer (\textbf{[C2]}) & NVFP4 Dynamic Quantizer (Mul/Shift) & 821.2 & 0.972 & 1.94\,pJ/blk & Baseline ($1.0\times$) \\
+Quantizer (\textbf{[C2]}) & \textbf{SLQ Encoder (Bit-Slice, 0 Mul/Div)} & \textbf{223.7} & \textbf{0.357} & \textbf{0.71\,pJ/blk} & \textbf{3.67$\times$ Area, 2.72$\times$ Energy} \\
 \midrule
-Attention (\textbf{[C3]}) & SoftEx Datapath (16-lane BF16)~\cite{belano2025softex} & TBD & TBD & 3-Pass (EXPU + Div) & Baseline ($1.0\times$) \\
-Attention (\textbf{[C3]}) & \textbf{Exp-Free Attention Engine (Ours)} & \textbf{2,790.2}$^\ddagger$ & \textbf{TBD} & \textbf{Closed-Loop Online (0 EXPU)} & \textbf{TBD} \\
- & $\hookrightarrow$ \emph{Exp-Free Online Softmax Unit} & \emph{1,196.3}$^\ddagger$ & \emph{TBD} & \emph{7-Threshold Requantizer} & \emph{1.0\% of SoC cell area} \\
- & $\hookrightarrow$ \emph{Denominator Accum.\ ($\ell$) \& $1/\ell$ LUT} & \emph{482.5}$^\ddagger$ & \emph{TBD} & \emph{CSD $\ell$ + 32-Entry LUT} & \emph{0.4\% of SoC cell area} \\
- & $\hookrightarrow$ \emph{8-Lane CSD $O$-Rescaler} & \emph{1,111.4}$^\ddagger$ & \emph{TBD} & \emph{Shift-Add $O \cdot 2^{\Delta m/8}$} & \emph{1.0\% of SoC cell area} \\
+Attention (\textbf{[C3]}) & SoftEx BF16 Datapath~\cite{belano2025softex} (2-Pass) & 9,734.4 & 6.235 & 1,319.7\,pJ/row & Baseline ($1.0\times$) \\
+Attention (\textbf{[C3]}) & \textbf{Exp-Free Attn.\ Engine (1-Pass + $O$-Resc.)} & \textbf{2,790.2} & \textbf{2.572} & \textbf{82.6\,pJ/row} & \textbf{3.49$\times$ Area, 15.97$\times$ Energy} \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\scriptsize $^\ddagger$Synthesized multi-$V_t$ block area/power from full-SoC hierarchy; $500$\,MHz iso-throughput baseline comparisons (NVFP4 quantizer, SoftEx) pending.} \\
+\multicolumn{6}{@{}l@{}}{\scriptsize VCS GLS SAIF at $500$\,MHz on $4{,}000$ Llama-3.2-1B activation blocks (\textbf{[C2]}, $1$\,blk/cyc) and $64$ Llama-3.2-1B $256$-key rows (\textbf{[C3]} on accelerator netlist).} \\
 \end{tabular}%
 }
 \end{table*}
 
-Because the 1-pass SLQ encoder replaces floating-point max-finding and division with bit-field extraction and integer comparison, it occupies only $224.6\,\mu\mathrm{m}^2$ ($0.2\%$ of the SoC cell area) while eliminating the second SRAM pass. Similarly, the complete closed-loop exponent-free FlashAttention engine (\textbf{[C3]})---including online Softmax requantization, $\ell$-accumulation with a shared 32-entry $1/\ell$ LUT, and 8-lane CSD $O$-rescaling---occupies only $2{,}790.2\,\mu\mathrm{m}^2$ ($2.4\%$ of the SoC cell area) without requiring exponential units or off-chip score-matrix spills.
+At identical $1$\,block/cycle ($16$\,elements/cycle) throughput, replacing floating-point max-finding, multipliers, dividers, and barrel shifters with direct IEEE-754 bit-field extraction and integer comparison enables our SLQ encoder to close $500$\,MHz timing with $+369.5$\,ps slack while occupying $3.67\times$ less area ($223.7$ vs.\ $821.2\,\mu\mathrm{m}^2$) and consuming $2.72\times$ lower active power and energy ($0.357$ vs.\ $0.972$\,mW; $0.71$ vs.\ $1.94$\,pJ/blk) than the 16-lane \texttt{NVFP4} dynamic quantizer ($+4.1$\,ps slack). Across 64 real Llama-3.2-1B 256-key attention rows, 16-lane BF16 \texttt{SoftEx} ($9{,}734.4\,\mu\mathrm{m}^2$) actually exceeds the entire 256-MAC Log8LLM compute core ($8{,}461.2\,\mu\mathrm{m}^2$, $1.15\times$), directly confirming the softmax area bottleneck once matrix arithmetic shrinks to 4 bits. In contrast, our complete closed-loop \textbf{[C3]} engine---already including the 8-lane CSD $O$-rescaler alongside online Softmax and $\ell$-accumulation---occupies $3.49\times$ less area ($2{,}790.2\,\mu\mathrm{m}^2$, $33\%$ of the MAC core), draws $2.42\times$ lower power ($2.572$ vs.\ $6.235$\,mW), and completes $6.59\times$ faster ($16.1$ vs.\ $105.8$\,cycles/row) by avoiding two-pass sweeps and iterative division, cutting energy per row by $15.97\times$ ($82.6$ vs.\ $1{,}319.7$\,pJ/row). Excluding the $O$-rescaler to match \texttt{SoftEx}'s softmax-only scope ($1{,}678.8\,\mu\mathrm{m}^2$, $2.040$\,mW, $65.5$\,pJ/row), the savings reach $5.80\times$ in area and $20.14\times$ in energy per row.
 
 \subsection{Physical Implementation and Post-Route PPA}
 \label{subsec:sys_ppa}
 
-The complete \textbf{Log8LLM} accelerator---integrating the 256-MAC compute core, 1-pass SLQ encoder, exponent-free FlashAttention engine, in-line SFU, $V$-transpose, gearbox DMA, sparse interconnect, and 288-KB unified SRAM---is placed, clock-tree synthesized, and routed in Cadence Innovus at $500$\,MHz ($0.7$\,V, $25^\circ$C, ASAP7 7\,nm multi-$V_t$). As shown in Fig.~\ref{fig:layout_ppa}(a), the 32 single-port 6T SRAM banks form a cluster-split C-ring around the central compute logic within a compact $523.8 \times 383.4\,\mu\mathrm{m}$ ($0.2008\,\mathrm{mm}^2$) layout footprint. Post-route static timing analysis with extracted parasitics meets timing at $500$\,MHz with zero setup and hold violations.
+The complete \textbf{Log8LLM} accelerator---integrating the 256-MAC compute core, 1-pass SLQ encoder, exponential-free FlashAttention engine, in-line SFU, $V$-transpose, gearbox DMA, sparse interconnect, and 288-KB unified SRAM---is placed, clock-tree synthesized, and routed in Cadence Innovus at $500$\,MHz ($0.7$\,V, $25^\circ$C, ASAP7 7\,nm multi-$V_t$). As shown in Fig.~\ref{fig:layout_ppa}(a), the 32 single-port 6T SRAM banks form a cluster-split C-ring around the central compute logic within a compact $523.8 \times 383.4\,\mu\mathrm{m}$ ($0.2008\,\mathrm{mm}^2$) layout footprint. Post-route static timing analysis with extracted parasitics meets timing at $500$\,MHz with zero setup and hold violations.
 
 \begin{figure}[t]
 \centering
@@ -572,101 +563,113 @@ The complete \textbf{Log8LLM} accelerator---integrating the 256-MAC compute core
 \toprule
 \textbf{Component} & \textbf{Area ($\times 10^3\,\mu\text{m}^2$)} & \textbf{Power (mW)} \\
 \midrule
-288-KB Unified SRAM (32 Banks) & 83.95 (69.5\%) & 68.00 (69.7\%) \\
-\textbf{Compute Core (Subtotal)} & \textbf{16.50 (13.7\%)} & \textbf{8.79 (9.0\%)} \\
-\hspace{2mm}--\,Log8-FP4 MAC Array (256 MACs) & 4.34 (3.6\%) & 2.96 (3.0\%) \\
-\hspace{2mm}--\,D-Latch Accum. \& Output Preload & 5.94 (4.9\%) & 3.08 (3.2\%) \\
-\hspace{2mm}--\,Lazy FP16 Drain Normalizer & 4.30 (3.6\%) & 0.84 (0.9\%) \\
-\hspace{2mm}--\,Exp-Free Softmax \& $\ell$-Accum & 1.72 (1.4\%) & 1.38 (1.4\%) \\
-\hspace{2mm}--\,Core Control \& Glue & 0.20 (0.2\%) & 0.54 (0.5\%) \\
-Gearbox DMA Engine & 4.28 (3.5\%) & 2.91 (3.0\%) \\
-In-Line SFU \& Fused FIFO & 4.26 (3.5\%) & 5.35 (5.5\%) \\
-Data Streamers (Wt/Act/Rd/Wr) & 3.53 (2.9\%) & 5.18 (5.3\%) \\
-Sparse TCDM Crossbar & 2.19 (1.8\%) & 0.71 (0.7\%) \\
-$16{\times}16$ $V$-Transpose Buffer & 1.51 (1.3\%) & 1.89 (1.9\%) \\
-1-Pass SLQ Encoder & 0.24 (0.2\%) & 0.21 (0.2\%) \\
-Tile FSM, Clock Tree \& Top Glue & 4.36 (3.6\%) & 4.46 (4.6\%) \\
+288-KB Unified SRAM (32 Banks) & 83.95 (69.5\%) & 8.05 (17.8\%) \\
+\textbf{Compute Core (Subtotal)} & \textbf{16.50 (13.7\%)} & \textbf{15.70 (34.8\%)} \\
+\hspace{2mm}--\,Log8-FP4 MAC Array (256 MACs) & 4.34 (3.6\%) & 8.85 (19.6\%) \\
+\hspace{2mm}--\,D-Latch Accum. \& Output Preload & 5.94 (4.9\%) & 4.27 (9.5\%) \\
+\hspace{2mm}--\,Lazy FP16 Drain Normalizer & 4.30 (3.6\%) & 0.75 (1.7\%) \\
+\hspace{2mm}--\,Exp-Free Softmax \& $\ell$-Accum & 1.72 (1.4\%) & 1.32 (2.9\%) \\
+\hspace{2mm}--\,Core Control \& Glue & 0.20 (0.2\%) & 0.51 (1.1\%) \\
+Gearbox DMA Engine & 4.28 (3.5\%) & 3.39 (7.5\%) \\
+In-Line SFU \& Fused FIFO & 4.26 (3.5\%) & 4.55 (10.1\%) \\
+Data Streamers (Wt/Act/Rd/Wr) & 3.53 (2.9\%) & 5.33 (11.8\%) \\
+Sparse TCDM Crossbar & 2.19 (1.8\%) & 0.98 (2.2\%) \\
+$16{\times}16$ $V$-Transpose Buffer & 1.51 (1.3\%) & 1.94 (4.3\%) \\
+1-Pass SLQ Encoder & 0.24 (0.2\%) & 0.19 (0.4\%) \\
+Tile FSM, Clock Tree \& Top Glue & 4.36 (3.6\%) & 4.97 (11.0\%) \\
 \midrule
-\textbf{Total Post-Route Active} & \textbf{120.82 (100.0\%)} & \textbf{97.50 (100.0\%)} \\
+\textbf{Total Post-Route Active} & \textbf{120.82 (100.0\%)} & \textbf{45.10 (100.0\%)} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Key implementation metrics and hierarchical area/power breakdowns are summarized in Fig.~\ref{fig:layout_ppa}(b) and Table~\ref{tab:sys_breakdown}. Across the $120.8{\times}10^3\,\mu\mathrm{m}^2$ total post-route cell and macro area, the 288-KB unified SRAM accounts for $69.5\%$ ($83.95{\times}10^3\,\mu\mathrm{m}^2$), the complete compute core for $13.7\%$ ($16.50{\times}10^3\,\mu\mathrm{m}^2$), and all remaining system infrastructure (DMA, in-line SFU, streamers, sparse crossbar, $V$-transpose, SLQ encoder, and control/clock buffers) for $16.9\%$. Post-route power is extracted in PrimeTime PX with extracted SPEF parasitics and $100\%$ SAIF switching-activity annotation captured from zero-delay gate-level simulation of a complete 8-stage Llama-3.2-1B Layer~0 prefill workload ($M{=}16$, $11{,}051$ cycles, bit-exact with RTL). At $500$\,MHz ($256$\,GOPS peak), Log8LLM consumes $97.50$\,mW ($88.7\%$ internal, $9.4\%$ switching, $1.8\%$ leakage), achieving $2.63$\,TOPS/W energy efficiency and $1.27$\,TOPS/mm$^2$ layout area efficiency ($2.12$\,TOPS/mm$^2$ active density). Notably, the 288-KB SRAM accounts for $69.7\%$ ($68.00$\,mW) of total power, while the entire compute core consumes only $9.0\%$ ($8.79$\,mW) and the 1-pass SLQ encoder only $0.2\%$ ($0.21$\,mW). Localized minimum-area/spacing DRC flags and special-wire \texttt{VDD} stripe opens remain in this research prototype prior to final foundry signoff cleanup.
+Key implementation metrics and hierarchical area/power breakdowns are summarized in Fig.~\ref{fig:layout_ppa}(b) and Table~\ref{tab:sys_breakdown}. Across the $120.8{\times}10^3\,\mu\mathrm{m}^2$ total post-route cell and macro area, the 288-KB unified SRAM accounts for $69.5\%$ ($83.95{\times}10^3\,\mu\mathrm{m}^2$), the integrated compute core for $13.7\%$ ($16.50{\times}10^3\,\mu\mathrm{m}^2$, which combines the 256-MAC array, D-latch accumulator, lazy FP16 drain, and \textbf{[C3]} attention/rescaling units plus post-route buffering, explaining its larger scope relative to the standalone post-synthesis MAC-only core in Table~\ref{tab:core_ablation}), and all remaining system infrastructure (DMA, in-line SFU, streamers, sparse crossbar, $V$-transpose, SLQ encoder, and control/clock buffers) for $16.9\%$. Post-route power is extracted in PrimeTime PX with $100\%$ extracted SPEF parasitics and $100\%$ SAIF switching-activity annotation captured from zero-delay gate-level simulation of a representative Llama-3.2-1B Layer~0 prefill window over 16 distinct real prompt tokens ($9{,}630$ cycles covering linear GEMM, DMA, in-line SFU/RoPE, SLQ, and fused FlashAttention; bit-exact with RTL). At $500$\,MHz ($256$\,GOPS peak), Log8LLM consumes $45.10$\,mW ($61.7\%$ internal, $30.8\%$ switching, $7.5\%$ leakage), achieving $5.68$\,TOPS/W accelerator energy efficiency ($16.3$\,TOPS/W at the post-route compute core) and $1.27$\,TOPS/mm$^2$ layout area efficiency ($2.12$\,TOPS/mm$^2$ active density). The compute core is the largest power consumer at $34.8\%$ ($15.70$\,mW), the 288-KB 32-bank SRAM consumes $17.8\%$ ($8.05$\,mW, including $1.60$\,mW static leakage at $8.6\%$ average bank duty cycle), and the 1-pass SLQ encoder consumes only $0.4\%$ ($0.19$\,mW). Global clock distribution across peripheral data-movement blocks (streamers, DMA, SFU FIFO, and CTS buffers) accounts for $48.6\%$ ($21.9$\,mW) of post-route power, indicating clear headroom for finer peripheral clock gating in future iterations.
 
-\subsection{System-Level Performance (Calibrated Model)}
+\subsection{System-Level Performance and Context Scaling}
 \label{subsec:sys_perf}
 
-Across four full-scale LLMs (Llama-3.2-1B, Qwen2.5-1.5B, Llama-3.2-3B, Llama-3.1-8B), the calibrated model (Fig.~\ref{fig:sys_e2e}) projects $3.38$--$4.51\times$ lower prefill total energy ($S{=}512$) and $3.55$--$3.56\times$ lower decode total energy ($S{=}1024$) than FP16, and $1.06$--$1.15\times$ lower prefill energy than unfused NVFP4 at the same 4.5\,b/elem storage ($1.10$--$1.12\times$ on-chip logic/SRAM). The ping-pong TCDM clustering and FlashAttention/$d_v$ pipelining ablation projects $1.30\times$ decode and $1.07\times$ prefill gains over sequential execution. For $S{=}128$--$4096$ (Fig.~\ref{fig:ctx_scale}), prefill energy stays at about $716\,\mu\mathrm{J}/\text{tok}$ ($5.03\times$ lower than FP16 and $1.83\times$ lower than NVFP4 at $S{=}4096$, with $163.8\times$ lower attention DRAM traffic), and decode sustains $3.20$--$3.53\times$ speedup, reaching $48.23$\,tok/s at $32.0$\,GB/s ($3.41\times$ vs.\ FP16, Fig.~\ref{fig:bw_sens}). All numbers in this subsection are model projections using the cycle calibration of Section~\ref{subsec:method} and the $600$\,MHz synthesis operating point; they are not silicon measurements.
+To quantify end-to-end architectural benefits across the three edge LLMs evaluated in Section~\ref{subsec:algo_rtl} (Llama-3.2-1B, SmolLM2-1.7B, and Qwen3-1.7B-Base), we perform a strictly controlled iso-resource comparison of \textbf{Log8LLM} against \texttt{FP16}, \texttt{FP8}, and \texttt{NVFP4} baselines using the RTL-calibrated simulator of Section~\ref{subsec:method} (tracking Verilator RTL within $-6.03\%$ prefill and $-4.87\%$ decode). All four systems share identical compute throughput ($256$\,MACs/cycle at $500$\,MHz, $0.256$\,TOPS peak), on-chip memory ($288$-KB 32-bank SRAM), off-chip memory interface (LPDDR5-6400, $25.6$\,GB/s, $9.0$\,pJ/bit), fused in-line SFU ($1.126$\,mW), shared uncore infrastructure ($10.15$\,mW from post-synthesis 500\,MHz VCS SAIF), and dual-buffer ping-pong DMA overlap. To keep all parameters on a single consistent physical plane, component powers are taken directly from the 500\,MHz multi-$V_t$ post-synthesis VCS SAIF measurements in Tables~\ref{tab:core_ablation} and~\ref{tab:unit_ppa}. Baselines employ row-buffered two-pass BF16 \texttt{SoftEx}~\cite{belano2025softex} with conservative accumulator-stationary $PV$ tiling (zero intermediate output spill), whereas \textbf{Log8LLM} executes fused exponential-free FlashAttention (\textbf{[C3]}) with autonomous shadow-latched tile control.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.75\textwidth]{fig12_system_e2e.pdf}
-\caption{End-to-end 4-LLM system evaluation from the calibrated model ($600$\,MHz, LPDDR5 $25.6$\,GB/s): (a) Prefill ($S{=}512$) total energy reduction vs.\ FP16; (b) Decode ($S{=}1024$) throughput speedup vs.\ FP16; (c) System optimization ablation ladder on Llama-3.2-1B.}
+\includegraphics[width=0.87\textwidth]{fig12_system_e2e.pdf}
+\caption{Iso-256-MAC end-to-end system evaluation ($500$\,MHz, $288$-KB SRAM, LPDDR5-6400 $25.6$\,GB/s, shared fused in-line SFU) across Llama-3.2-1B, SmolLM2-1.7B, Qwen3-1.7B, and Geomean for Prefill ($L{=}4096$, left) and Decode ($M{=}1$, $N_{\mathrm{KV}}{=}4096$, right): (a)~Speedup vs.\ FP16; (b)~Normalized total system energy breakdown (\texttt{Logic}, \texttt{288-KB SRAM}, \texttt{LPDDR5 DRAM}); (c)~Normalized on-chip energy breakdown (\texttt{MAC Array}, \texttt{288-KB SRAM}, \texttt{Other}, where \texttt{Other} aggregates shared uncore infrastructure, softmax, SFU, and quantizer).}
 \label{fig:sys_e2e}
 \end{figure*}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.75\textwidth]{fig13_context_scaling.pdf}
-\caption{Context-length scaling ($S{=}128\text{--}4096$) on Llama-3.2-1B: (a) Prefill total energy/token showing flat scaling via fused FlashAttention vs.\ quadratic NVFP4/FP16 growth; (b) Decode throughput ($3.20\text{--}3.53\times$ vs.\ FP16).}
-\label{fig:ctx_scale}
-\end{figure*}
+\subsubsection{End-to-End Prefill and Decode Speedup and Total Energy}
+Fig.~\ref{fig:sys_e2e}(a)--(b) compares normalized throughput speedup and total system energy across both inference regimes at $4{,}096$-token context:
+
+\begin{itemize}
+\item \emph{Prefill ($L{=}4096$):} At $256$\,MACs/cycle ($0.256$\,TOPS) and $25.6$\,GB/s LPDDR5 (ridge point $\sim 5.7$\,MAC/B), long-context prefill is predominantly compute-bound across the linear projections, which account for $\sim 85\%$ of total cycles. Compressing weights and activations from $16$\,b to $4.5$\,b eliminates linear-layer DRAM stalls and yields an identical $1.36\times$ geomean speedup over \texttt{FP16} for both \texttt{NVFP4} and \textbf{Log8LLM} ($1.37\times$ on Llama-3.2-1B and SmolLM2-1.7B; on Qwen3-1.7B, where $d_h{=}128$ doubles the output-slice count, $O_{32\mathrm{b}}$ reload on the $1$-KB accumulator leaves Log8LLM $1.2\%$ slower at $1.34\times$ vs.\ $1.36\times$). Crucially, however, latency parity masks a severe off-chip memory disparity: in unfused \texttt{NVFP4}, attention represents only $14.7\%$ of prefill cycles on Llama-3.2-1B yet generates $42.0\%$ of total DRAM traffic ($20.8$ of $49.6$\,GB, Fig.~\ref{fig:ctx_scale}(a)) due to score/probability spilling, whereas \textbf{[C3]} collapses attention DRAM traffic to $2.7\%$ ($0.79$ of $29.6$\,GB). Because each LPDDR5 byte ($72$\,pJ) costs over $1{,}000\times$ more energy than a 7\,nm MAC, eliminating these spills cuts geomean prefill total energy by $4.50\times$ ($-77.8\%$) vs.\ \texttt{FP16} ($0.22$ normalized), $2.47\times$ vs.\ \texttt{FP8}, and $1.44\times$ ($-30.5\%$) vs.\ iso-bitwidth \texttt{NVFP4} ($1.54\times$ on Llama-3.2-1B, $1.50\times$ on SmolLM2-1.7B, and $1.30\times$ on Qwen3-1.7B).
+
+\item \emph{Decode ($M{=}1$, $N_{\mathrm{KV}}{=}4096$):} Autoregressive decoding processes a single query token per step, so per-head attention scores occupy only $8$\,KB ($\ll 288$\,KB SRAM, zero DRAM spill) and $97.7\%$ of off-chip traffic is streaming weights and the KV cache. Both $4.5$\,b/elem systems saturate the LPDDR5 bandwidth roof, delivering a geomean $3.49\times$ speedup ($3.39$--$3.54\times$; $1.75\times$ vs.\ \texttt{FP8}) and $3.56\times$ ($-71.9\%$) lower total energy ($0.28$ normalized; $1.78\times$ vs.\ \texttt{FP8}) than \texttt{FP16}, while \textbf{Log8LLM} achieves this performance with $1.77\times$ smaller combined MAC-core, quantizer, and softmax logic area ($8{,}461{+}224{+}2{,}790{=}11{,}475$ vs.\ $9{,}793{+}821{+}9{,}734{=}20{,}349\,\mu\mathrm{m}^2$, Tables~\ref{tab:core_ablation}--\ref{tab:unit_ppa}).
+\end{itemize}
+
+\subsubsection{On-Chip Energy Breakdown and Architectural Bottlenecks}
+Because LPDDR5 dominates total energy ($74\%$ in prefill and $97.6\%$ in decode for Log8LLM), Fig.~\ref{fig:sys_e2e}(c) isolates normalized on-chip energy into \texttt{MAC Array}, \texttt{288-KB SRAM}, and \texttt{Other} (shared uncore streamers, $V$-transpose, crossbar, control, plus softmax, SFU, and quantizer). In prefill, \textbf{Log8LLM} reduces geomean on-chip energy by $2.93\times$ ($-65.9\%$) vs.\ \texttt{FP16} ($0.34$ vs.\ $1.00$), $1.56\times$ vs.\ \texttt{FP8} ($0.53$), and $1.12\times$ ($-11.0\%$) vs.\ \texttt{NVFP4} ($0.38$). Relative to \texttt{NVFP4}, the MAC array cuts energy by $27.0\%$ (\textbf{[C1]}), auxiliary softmax/quantizer energy drops by $\sim 4\times$ (\textbf{[C2]}+\textbf{[C3]}, remaining $<1.3\%$ of total on-chip energy), and SRAM energy decreases by $6.9\%$--$7.6\%$ on $d_h{=}64$ models by avoiding two-pass score sweeps (whereas on $d_h{=}128$ Qwen3-1.7B, higher $O_{32\mathrm{b}}$ reload traffic nearly offsets score-read savings). Fig.~\ref{fig:sys_e2e}(c) also exposes an Amdahl's-law bottleneck at single-tile 256-MAC scale: once \textbf{[C1]} lowers MAC power to $6.20$\,mW, the \texttt{Other} slice (dominated by the $10.15$\,mW shared uncore) accounts for $48.8\%$--$49.2\%$ of Log8LLM's prefill on-chip energy, tempering the $27\%$ core saving to $11.0\%$ on-chip. Similarly, in memory-bound decode, SRAM streaming ($67.4\%$--$68.3\%$) and \texttt{Other} ($26.1\%$--$27.4\%$) dominate on-chip energy, yielding $3.60\times$ lower on-chip energy vs.\ \texttt{FP16} and $2.3\%$ vs.\ \texttt{NVFP4}. Thus, finer peripheral clock gating or scaling to wider PE arrays provides the primary lever to unlock additional on-chip efficiency.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.82\columnwidth]{fig14_bw_sensitivity.pdf}
-\caption{Llama-3.2-1B decode throughput ($S{=}1024$) across off-chip DRAM bandwidths ($8.0\text{--}32.0$\,GB/s), reaching $48.23$\,tok/s at $32$\,GB/s ($3.41\times$ vs.\ FP16).}
-\label{fig:bw_sens}
+\includegraphics[width=0.89\columnwidth]{fig13_context_scaling.pdf}
+\caption{Prefill context-length scaling ($L{=}128\text{--}16\text{K}$) on Llama-3.2-1B (Iso-256-MAC, $500$\,MHz, LPDDR5-6400 $25.6$\,GB/s): (a)~Total off-chip DRAM traffic (GB, log scale); (b)~Total prefill energy (J, log scale). Beyond the $288$-KB on-chip TCDM spill boundary ($L \ge 512$), unfused SoftEx baselines suffer quadratic score/probability spilling while Log8LLM's fused \textbf{[C3]} attention avoids $S/P$ off-chip writes.}
+\label{fig:ctx_scale}
 \end{figure}
+
+\subsubsection{Long-Context Prefill Scaling ($L{=}128\text{--}16\text{K}$)}
+Fig.~\ref{fig:ctx_scale} sweeps Llama-3.2-1B prefill sequence length from $L{=}128$ to $16\text{K}$, showing strictly monotonic growth in absolute DRAM traffic and total energy across all four systems. Below the $288$-KB on-chip TCDM capacity boundary ($L \le 256$, where a causal head's FP16 score matrix fits within $256$\,KB), \texttt{NVFP4} and \textbf{Log8LLM} incur identical DRAM traffic ($1.14$\,GB at $L{=}128$, $1.93$\,GB at $L{=}256$) and \textbf{Log8LLM} saves $2.2\%$--$2.5\%$ energy purely from lower on-chip logic power. Once $L \ge 512$, score and probability matrices spill off-chip in unfused \texttt{SoftEx} baselines, bending their DRAM and energy trajectories sharply upward with $O(L^2)$ attention traffic while \textbf{Log8LLM} keeps attention on-chip via \textbf{[C3]}. At $L{=}4\text{K}$, \textbf{Log8LLM} reduces total DRAM traffic by $1.68\times$ ($29.6$ vs.\ $49.6$\,GB) and total prefill energy by $1.54\times$ ($3.09$ vs.\ $4.75$\,J) relative to \texttt{NVFP4}---directly matching the Llama-3.2-1B ratios in Fig.~\ref{fig:sys_e2e}(b). By $L{=}16\text{K}$, these advantages widen to $3.55\times$ lower DRAM traffic ($125.4$ vs.\ $444.8$\,GB; $8.08\times$ vs.\ \texttt{FP16}'s $1{,}013.8$\,GB) and $2.80\times$ lower total prefill energy ($14.2$ vs.\ $39.6$\,J; $6.40\times$ vs.\ \texttt{FP16}'s $90.7$\,J), confirming that the system-level value of \textbf{[C3]} grows super-linearly with context length.
 
 \subsection{Comparison with State-of-the-Art Accelerators}
 \label{subsec:sota}
 
-Table~\ref{tab:sota} compares Log8LLM with recent LLM, Transformer, and edge NPU accelerators from 65\,nm to 5\,nm. Unlike integer-only systolic arrays that require retraining or QAT~\cite{keller2023vsq,islamoglu2023ita}, or weight-only and clustering accelerators that leave activations or softmax in FP16/BF16~\cite{fang2026hikv,belano2025softex,yi2025opengemm}, Log8LLM executes complete Transformer layers---linear projections, RoPE, RMSNorm, SwiGLU, KV-cache updates, and exp-free FlashAttention---end-to-end under zero-shot PTQ. At 7\,nm, the compute core reaches $43.72$\,TOPS/W and $35.58$\,TOPS/$\mathrm{mm}^2$ with real Llama-3.2-1B SAIF activity ($+34.8\%$ TOPS/W over NVFP4), while the complete 288-KB SoC reaches $1.27$\,TOPS/$\mathrm{mm}^2$ die density ($2.12$\,TOPS/$\mathrm{mm}^2$ cell) in $0.2008\,\mathrm{mm}^2$: $10.3\times$ smaller die than HiKV~\cite{fang2026hikv} ($2.059\,\mathrm{mm}^2$) and $6.0\times$ smaller than the SoftEx BF16 cluster~\cite{belano2025softex} ($1.21\,\mathrm{mm}^2$). These comparisons span different technology nodes and implementation levels (Table~\ref{tab:sota}); no technology normalization is applied, and cross-node efficiency numbers are indicative only.
+Table~\ref{tab:sota} positions \textbf{Log8LLM} against five representative Transformer and edge LLM accelerators spanning $65$\,nm to $5$\,nm. Prior designs fall into three architectural categories: (1)~QAT-dependent integer accelerators such as \texttt{VSQ}~\cite{keller2023vsq} (5\,nm silicon, 64-element INT4 vectors with auxiliary approximate softmax for BERT/ResNet) and \texttt{ITA}~\cite{islamoglu2023ita} (22\,nm, INT8 integer softmax); (2)~4-bit PTQ LLM/VLM accelerators such as \texttt{OFQ-LLM}~\cite{wang2025ofqllm} and \texttt{MiX}~\cite{liao2026mix}, which mitigate linear-layer outliers via outlier-flexing or micro-inverted scaling but offload softmax or rely on auxiliary smoothing rather than eliminating off-chip score spills; and (3)~dedicated BF16 non-linear clusters such as \texttt{SoftEx}~\cite{belano2025softex}, which accelerate two-pass online softmax while retaining 16-bit data paths. \textbf{Log8LLM} uniquely unifies strictly training-free $4.5$\,b/elem quantization, multiplier-less core and streaming quantizer datapaths (\textbf{[C1]}+\textbf{[C2]}), and score-spill-free online FlashAttention (\textbf{[C3]}) to execute complete autoregressive decoder layers end-to-end on-chip.
+
+Quantitatively, at the compute-core tier ($500$\,MHz, real Llama-3.2-1B SAIF), \textbf{Log8LLM} reaches $41.31$\,TOPS/W and $30.26$\,TOPS/$\mathrm{mm}^2$---substantially exceeding cores in older nodes such as \texttt{OFQ-LLM} ($8.45$\,TOPS/W, $0.60$\,TOPS/$\mathrm{mm}^2$), post-layout \texttt{ITA} ($16.9$\,TOPS/W, $5.93$\,TOPS/$\mathrm{mm}^2$), and \texttt{MiX} ($25.3$\,TOPS/W, $7.87$\,TOPS/$\mathrm{mm}^2$ for its 1024-MAC array; $10.3$\,TOPS/W and $0.55$\,TOPS/$\mathrm{mm}^2$ full system). At the complete post-route accelerator tier with $288$\,KB SRAM, \textbf{Log8LLM} occupies $0.201\,\mathrm{mm}^2$ and dissipates $45.10$\,mW (SPEF + $100\%$ SAIF), delivering $5.68$\,TOPS/W and $1.27$\,TOPS/$\mathrm{mm}^2$ ($2.12$\,TOPS/$\mathrm{mm}^2$ active cell density): $6.0\times$ smaller area and $3.5\times$ higher system energy efficiency than the post-layout \texttt{SoftEx} cluster~\cite{belano2025softex} ($1.21\,\mathrm{mm}^2$, $256$\,KiB SRAM, $1.61$\,TOPS/W). Relative to the closest-node silicon prototype \texttt{VSQ}~\cite{keller2023vsq} ($5$\,nm, $0.153\,\mathrm{mm}^2$), \texttt{VSQ} achieves $38.7$\,TOPS/W on BERT-Base at $0.67$\,V (peaking at $95.6$\,TOPS/W at $0.46$\,V with $50\%$ input density) via $5$\,nm voltage scaling, sparsity, and QAT with $141$\,KB SRAM, whereas \textbf{Log8LLM} operates densely at $0.7$\,V under zero-shot PTQ with $2\times$ larger SRAM ($288$\,KB) and full RoPE/RMSNorm/SwiGLU/FlashAttention support. Because Table~\ref{tab:sota} spans heterogeneous technology nodes ($65$\,nm--$5$\,nm) and implementation levels (post-synthesis, post-layout, and silicon), no speculative cross-node scaling factor is applied; cross-node figures are indicative only, while strictly fair iso-node ($7$\,nm) comparisons are established in Sections~\ref{subsec:core_ppa} and~\ref{subsec:sys_perf}.
 
 \begin{table*}[t]
 \centering
 \caption{Comparison with State-of-the-Art Edge LLM and Transformer Accelerators}
 \label{tab:sota}
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccccccc@{}}
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{6.5pt}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-\textbf{Design} & \textbf{OFQ-LLM}~\cite{wang2025ofqllm} & \textbf{CLAT}~\cite{lee2025clat} & \textbf{ITA}~\cite{islamoglu2023ita} & \textbf{SoftEx}~\cite{belano2025softex} & \textbf{VSQ}~\cite{keller2023vsq} & \textbf{OpenGeMM}~\cite{yi2025opengemm} & \textbf{MiX}~\cite{liao2026mix} & \textbf{HiKV}~\cite{fang2026hikv} & \textbf{Log8LLM (Ours)} \\
- & \textit{TCAS-I'25} & \textit{TCAS-I'25} & \textit{arXiv'23} & \textit{JETCAS'25} & \textit{JSSC'23} & \textit{ASP-DAC'25} & \textit{MICRO'26} & \textit{TCAS-I'26} & \textit{Proposed} \\
+\textbf{Design} & \textbf{OFQ-LLM}~\cite{wang2025ofqllm} & \textbf{ITA}~\cite{islamoglu2023ita} & \textbf{SoftEx}~\cite{belano2025softex} & \textbf{VSQ}~\cite{keller2023vsq} & \textbf{MiX}~\cite{liao2026mix} & \textbf{Log8LLM (Ours)} \\
+ & \textit{TCAS-I'25} & \textit{ISLPED'23} & \textit{JETCAS'25} & \textit{JSSC'23} & \textit{MICRO'26} & \textit{Proposed} \\
 \midrule
-Tech.\ (nm) & 65 & 28 & 22 & 12 & 5 & 16 & 28 & 16 & \textbf{7 (ASAP7)} \\
-Impl.\ Level & Post-Syn & Post-Syn & Post-Syn & Post-Layout & Silicon & Post-Syn & Post-Syn & Post-Layout & \textbf{Post-Route P\&R} \\
-Area ($\mathrm{mm}^2$) & 5.32$^{\text{core}}$ / 16.01 & 20.0 & 0.17$^{\text{c}}$ / 0.41$^{\text{sys}}$ & 1.21 & 0.153 & 0.531 (0.62$^\dagger$) & 0.13$^{\text{c}}$ / 1.85$^{\text{sys}}$ & 2.059 & \textbf{0.0072$^{\text{core}}$ / 0.201$^{\text{die}}$} \\
-SRAM Capacity & 640\,KB & -- & 67.8\,KB & 256\,KiB & 141\,KB & 270\,KiB & 704\,KB & 2\,MB$^{\text{op}}$ & \textbf{288\,KB (72b)} \\
-Precision & INT4/INT8 & INT4 & INT8 & BF16 & INT4-VSQ & INT8 (2--8b) & MiX-4.5b & FP16 & \textbf{Log8-FP4 (4.5b)} \\
-Freq.\ (MHz) & 200 & -- & 500 & 460--1120 & 152--1760 & 200 & 500 & 300 & \textbf{500 (600 Syn.)} \\
-Power (mW) & 378.5$^{\text{core}}$ & -- & 60.5$^{\text{c}}$ / 121$^{\text{s}}$ & 110--581 & 12.1--272.8 & 43.8 & 31.8$^{\text{c}}$ / 99.8$^{\text{s}}$ & 135.4 & \textbf{5.86$^{\text{core}}$ / 140.6$^{\text{sys*}}$} \\
-Peak Perf. & 3.2\,TOPS & 1.84\,TOPS & 1.02\,TOPS & 430\,GOPS & 3.64\,TOPS$^\ddagger$ & 204.8\,GOPS & 1.02\,TOPS & 0.31\,TOPS & \textbf{256\,GOPS (307@600)} \\
-Area Eff.\ ($\frac{\mathrm{TOPS}}{\mathrm{mm}^2}$) & 0.60$^{\text{core}}$ & 0.09 & 5.93$^{\text{c}}$ / 2.52$^{\text{s}}$ & 0.36 & 23.3$^\ddagger$ & 0.33$^\dagger$ & 9.10$^{\text{c}}$ & 0.15 & \textbf{35.58$^{\text{core}}$ / 1.27$^{\text{die}}$} \\
-Energy Eff.\ ($\frac{\mathrm{TOPS}}{\mathrm{W}}$) & 8.45$^{\text{core}}$ & 1.59 & 16.9$^{\text{c}}$ / 8.46$^{\text{s}}$ & 1.61 & 38.7--95.6$^\ddagger$ & 4.68 & 16.1$^{\text{c}}$ & 2.26 & \textbf{43.72$^{\text{core}}$ / 1.82$^{\text{sys*}}$} \\
+Tech.\ (nm) & 65 & 22 & 12 & 5 & 28 & \textbf{7 (ASAP7)} \\
+Impl.\ Level & Post-Syn & Post-Layout & Post-Layout & Silicon & Post-Syn & \textbf{Post-Route P\&R} \\
+Area ($\mathrm{mm}^2$) & 5.32$^{\text{c}}$ / 16.01$^{\text{s}}$ & 0.17$^{\text{c}}$ / 0.41$^{\text{s}}$ & 1.21 & 0.153 & 0.13$^{\text{c}}$ / 1.85$^{\text{s}}$ & \textbf{0.0085$^{\text{c}}$ / 0.201$^{\text{a}}$} \\
+SRAM Capacity & 640\,KB & 67.8\,KB & 256\,KiB & 141\,KB & 704\,KB & \textbf{288\,KB (72b)} \\
+Precision & INT8/INT4 & INT8 & BF16 & INT4-VSQ & MiX-4.5b & \textbf{Log8-FP4 (4.5b)} \\
+Freq.\ (MHz) & 200 & 500 & 460--1120 & 152--1760 & 500 & \textbf{500} \\
+Power (mW) & 378.5$^{\text{c}}$ & 60.5$^{\text{c}}$ / 121$^{\text{s}}$ & 110--581 & -- & 40.4$^{\text{c}}$ / 99.8$^{\text{s}}$ & \textbf{6.20$^{\text{c}}$ / 45.10$^{\text{a*}}$} \\
+Peak Perf. & 3.2\,TOPS & 1.02\,TOPS & 430\,GOPS & 3.6\,TOPS & 1.02\,TOPS & \textbf{256\,GOPS} \\
+Area Eff.\ (TOPS/mm$^2$) & 0.60$^{\text{c}}$ & 5.93$^{\text{c}}$ / 2.52$^{\text{s}}$ & 0.36 & 23.3 & 7.87$^{\text{c}}$ / 0.55$^{\text{s}}$ & \textbf{30.26$^{\text{c}}$ / 1.27$^{\text{a}}$} \\
+Energy Eff.\ (TOPS/W) & 8.45$^{\text{c}}$ & 16.9$^{\text{c}}$ / 8.46$^{\text{s}}$ & 1.61 & 38.7--95.6$^\ddagger$ & 25.3$^{\text{c}}$ / 10.3$^{\text{s}}$ & \textbf{41.31$^{\text{c}}$ / 5.68$^{\text{a*}}$} \\
 \midrule
-Softmax Method & Offload / Aux & Clustering & Int.\ Softmax & SoftEx HW & SW / Aux & SW & K-Smoother & RIS + Score & \textbf{Exp-Free Online} \\
-End-to-End Scope & Linear+Attn & KV Gen. & Attn.+Linear & MatMul+NL & BERT/DeiT & GeMM SoC & VLM/LLM & KV Decode & \textbf{Full Llama Layer} \\
+Training-Free PTQ & Yes & No (QAT) & N/A (BF16) & No (QAT) & Yes & \textbf{Yes (Zero-Shot)} \\
+Softmax Method & Offload / Aux & Int.\ Softmax & SoftEx HW & Approx.\ SM & K-Smoother & \textbf{Exp-Free Online} \\
+End-to-End Scope & Linear+Attn & Attn.+Linear & MatMul+NL & BERT/ResNet & VLM/LLM & \textbf{Full LLM Layer} \\
 \bottomrule
-\multicolumn{10}{@{}l@{}}{\scriptsize $^\dagger$Estimated layout area/density; $^\ddagger$Assumes 50\% input sparsity (38.7\,TOPS/W measured on BERT at 0.67\,V QAT); $^*$Top-level P\&R power measured at default 0.2 vectorless activity; core power measured with real Llama-3.2-1B SAIF.}
-\end{tabular}%
-}
+\end{tabular}
+\vspace{2pt}
+\parbox{0.96\textwidth}{\scriptsize $^{\text{c}}$Compute core; $^{\text{s}}$System/SoC (MiX Table~V 1024-MAC full accelerator); $^{\text{a}}$Complete placed-and-routed accelerator layout; $^\ddagger$Peak 95.6\,TOPS/W at 0.46\,V assumes 50\% input density (38.7\,TOPS/W on BERT-Base at 0.67\,V QAT; power in mW not reported); $^*$Post-route SPEF + 100\% real Llama-3.2-1B SAIF (core measured with post-synthesis VCS SAIF at 500\,MHz).}
+\vspace{-14pt}
 \end{table*}
 
 \subsection{Limitations}
 \label{subsec:limitations}
 
-The results are RTL simulation, synthesis, and post-route place-and-route on ASAP7 7\,nm; no silicon was fabricated. The post-route layout retains localized DRC flags and \texttt{VDD} stripe opens and has not completed signoff. SoC power is vectorless rather than VCD-annotated. System-level performance and energy are calibrated-model projections, and context lengths beyond $S{=}4096$ were not evaluated. PTQ accuracy covers two models, the hybrid end-to-end check covers Layer~0 on a single prompt, and the MXFP4 baseline uses $B{=}16$ rather than the OCP $B{=}32$ configuration. Iso-node synthesis of the NVFP4/FP8 quantizer and BF16 SoftEx baselines, and 6-task zero-shot accuracy, remain future work.
+All hardware metrics are derived from RTL simulation, 7\,nm multi-$V_t$ synthesis, and post-route place-and-route with extracted SPEF and real-weight SAIF annotation on ASAP7; physical DRC/LVS signoff cleanup and silicon fabrication remain future work. Full-model latency and energy across $4\text{K}$--$16\text{K}$ contexts are RTL-calibrated analytical projections, and at single-tile 256-MAC scale fixed uncore infrastructure accounts for nearly half of prefill on-chip energy, indicating headroom for finer peripheral clock gating or wider PE arrays. Finally, RTL verification covers Llama-3.2-1B Layer~0 on a single prompt, and zero-shot PTQ focuses on WikiText-2/C4 perplexity across three 1B--2B models; broader reasoning suites and multi-tile scaling remain future work.
 
-\clearpage
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presented \textbf{Log8LLM}, a vertically co-designed multiplier-less Log8-FP4 edge LLM accelerator combining hardware-software symmetric Log8-FP4 representation, multiplier-less 3-term CSD scaling, MSB-gated D-latch accumulation, 1-pass SLQ encoding, exp-free online FlashAttention, and native 72-bit sparse TCDM streaming. By bridging fine-grained $1/8$-octave quantization with multiplier-less integer pipelines and zero-score-spill FlashAttention, Log8LLM resolves the dual memory-bandwidth and non-linear softmax bottlenecks of edge Transformer inference. Synthesized at $600$\,MHz and placed-and-routed at $500$\,MHz in 7\,nm ASAP7 ($0.2008\,\mathrm{mm}^2$ die) with end-to-end real-weight Llama-3.2-1B Layer~0 RTL verification ($0.999765$ logits cosine similarity), our design delivers $25.4\%$ area and $25.8\%$ power reductions over NVFP4 at the compute core while cutting system energy per token by $3.38\text{--}4.51\times$ over FP16 across 1B--8B LLMs. Future work will finalize metal-layer signoff DRC/power-grid cleanup, evaluate post-route VCD-annotated SoC power, and extend zero-shot PTQ evaluations across broader multi-task suites.
+This paper presented \textbf{Log8LLM}, a multiplier-less Log8-FP4 edge LLM accelerator unifying $1/8$-octave microscaling with 3-term CSD scaling and split-MSB D-latch accumulation (\textbf{[C1]}), 1-pass multiplier-less Streaming Log-Quantization (\textbf{[C2]}), and exponential-free online FlashAttention (\textbf{[C3]}) around a 288-KB unified SRAM. Under training-free W4A4KV4 PTQ across Llama-3.2-1B, SmolLM2-1.7B, and Qwen3-1.7B-Base, Log8LLM reduces WikiText-2 perplexity by $41.8\%$--$93.7\%$ over iso-bitwidth MXFP4 and closely tracks 2-level NVFP4 while quantizing attention probabilities to 4 bits. At $500$\,MHz in 7\,nm ASAP7 multi-$V_t$ with real Llama-3.2-1B SAIF activity, the iso-256-MAC core cuts area by $13.6\%$ and power by $27.0\%$ over NVFP4 ($41.31$\,TOPS/W), while SLQ and exp-free attention cut energy by $2.72\times$ and $15.97\times$ over NVFP4 quantization and BF16 SoftEx. Placed and routed in $0.201\,\mathrm{mm}^2$ ($45.10$\,mW SPEF+SAIF, $5.68$\,TOPS/W, $1.27$\,TOPS/$\mathrm{mm}^2$) and verified bit-accurately on Llama-3.2-1B Layer~0 ($0.9998$ cosine similarity), calibrated system modeling projects $4.50\times$ prefill and $3.56\times$ decode energy reductions over FP16 ($3.49\times$ decode speedup) and $1.44\times$ lower prefill energy than NVFP4 at $4\text{K}$, widening to $2.80\times$ ($3.55\times$ less DRAM) at $16\text{K}$. Future work will complete signoff cleanup, add peripheral clock gating, and scale to multi-tile arrays.
 
+\renewcommand{\IEEEbibitemsep}{0pt}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 

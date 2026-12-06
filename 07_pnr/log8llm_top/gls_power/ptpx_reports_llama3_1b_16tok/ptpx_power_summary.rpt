@@ -1,0 +1,33 @@
+****************************************
+Report : Averaged Power
+	-nosplit
+Design : log8llm_top
+Version: O-2018.06-SP1
+Date   : Sat Dec  5 10:01:28 2026
+****************************************
+
+
+
+  Attributes
+  ----------
+      i  -  Including register clock pin internal power
+      u  -  User defined power group
+
+                        Internal  Switching  Leakage    Total
+Power Group             Power     Power      Power      Power   (     %)  Attrs
+--------------------------------------------------------------------------------
+clock_network              0.0166 5.262e-03 6.622e-06    0.0219 (48.55%)  i
+register                6.088e-04 1.929e-04 2.476e-05 8.264e-04 ( 1.83%)  
+combinational           4.413e-03 8.362e-03 1.750e-03    0.0145 (32.21%)  
+sequential                 0.0000    0.0000    0.0000    0.0000 ( 0.00%)  
+memory                     0.0000    0.0000    0.0000    0.0000 ( 0.00%)  
+io_pad                     0.0000    0.0000    0.0000    0.0000 ( 0.00%)  
+black_box               6.192e-03 5.350e-05 1.600e-03 7.846e-03 (17.40%)  
+
+  Net Switching Power  =    0.0139   (30.76%)
+  Cell Internal Power  =    0.0278   (61.74%)
+  Cell Leakage Power   = 3.381e-03   ( 7.50%)
+                         ---------
+Total Power            =    0.0451  (100.00%)
+
+1

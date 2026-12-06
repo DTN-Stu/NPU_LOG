@@ -25,7 +25,7 @@ def simulate_layer(
     Stages:
       0_RMSNorm           : Pre-Attn RMSNorm + Post-Attn RMSNorm (2-pass each, can_fuse=False)
       1_QKV_RoPE_VTrans   : q_proj, k_proj, v_proj + RoPE(Q,K) + V-Transpose
-      2_Attention         : Log8 Exp-Free FlashAttn [C3] or Unfused SoftEx 3-Pass
+      2_Attention         : Log8 Exp-Free FlashAttn [C3] or Unfused SoftEx 2-Pass
       3_Oproj_Res1        : o_proj + Residual Add 1
       4_FFN_GateUp_SwiGLU : gate_proj, up_proj + SwiGLU activation
       5_Down_Res2         : down_proj + Residual Add 2

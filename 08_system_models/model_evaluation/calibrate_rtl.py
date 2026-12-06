@@ -19,7 +19,13 @@ def _build_log8_at(params: Dict[str, Any], freq_hz: float, bw_gbps: float) -> Ar
     baselines = build_iso_resource_baselines(
         params, dram_std="lpddr5_6400", dram_bw_gbps=bw_gbps, freq_hz=freq_hz
     )
-    return [a for a in baselines if a.name == "Log8LLM_Full"][0]
+    arch = [a for a in baselines if a.name == "Log8LLM_Full"][0]
+    # Match exact B_K = 64 and sequential TB CSR polling used inside tb_log8llm_full_layer.sv
+    arch.attn_bk = int(params["uncore_and_timing"].get("attn_bk_rtl_tb", 64))
+    arch.attn_blk_csr_overhead_cycles = int(
+        params["uncore_and_timing"].get("attn_blk_csr_overhead_rtl_tb", 120)
+    )
+    return arch
 
 
 def print_full_layer_calibration(params: Dict[str, Any]) -> None:

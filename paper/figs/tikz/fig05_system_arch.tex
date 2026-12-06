@@ -76,9 +76,9 @@
 }
 \node[font=\large\bfseries, text=green!45!black] at (15.15,13.06) {$\cdots$};
 
-% 34-Port Sparse Crossbar Interconnect
+% Banked Sparse TCDM Interconnect
 \fill[black!8, draw=black!75, line width=0.82pt] (5.55,10.60) rectangle (24.75,11.45);
-\node[font=\small\bfseries] at (15.15,11.025) {34-Port Sparse Crossbar Interconnect};
+\node[font=\small\bfseries] at (15.15,11.025) {Banked Sparse TCDM Interconnect};
 
 % Top & Crossbar Bidirectional Buses
 \draw[wbidi] (5.55,15.40) -- (5.08,15.40) -- (5.08,14.62) -- (4.60,14.62);
@@ -96,9 +96,9 @@
 % 2. LEFT CONTROL COLUMN (HOST CORE, TOP CONTROLLER, LEGEND)
 % =============================================================================
 
-% RV32I Host Core
-\fill[white, draw=black!85, line width=0.82pt] (1.20,7.75) rectangle (4.60,9.65);
-\node[font=\small\bfseries, align=center] at (2.90,8.70) {RV32I Host Core};
+% External Host (CSR)
+\fill[black!3, draw=black!65, dashed, line width=0.82pt] (1.20,7.75) rectangle (4.60,9.65);
+\node[font=\small\bfseries, align=center] at (2.90,8.70) {External Host\\[-1pt]{\scriptsize (CSR Interface)}};
 
 % Top Controller
 \fill[violet!10, draw=violet!60!black, line width=0.82pt] (1.20,4.70) rectangle (4.60,6.60);
@@ -121,7 +121,7 @@
 % Legend Box (Bottom-Left)
 \fill[black!2, draw=black!45, line width=0.65pt] (0.18,0.85) rectangle (5.26,3.70);
 \draw[wsm]   (0.36,3.20) -- (0.98,3.20);
-\node[anchor=west, font=\scriptsize, text=red!74!black]  at (1.06,3.20) {\textbf{Exp-Free Softmax, $\Delta m$ \& $P$ [C3]}};
+\node[anchor=west, font=\scriptsize, text=red!74!black]  at (1.06,3.20) {\textbf{Exp-Free Softmax, $\Delta m_8$ \& $P$ [C3]}};
 \draw[wores] (0.36,2.54) -- (0.98,2.54);
 \node[anchor=west, font=\scriptsize, text=blue!68!black] at (1.06,2.54) {\textbf{$O_{32\mathrm{b}}$ Rescale \& $\Delta e_P$ Sync [C3]}};
 \draw[wbus]  (0.36,1.88) -- (0.98,1.88);
@@ -228,12 +228,12 @@
 \draw[wores] (14.45,5.52) -- (13.75,5.52) -- (13.75,3.62) -- (12.70,3.62);
 \node[wlbl, text=blue!68!black, align=center] at (13.75,4.62) {512b\\[-1pt]($O'_{32\mathrm{b}}$)};
 
-% Red Exp-Free Softmax, Delta-m & P [C3] Paths
+% Red Exp-Free Softmax, Delta-m8 & P [C3] Paths
 \draw[wsm] (12.70,3.12) -- (14.45,3.12);
-\node[lbl, text=red!74!black, anchor=north] at (13.75,3.04) {512b ($S$)};
+\node[lbl, text=red!74!black, anchor=north] at (13.75,3.04) {512b ($\tilde{S}$)};
 
 \draw[wsm] (15.90,4.30) -- (15.90,5.20);
-\node[lbl, text=red!74!black, anchor=west] at (15.98,4.75) {11b ($\Delta m$)};
+\node[lbl, text=red!74!black, anchor=west] at (15.98,4.75) {11b ($\Delta m_8$)};
 
 \draw[wsm] (15.90,2.78) -- (15.90,1.90);
 \node[lbl, text=red!74!black, anchor=west] at (15.98,2.34) {32b ($\Delta \ell$)};
@@ -245,9 +245,9 @@
 % 6. SUPPORTING INFRASTRUCTURE (SFU, SLQ ENCODER [C2], V-TRANSPOSE, 256B BUS)
 % =============================================================================
 
-% In-Line SFU (FP20, 8-Lane)
+% In-Line SFU (8-Lane)
 \fill[cyan!10, draw=blue!58!black, line width=0.82pt] (17.95,2.65) rectangle (20.50,5.45);
-\node[font=\footnotesize\bfseries, align=center] at (19.225,4.35) {In-Line SFU\\[-1pt](FP20, 8-Lane)};
+\node[font=\footnotesize\bfseries, align=center] at (19.225,4.35) {In-Line SFU\\[-1pt](8-Lane)};
 \node[font=\scriptsize, align=center, text=black!80] at (19.225,3.42) {RMSNorm, RoPE,\\[-1pt]SwiGLU, Res};
 
 % Shared 256b Read -> In-Line SFU (drawn BEFORE P crossing so white halo jumps cleanly)

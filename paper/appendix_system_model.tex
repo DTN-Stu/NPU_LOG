@@ -1,0 +1,349 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{flushend}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Supplementary Appendix: Analytical Cycle- and Energy-Accurate System Performance Model for Iso-Resource Edge LLM Evaluation}
+
+\author{Nguyen~Duong and Trang~Hoang%
+\thanks{This standalone technical appendix documents the complete analytical system-level performance, memory-hierarchy, and energy model underlying Section~V-E of the \textsc{Log8LLM} manuscript. It is formatted in standard IEEEtran two-column style so that individual subsections, equations, or tables may be incorporated directly into a future extended manuscript or reviewer rebuttal without modifying the submitted paper.}}
+
+\markboth{Log8LLM Supplementary Technical Appendix --- System Performance and Energy Model}%
+{Duong and Hoang: Analytical System Performance Model for Iso-Resource Edge LLM Evaluation}
+
+\maketitle
+
+\begin{abstract}
+This appendix specifies the complete closed-form analytical latency, memory-traffic, and energy model used to evaluate \textsc{Log8LLM} against iso-resource FP16, FP8, and NVFP4 baselines across full Transformer decoder layers. All hardware power and area parameters are anchored directly to post-synthesis 7\,nm ASAP7 Multi-$V_t$ netlists evaluated at a unified 500\,MHz clock with real Llama-3.2-1B switching activity (SAIF), coupled to an on-chip 288-KB 32-bank 6T SRAM hierarchy and an LPDDR5-6400 off-chip DRAM interface. We detail (A)~the shared hardware plane and unified energy accounting equations, (B)~optimal 3-D cluster-split GEMM tiling, (C)~unfused two-pass SoftEx attention with on-chip capacity checks, (D)~fused exponential-free Log8 FlashAttention with explicit $O_{32\mathrm{b}}$ rescaling and CSR dispatch costs, (E)~the shared in-line special function unit (SFU) and canonical six-stage decoder layer graph, and (F)~stage-by-stage RTL calibration results and conservative fairness guardrails.
+\end{abstract}
+
+% ============================================================================
+\section*{Appendix A: Shared Iso-256-MAC Hardware Plane and Unified Energy Accounting}
+\addcontentsline{toc}{section}{Appendix A: Shared Hardware Plane and Energy Model}
+% ============================================================================
+
+To isolate the system-level impact of the \textsc{Log8LLM} arithmetic format, streaming log-quantizer, and fused exponential-free online softmax from unrelated architectural advantages, all four evaluated designs---FP16, FP8, NVFP4, and \textsc{Log8LLM}---share an identical \emph{Iso-256-MAC} compute throughput, on-chip memory hierarchy, off-chip DRAM interface, and uncore infrastructure at a unified clock frequency of $f_{\mathrm{clk}} = 500\,\mathrm{MHz}$ ($T_{\mathrm{clk}} = 2.0\,\mathrm{ns}$, $V_{\mathrm{DD}} = 0.7\,\mathrm{V}$, $25^\circ\mathrm{C}$).
+
+Table~\ref{tab:app_shared} summarizes the invariant SoC parameters shared across all four systems. The 288-KB tightly coupled data memory (TCDM) comprises 32 banks of 72-bit 6T SRAM organized into two 144-KB ping-pong clusters (Cluster~A and Cluster~B), each providing $C_{\mathrm{cl}} = 140\,\mathrm{KB}$ of usable tile capacity after reserving 4\,KB for descriptor and scratch metadata. The shared uncore power $P_{\mathrm{uncore}} = 10.145\,\mathrm{mW}$ is the exact hierarchical sum of all eleven non-core infrastructure blocks (DMA streamers, activation/weight read-write engines, transpose buffer and controller, SFU/tile sequencers, CSR interface, and banked TCDM interconnect) measured under post-synthesis 500\,MHz Llama-3.2-1B SAIF activity. Off-chip bandwidth is modeled for a 32-bit LPDDR5-6400 channel ($25.6\,\mathrm{GB/s}$ peak, $e_{\mathrm{DRAM}} = 9.0\,\mathrm{pJ/bit}$) with calibrated DMA burst efficiency $\eta_{\mathrm{DMA}} = 0.88$, yielding an effective bandwidth of
+\begin{equation}
+B_{\mathrm{eff}} = \frac{25.6 \times 10^9 \times 0.88}{500 \times 10^6} = 45.056\;\mathrm{B/cycle}.
+\label{eq:app_beff}
+\end{equation}
+
+\begin{table}[!t]
+\centering
+\caption{Shared Iso-256-MAC SoC Parameters (7\,nm Multi-$V_t$, 500\,MHz)}
+\label{tab:app_shared}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Clock / period & $f_{\mathrm{clk}}{=}500$\,MHz ($T_{\mathrm{clk}}{=}2.0$\,ns) & Post-Syn \\
+MAC array & $N_{\mathrm{MAC}}{=}256$\,MACs/cyc & $16{\times}16$ lanes \\
+On-chip TCDM & $288$\,KB ($C_{\mathrm{cl}}{=}140$\,KB/cl.) & 32 banks $\times$ 9\,KB \\
+SRAM dyn.\ (rd/wr) & $0.0602 / 0.0667$\,pJ/bit & 6T SRAM lib \\
+SRAM leakage & $P_{\mathrm{sr,leak}}{=}1.60$\,mW & $32{\times}50\,\mu$W \\
+DRAM BW / eff. & $25.6$\,GB/s, $\eta{=}0.88$ ($45.06$\,B/cyc) & LPDDR5-6400 \\
+DRAM energy & $e_{\mathrm{DRAM}}{=}9.0$\,pJ/bit & JEDEC LPDDR5 \\
+Shared uncore & $P_{\mathrm{uncore}}{=}10.145$\,mW & 11-block SAIF \\
+Shared SFU & $P_{\mathrm{SFU}}{=}1.126$\,mW ($2113.6\,\mu\mathrm{m}^2$) & 8-lane SAIF \\
+Control ovh. & $T_{\mathrm{ovh}}{=}12$\,cyc/tile, $T_{\mathrm{pe}}{=}24$\,cyc & RTL calib. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Architecture-Specific Iso-256-MAC Datapath Parameters (500\,MHz SAIF)}
+\label{tab:app_arch}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Arch.} & $b_W{=}b_A{=}b_{\mathrm{KV}}$ & $P_{\mathrm{MAC}}$ & $P_{\mathrm{Quant}}$ & $P_{\mathrm{SM}}$ & \textbf{Attention Mode} \\
+ & \textbf{(B/elem)} & \textbf{(mW)} & \textbf{(mW)} & \textbf{(mW)} & ($N_{\mathrm{NR}}$ cyc) \\
+\midrule
+FP16 & 2.0000 (16b) & 29.230 & 0.000 & 6.235 & Unf.\ SoftEx (74) \\
+FP8 & 1.0000 (8b) & 10.352 & 0.000$^\dagger$ & 6.235 & Unf.\ SoftEx (74) \\
+NVFP4 & 0.5625 (4.5b) & 8.485 & 0.972 & 6.235 & Unf.\ SoftEx (74) \\
+\textbf{Log8LLM} & \textbf{0.5625 (4.5b)} & \textbf{6.197} & \textbf{0.357} & \textbf{2.572} & \textbf{Fused Log8 (1)} \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\noindent\parbox{0.98\columnwidth}{\scriptsize $^\dagger$Conservative zero-overhead native FP8 quantization assumption (no placeholder quantizer power or latency charged to FP8).}
+\end{table}
+
+Table~\ref{tab:app_arch} lists the architecture-specific datapath parameters drawn directly from the unified 500\,MHz post-synthesis SAIF benchmarks in Tables~VI and~VII of the main paper. For any operator producing total execution latency $T_{\mathrm{total}}$ cycles, active block cycles $(C_{\mathrm{MAC,act}}, C_{\mathrm{SM/SFU,act}}, C_{\mathrm{Q,act}})$, TCDM byte traffic $(B_{\mathrm{sr,rd}}, B_{\mathrm{sr,wr}})$, and off-chip DRAM byte traffic $(B_{\mathrm{dr,rd}}, B_{\mathrm{dr,wr}})$, the energy breakdown in picojoules (using $1\,\mathrm{mW}\cdot 1\,\mathrm{ns} = 1\,\mathrm{pJ}$) is computed uniformly as:
+\begin{align}
+E_{\mathrm{MAC}} &= C_{\mathrm{MAC,act}}\, P_{\mathrm{MAC}}\, T_{\mathrm{clk}}, \label{eq:app_emac}\\
+E_{\mathrm{SM/SFU}} &= C_{\mathrm{SM/SFU,act}}\, P_{\mathrm{SM/SFU}}\, T_{\mathrm{clk}}, \label{eq:app_esfu}\\
+E_{\mathrm{Quant}} &= C_{\mathrm{Q,act}}\, P_{\mathrm{Quant}}\, T_{\mathrm{clk}}, \label{eq:app_eq}\\
+E_{\mathrm{uncore}} &= T_{\mathrm{total}}\, P_{\mathrm{uncore}}\, T_{\mathrm{clk}}, \label{eq:app_eunc}\\
+E_{\mathrm{SRAM}} &= 8\!\left(B_{\mathrm{sr,rd}}\, e_{\mathrm{sr,rd}} + B_{\mathrm{sr,wr}}\, e_{\mathrm{sr,wr}}\right) \nonumber\\
+&\quad + T_{\mathrm{total}}\, P_{\mathrm{sr,leak}}\, T_{\mathrm{clk}}, \label{eq:app_esram}\\
+E_{\mathrm{DRAM}} &= 8\!\left(B_{\mathrm{dr,rd}} + B_{\mathrm{dr,wr}}\right) e_{\mathrm{DRAM}}, \label{eq:app_edram}\\
+E_{\mathrm{onchip}} &= \underbrace{E_{\mathrm{MAC}}}_{\text{MAC Array}} + \underbrace{E_{\mathrm{SRAM}}}_{\text{288-KB SRAM}} \nonumber\\
+&\quad + \underbrace{E_{\mathrm{SM/SFU}} + E_{\mathrm{Quant}} + E_{\mathrm{uncore}}}_{\text{Other (Uncore + SFU + SM + Quant)}}, \label{eq:app_eonchip}\\
+E_{\mathrm{total}} &= E_{\mathrm{onchip}} + E_{\mathrm{DRAM}}. \label{eq:app_etot}
+\end{align}
+Equation~\eqref{eq:app_eonchip} directly defines the three-component on-chip energy decomposition (\emph{MAC Array}, \emph{288-KB SRAM}, and \emph{Other}) plotted in Fig.~8(c) of the main manuscript. Exact energy conservation ($|E_{\mathrm{total}} - (E_{\mathrm{onchip}} + E_{\mathrm{DRAM}})| < 10^{-6}$) is verified programmatically across every layer and sequence length.
+
+% ============================================================================
+\section*{Appendix B: Linear GEMM Model and Optimal 3-D Cluster-Split Tiling}
+\addcontentsline{toc}{section}{Appendix B: Linear GEMM and Optimal 3-D Tiling}
+% ============================================================================
+
+All seven linear projections in a Transformer decoder layer ($q_{\mathrm{proj}}$, $k_{\mathrm{proj}}$, $v_{\mathrm{proj}}$, $o_{\mathrm{proj}}$, $\mathrm{gate}_{\mathrm{proj}}$, $\mathrm{up}_{\mathrm{proj}}$, and $\mathrm{down}_{\mathrm{proj}}$) are evaluated by the same analytical GEMM kernel for $Y_{M \times N} = A_{M \times K} W_{K \times N}$ across all four architectures, where $W_{\mathrm{tot}} = K N b_W$ and $A_{\mathrm{tot}} = M K b_A$.
+
+\subsection*{B.1 Optimal 3-D Blocking Under 140-KB Cluster-Split Budget}
+To enable lossless DMA/compute double buffering across Cluster~A and Cluster~B, each tile working set must reside within one cluster budget $C_{\mathrm{cl}} = 140\,\mathrm{KB}$ (aligned to the 16-lane hardware granularity, $m_u = \min(M,16)$, $n_u = \min(N,16)$). The scheduler enumerates four valid tiling families:
+\begin{enumerate}
+\item \textbf{Candidate 0 (Single-Cluster Resident):} If $W_{\mathrm{tot}} + A_{\mathrm{tot}} \le C_{\mathrm{cl}}$, both $A$ and $W$ are fetched once from DRAM ($B_{\mathrm{dr},W} = W_{\mathrm{tot}}$, $B_{\mathrm{dr},A} = A_{\mathrm{tot}}$), and TCDM reads reuse the larger operand across $16 \times 16$ subtiles ($C_{O32} = 0$).
+\item \textbf{Family 1 ($N$-Outer Weight-Stationary, Full $K$):} When $m_u K b_A + n_u K b_W \le C_{\mathrm{cl}}$, the maximum number of $W$ columns fitting in $C_{\mathrm{cl}} - m_u K b_A$ is pinned while streaming $A$ across $n_N = \lceil N / N_{\mathrm{sub}} \rceil$ column panels:
+\begin{equation}
+B_{\mathrm{dr},W} = W_{\mathrm{tot}}, \quad B_{\mathrm{dr},A} = n_N A_{\mathrm{tot}}, \quad C_{O32} = 0.
+\end{equation}
+\item \textbf{Family 2 ($M$-Outer Activation-Stationary, Full $K$):} Symmetrically, when $n_u K b_W + m_u K b_A \le C_{\mathrm{cl}}$, the maximum number of $A$ rows fitting in $C_{\mathrm{cl}} - n_u K b_W$ is pinned while streaming $W$ across $n_M = \lceil M / M_{\mathrm{sub}} \rceil$ row panels:
+\begin{equation}
+B_{\mathrm{dr},A} = A_{\mathrm{tot}}, \quad B_{\mathrm{dr},W} = n_M W_{\mathrm{tot}}, \quad C_{O32} = 0.
+\end{equation}
+\item \textbf{Family 3 (3-D Output-Stationary $K$-Split):} Over discrete tile dimensions $(M_t, N_t, K_t)$, whenever $K_t < K$ and $(M_t > 16 \text{ or } N_t > 16)$, a 32-bit partial-sum buffer $B_{O32,\mathrm{buf}} = 4 M_t N_t \le 0.5 C_{\mathrm{cl}}$ is reserved inside the cluster such that $B_{O32,\mathrm{buf}} + M_t K_t b_A + K_t N_t b_W \le C_{\mathrm{cl}}$. With $n_M = \lceil M/M_t \rceil$, $n_N = \lceil N/N_t \rceil$, and $n_K = \lceil K/K_t \rceil$, the schedule incurs:
+\begin{align}
+B_{\mathrm{dr},W} &= n_M W_{\mathrm{tot}}, \qquad B_{\mathrm{dr},A} = n_N A_{\mathrm{tot}}, \\
+B_{\mathrm{sr,rd}} &= B_{\mathrm{dr},W}\!\left\lceil \frac{M_t}{16} \right\rceil + B_{\mathrm{dr},A}\!\left\lceil \frac{N_t}{16} \right\rceil + B_{O32,\mathrm{rmw}}, \\
+B_{O32,\mathrm{rmw}} &= 8 M N (n_K - 1)\cdot \mathbb{I}[B_{O32,\mathrm{buf}} > 0], \\
+C_{O32} &= 4\!\left\lceil \frac{M}{16} \right\rceil\!\left\lceil \frac{N}{16} \right\rceil \min(16, M)(n_K - 1) \nonumber\\
+&\quad \cdot \mathbb{I}[B_{O32,\mathrm{buf}} > 0],
+\label{eq:app_gemm_o32}
+\end{align}
+accounting explicitly for both TCDM read-modify-write traffic and 2-cycle preload plus 2-cycle drain per 16-lane slot across $K$-splits.
+\end{enumerate}
+The optimal schedule is selected lexicographically by $\arg\min (B_{\mathrm{dr},W} + B_{\mathrm{dr},A},\; B_{\mathrm{sr,rd}})$, with $B_{\mathrm{sr,wr,in}} = B_{\mathrm{dr},W} + B_{\mathrm{dr},A}$.
+
+\subsection*{B.2 GEMM Latency, Output Fusion, and Active Cycles}
+Let $b_{\mathrm{out}} = b_A$ if output quantization is enabled and $2.0\,\mathrm{B}$ (FP16) otherwise. If the projection streams directly into the fused on-chip SFU skid FIFO ($q, k, v, o, \mathrm{up}, \mathrm{down}$), intermediate TCDM/DRAM writeback is eliminated ($B_{\mathrm{sr,wr,out}} = B_{\mathrm{dr,wr,out}} = 0$); otherwise (e.g., $\mathrm{gate}_{\mathrm{proj}}$), $B_{\mathrm{sr,wr,out}} = B_{\mathrm{dr,wr,out}} = M N b_{\mathrm{out}}$. The active cycles and ping-pong execution latency are:
+\begin{align}
+C_{\mathrm{MAC}} &= \left\lceil \frac{M K N}{N_{\mathrm{MAC}}} \right\rceil, \\
+C_{\mathrm{Q}} &= \left\lceil \frac{M N}{16} \right\rceil \mathbb{I}[\text{quant\_out} \land P_{\mathrm{Quant}} > 0], \\
+C_{\mathrm{comp}} &= C_{\mathrm{MAC}} + C_{O32} + N_{\mathrm{tiles}}\, T_{\mathrm{ovh}} + L_{\mathrm{Q}}\,\mathbb{I}[C_{\mathrm{Q}} > 0], \\
+D_{\mathrm{DMA}} &= \frac{B_{\mathrm{dr},W} + B_{\mathrm{dr},A} + B_{\mathrm{dr,wr,out}}}{B_{\mathrm{eff}}}, \\
+T_{\mathrm{total}} &= T_{\mathrm{pe}} + \max\!\left(C_{\mathrm{comp}},\, D_{\mathrm{DMA}}\right),
+\label{eq:app_gemm_lat}
+\end{align}
+where $L_{\mathrm{Q}} = 1\,\mathrm{cyc}$ for streaming quantizers ($P_{\mathrm{Quant}} > 0$) and $C_{\mathrm{SM/SFU,act}} = 0$.
+
+% ============================================================================
+\section*{Appendix C: Unfused Attention with Two-Pass SoftEx (Baseline Architectures)}
+\addcontentsline{toc}{section}{Appendix C: Unfused Attention with Two-Pass SoftEx}
+% ============================================================================
+
+For the FP16, FP8, and NVFP4 baselines, multi-head/grouped-query attention executes as three canonical phases---(1)~$S = Q K^\top$, (2)~$P = \mathrm{SoftEx}(S)$ via a 16-lane two-pass BF16 online softmax datapath, and (3)~$O = P V$---for $H_q$ query heads, $H_{\mathrm{KV}}$ key/value heads (GQA ratio $G = H_q / H_{\mathrm{KV}}$), head dimension $d_h$, query length $M_q$, and KV cache length $N_{\mathrm{KV}}$.
+
+Let $N_q = \max(1, \lceil M_q / 16 \rceil)$. Under causal prefill ($M_q = N_{\mathrm{KV}} > 1$), upper-triangular tile masking scales active operations by
+\begin{equation}
+f_c = \begin{cases}
+\dfrac{N_q + 1}{2 N_q}, & \text{causal prefill } (M_q = N_{\mathrm{KV}} > 1), \\[6pt]
+1, & \text{decode } (M_q = 1) \text{ or non-causal}.
+\end{cases}
+\label{eq:app_fc}
+\end{equation}
+
+\subsection*{C.1 Symmetric TCDM Capacity Checks and Row-Buffered Score Spilling}
+Let $B_Q = B_O = H_q M_q d_h b_A$ and $B_{K,1\times} = B_{V,1\times} = H_{\mathrm{KV}} N_{\mathrm{KV}} d_h b_{\mathrm{KV}}$. First, we enforce a symmetric 128-KB per-cluster TCDM capacity check on $K$ and $V$: if one KV-head fits ($N_{\mathrm{KV}} d_h b_{\mathrm{KV}} \le 128\,\mathrm{KB}$) or $M_q = 1$, then $n_{K,\mathrm{pass}} = 1$; otherwise, the largest $Q$-group fitting inside $128\,\mathrm{KB}$ is retained ($M_{Q,\mathrm{unf}} = \max(16,\, 16\lfloor 128\,\mathrm{KB} / (16 G d_h b_A) \rfloor)$), requiring $n_{K,\mathrm{pass}} = \max(1, \lceil M_q / M_{Q,\mathrm{unf}} \rceil f_c)$ DRAM sweeps of $K$ and $V$, so $B_{\mathrm{dr},K} = n_{K,\mathrm{pass}} B_{K,1\times}$ and $B_{\mathrm{dr},V} = n_{K,\mathrm{pass}} B_{V,1\times}$.
+
+Second, per-head materialized score and probability footprints are $|S_h| = M_q N_{\mathrm{KV}} f_c \cdot 2.0\,\mathrm{B}$ (BF16/FP16) and $|P_h| = M_q N_{\mathrm{KV}} f_c \cdot b_A$. Against the usable score buffer $C_S = C_{\mathrm{SRAM}} - 32\,\mathrm{KB} = 256\,\mathrm{KB}$:
+\begin{align}
+B_{\mathrm{dr},S,\mathrm{wr}} = B_{\mathrm{dr},S,\mathrm{rd}} &= H_q |S_h| \cdot \mathbb{I}[|S_h| > C_S], \\
+B_{\mathrm{dr},P,\mathrm{wr}} = B_{\mathrm{dr},P,\mathrm{rd}} &= H_q |P_h| \cdot \mathbb{I}[|P_h| > C_S].
+\label{eq:app_spill}
+\end{align}
+To avoid unfairly penalizing the unfused baselines, SoftEx is modeled as \emph{row-buffered} in TCDM: when $S$ spills off-chip, DMA fetches each row of $S$ from DRAM only \emph{once} ($1\times$ $B_{\mathrm{dr},S,\mathrm{rd}}$) while SoftEx performs both required passes over $S$ inside on-chip TCDM ($2\times$ TCDM reads).
+
+\subsection*{C.2 Three-Phase Timing, TCDM Traffic, and Active Energy}
+Compute and DMA cycles for the three phases are:
+\begin{align}
+C_{QK} = C_{PV} &= \left\lceil \frac{H_q M_q N_{\mathrm{KV}} d_h f_c}{N_{\mathrm{MAC}}} \right\rceil, \\
+C_{\mathrm{SoftEx}} &= H_q M_q \!\left( 2\left\lceil \frac{N_{\mathrm{KV}} f_c}{16} \right\rceil + N_{\mathrm{NR}} \right), \;\; N_{\mathrm{NR}}{=}74, \\
+C_1 &= C_{QK} + \Omega, \quad C_2 = C_{\mathrm{SoftEx}} + \Omega, \\
+C_3 &= C_{PV} + \Omega, \\
+D_1 &= \frac{B_Q + B_{\mathrm{dr},K} + B_{\mathrm{dr},S,\mathrm{wr}}}{B_{\mathrm{eff}}}, \\
+D_2 &= \frac{B_{\mathrm{dr},S,\mathrm{rd}} + B_{\mathrm{dr},P,\mathrm{wr}}}{B_{\mathrm{eff}}}, \\
+D_3 &= \frac{B_{\mathrm{dr},P,\mathrm{rd}} + B_{\mathrm{dr},V} + B_O}{B_{\mathrm{eff}}},
+\end{align}
+where $\Omega = H_q N_q T_{\mathrm{ovh}}$ and $N_{\mathrm{NR}} = 74$ matches the post-synthesis 16-lane SoftEx throughput ($105.83\,\mathrm{cyc/row} = 2\times 16 + 73.83$ at $N_{\mathrm{KV}} = 256$). Total latency respects physical data dependencies while permitting ping-pong $V$-prefetch overlap whenever $S$ and $P$ remain on-chip ($B_{\mathrm{dr},S,\mathrm{wr}} = B_{\mathrm{dr},P,\mathrm{wr}} = 0$):
+\begin{equation}
+T_{\mathrm{total}} {=} T_{\mathrm{pe}} {+} \begin{cases}
+\max(C_1,D_1){+}\max(C_2{+}C_3,D_3), & \text{no spill}, \\[4pt]
+\sum_{i=1}^{3}\max(C_i,D_i), & \text{spill}.
+\end{cases}
+\label{eq:app_unf_lat}
+\end{equation}
+On-chip TCDM traffic accounts for DMA staging, symmetric GQA $K/V$ reuse, two SoftEx passes over $S$, and $P \times V$ reads:
+\begin{align}
+B_{\mathrm{sr,wr}} &= B_Q + B_{\mathrm{dr},K} + B_{\mathrm{dr},V} + B_{\mathrm{dr},S,\mathrm{rd}} + B_{\mathrm{dr},P,\mathrm{rd}} \nonumber\\
+&\quad + H_q(|S_h| + |P_h|) + B_O, \\
+B_{\mathrm{sr,rd}} &= B_Q + 2 H_q N_{\mathrm{KV}} d_h f_c b_{\mathrm{KV}} + B_{\mathrm{dr},S,\mathrm{wr}} + B_{\mathrm{dr},P,\mathrm{wr}} \nonumber\\
+&\quad + H_q(2|S_h| + |P_h|).
+\end{align}
+Active energy cycles are $C_{\mathrm{MAC,act}} = C_{QK} + C_{PV}$, $C_{\mathrm{SM,act}} = C_{\mathrm{SoftEx}}$ at $P_{\mathrm{SM}} = 6.235\,\mathrm{mW}$, and $C_{\mathrm{Q,act}} = \left(\lceil H_q M_q N_{\mathrm{KV}} f_c / 16 \rceil + \lceil H_q M_q d_h / 16 \rceil\right)\mathbb{I}[P_{\mathrm{Quant}} > 0]$ (dynamic quantization of both $P$ and $O$ for NVFP4). Note that $P \times V$ is modeled conservatively as accumulator-stationary without $O_{32\mathrm{b}}$ TCDM spill because SoftEx completes prior to $P \times V$.
+
+% ============================================================================
+\section*{Appendix D: Fused Exponential-Free Log-Domain FlashAttention (\textsc{Log8LLM})}
+\addcontentsline{toc}{section}{Appendix D: Fused Exp-Free Log8 FlashAttention}
+% ============================================================================
+
+The \textsc{Log8LLM} fused attention model mirrors the hardware state machine of the tile sequencer and online softmax datapath one-to-one.
+
+\subsection*{D.1 Exact KV-Block Launches and Auto-$d_v$ Rescaling Counts}
+Let $N_{d_v} = \max(1, \lceil d_h / 16 \rceil)$ and KV block size $B_K = 128$ (in system evaluation; $B_K = 64$ in RTL calibration to match the micro-layer testbench). During decode ($M_q = 1$), all $G$ query heads sharing one KV head are batched into a single query tile ($g_{\mathrm{grp}} = H_{\mathrm{KV}}$, $m_r = G$, $N_q = 1$); during prefill, $g_{\mathrm{grp}} = H_q$, $m_r = \min(16, M_q)$, and $N_q = \lceil M_q / 16 \rceil$. The exact number of KV-block launches per group is
+\begin{equation}
+B_{\mathrm{grp}} {=} \begin{cases}
+\displaystyle\sum_{q=0}^{N_q-1} \max\!\left(1,\left\lceil\frac{\min(N_{\mathrm{KV}},16(q{+}1))}{B_K}\right\rceil\right), & \text{causal}, \\[10pt]
+N_q \cdot \max\!\left(1,\left\lceil\dfrac{N_{\mathrm{KV}}}{B_K}\right\rceil\right), & \text{decode}.
+\end{cases}
+\label{eq:app_bgrp}
+\end{equation}
+Hence total block launches and rescaled blocks requiring $O_{32\mathrm{b}}$ preload/save are
+\begin{equation}
+N_{\mathrm{blk}} = g_{\mathrm{grp}}\, B_{\mathrm{grp}}, \qquad
+N_{\mathrm{resc}} = \max\!\left(0,\, N_{\mathrm{blk}} - g_{\mathrm{grp}} N_q\right).
+\label{eq:app_nblk}
+\end{equation}
+
+\subsection*{D.2 Zero Score/Probability Spill and TCDM KV-Pinning Check}
+Score tiles $S$ are consumed in-line during the rolling drain of $QK^\top$ and never touch TCDM or DRAM ($0\,\mathrm{B}$ SRAM, $0\,\mathrm{B}$ DRAM). Quantized probability tiles $P_{\mathrm{tile}}$ ($m_r \times B_K \times 0.5625\,\mathrm{B} \le 1.13\,\mathrm{KB}$) reside strictly inside TCDM ($0\,\mathrm{B}$ DRAM). For $K$ and $V$, following the FlashAttention I/O capacity bound, let $M_{\mathrm{KV},h} = 2 N_{\mathrm{KV}} d_h b_{\mathrm{KV}}$ be the combined $K+V$ footprint of one KV head. If $M_{\mathrm{KV},h} \le 240\,\mathrm{KB}$ (reserving 48\,KB for $Q$, $P_{\mathrm{tile}}$, and $O_{32\mathrm{b}}$) or $M_q = 1$, then $n_{\mathrm{KV,pass}} = 1$. Otherwise, the largest $Q$-group retaining both $Q$ ($b_A$) and $O_{32\mathrm{b}}$ ($4.0\,\mathrm{B}$) across $G$ heads within one 128-KB cluster is pinned:
+\begin{align}
+M_{Q,\mathrm{fa}} &= \max\!\left(16,\; 16 \left\lfloor \frac{128\,\mathrm{KB}}{16\, G (b_A + 4.0) d_h} \right\rfloor\right), \\
+n_{\mathrm{KV,pass}} &= \max\!\left(1,\; \left\lceil \frac{M_q}{M_{Q,\mathrm{fa}}} \right\rceil f_c\right),
+\end{align}
+yielding $B_{\mathrm{dr,rd}} = B_Q + n_{\mathrm{KV,pass}}(B_{K,1\times} + B_{V,1\times})$ and $B_{\mathrm{dr,wr}} = B_O$.
+
+\subsection*{D.3 Latency, Explicit $O_{32\mathrm{b}}$ \& CSR Costs, and TCDM Traffic}
+With $e_P$-based tile skipping conservatively disabled ($C_{QK} = C_{PV} = \lceil H_q M_q N_{\mathrm{KV}} d_h f_c / N_{\mathrm{MAC}} \rceil$), exponential-free online softmax runs pipelined in-line behind $QK^\top$ rolling drain with zero serialized stall cycles while accounting full active energy over $C_{\mathrm{SM,act}} = H_q M_q (\lceil N_{\mathrm{KV}} f_c / 16 \rceil + 1)$ cycles at $P_{\mathrm{SM}} = 2.572\,\mathrm{mW}$. Alternating $QK^\top$ and $P \times V$ on the shared 1-KB D-latch accumulator explicitly incurs $O_{32\mathrm{b}}$ preload (2\,cyc/slot) and save (2\,cyc/slot) across all $N_{d_v}$ slices, plus per-block CSR dispatch overhead $T_{\mathrm{CSR}}$ ($24\,\mathrm{cyc/blk}$ for shadow-latched CSR dispatch in system evaluation; $120\,\mathrm{cyc/blk}$ in RTL calibration matching the sequential host-polling testbench):
+\begin{align}
+C_{O32} &= N_{\mathrm{resc}}\cdot \left(4\, m_r\, N_{d_v}\right), \qquad C_{\mathrm{CSR}} = N_{\mathrm{blk}}\, T_{\mathrm{CSR}}, \\
+C_{\mathrm{comp}} &= C_{QK} + C_{PV} + C_{O32} + C_{\mathrm{CSR}}, \\
+D_{\mathrm{DMA}} &= \frac{B_{\mathrm{dr,rd}} + B_{\mathrm{dr,wr}}}{B_{\mathrm{eff}}}, \\
+T_{\mathrm{total}} &= T_{\mathrm{pe}} + \max\!\left(C_{\mathrm{comp}},\, D_{\mathrm{DMA}}\right).
+\label{eq:app_fa_lat}
+\end{align}
+With $B_P = H_q M_q N_{\mathrm{KV}} f_c b_A$ and $B_{O32} = N_{\mathrm{resc}}\, (4 m_r d_h)$, on-chip TCDM traffic is:
+\begin{align}
+B_{\mathrm{sr,wr}} &= B_Q + B_{\mathrm{dr},K} + B_{\mathrm{dr},V} + B_P + B_{O32} + B_O, \\
+B_{\mathrm{sr,rd}} &= B_Q + 2 H_q N_{\mathrm{KV}} d_h f_c b_{\mathrm{KV}} + B_P + B_{O32}.
+\end{align}
+Because $P_{\mathrm{tile}}$ is quantized directly inside the exponential-free softmax unit, the SLQ encoder is invoked only on the final output $O$, giving $C_{\mathrm{Q,act}} = \lceil H_q M_q d_h / 16 \rceil$ at $P_{\mathrm{Quant}} = 0.357\,\mathrm{mW}$.
+
+% ============================================================================
+\section*{Appendix E: Shared SFU Model and Six-Stage Decoder Layer Composition}
+\addcontentsline{toc}{section}{Appendix E: Shared SFU and Six-Stage Layer Composition}
+% ============================================================================
+
+All four architectures execute non-linear layers on the same 8-lane SFU ($P_{\mathrm{SFU}} = 1.126\,\mathrm{mW}$) with identical fusion rules. Let $n_{\mathrm{vec}} = \lceil d / 16 \rceil$, activation spill cap $C_{\mathrm{act}} = 0.45\, C_{\mathrm{SRAM}}$, output size $B_{\mathrm{out}} = M d b_{\mathrm{out}}$, and secondary FP16 operand size $B_{\mathrm{in},B} = 2 M d$:
+\begin{itemize}
+\item \textbf{Unfused Two-Pass RMSNorm ($2\times$/layer):} Reads TCDM twice ($B_{\mathrm{sr,rd}} = 4 M d$), loads the learned $\gamma$ vector once from DRAM ($B_{\mathrm{dr,rd}} = 36\, n_{\mathrm{vec}}\,\mathrm{B}$), writes $B_{\mathrm{sr,wr}} = B_{\mathrm{out}}$ (spilling to DRAM if $B_{\mathrm{out}} > C_{\mathrm{act}}$), and executes
+\begin{align}
+C_{\mathrm{elem}} &= M \left( 22\, n_{\mathrm{vec}} + 25 \right), \\
+C_{\mathrm{comp}} &= C_{\mathrm{elem}} + T_{\mathrm{ovh}} + L_{\mathrm{Q}}\,\mathbb{I}[C_{\mathrm{Q}} > 0].
+\end{align}
+\item \textbf{Fused Elementwise Ops (RoPE, Residual Add~1/2, SwiGLU):} The primary operand arrives directly from the preceding GEMM through an on-chip skid FIFO ($0$ TCDM read); only the secondary operand for binary ops ($p_{\mathrm{rd}} = 2$, i.e., Gate in SwiGLU or skip tensor $X$ in Residual~1/2) reads TCDM/DRAM ($B_{\mathrm{sr,rd}} = (p_{\mathrm{rd}} - 1) B_{\mathrm{in},B}$). While earlier tiles overlap behind the MAC array, the non-overlapped final-tile pipeline drain is modeled physically as
+\begin{equation}
+C_{\mathrm{comp}} = \min(16, M)\cdot 4 + T_{\mathrm{ovh}},
+\end{equation}
+while full active SFU energy is always accounted over $C_{\mathrm{SFU,act}} = C_{\mathrm{elem}} = 4\lceil M d / 16 \rceil$ cycles at $P_{\mathrm{SFU}} = 1.126\,\mathrm{mW}$.
+\end{itemize}
+
+Each Transformer decoder layer sums six canonical stages matching the full-layer RTL architecture:
+\begin{enumerate}
+\item \textbf{Stage 0 (RMSNorm):} Pre-attention + post-attention RMSNorm (unfused, quantized outputs).
+\item \textbf{Stage 1 (QKV + RoPE):} $q_{\mathrm{proj}}, k_{\mathrm{proj}}, v_{\mathrm{proj}}$ (fused into SFU/transpose) + fused RoPE$(Q, K)$.
+\item \textbf{Stage 2 (Attention):} Appendix~C (baselines) or Appendix~D (\textsc{Log8LLM}).
+\item \textbf{Stage 3 ($O_{\mathrm{proj}}$ + Residual~1):} Fused $o_{\mathrm{proj}}$ + fused Residual~1 (FP16 output).
+\item \textbf{Stage 4 (FFN Gate/Up + SwiGLU):} Because a single 256-MAC array cannot execute both projections simultaneously, $\mathrm{gate}_{\mathrm{proj}}$ writes an unfused FP16 intermediate first, after which $\mathrm{up}_{\mathrm{proj}}$ streams fused into SwiGLU while the secondary reader fetches Gate from TCDM/DRAM.
+\item \textbf{Stage 5 ($\mathrm{Down}_{\mathrm{proj}}$ + Residual~2):} Fused $\mathrm{down}_{\mathrm{proj}}$ + fused Residual~2 (FP16 output).
+\end{enumerate}
+Full-model statistics scale linearly by $N_{\mathrm{layers}}$ (Table~\ref{tab:app_llms}), excluding vocabulary embedding and final LM head projections consistently across all four architectures.
+
+\begin{table}[!t]
+\centering
+\caption{Evaluated Edge LLM Profiles and RTL Calibration Micro-Layer}
+\label{tab:app_llms}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model Profile} & $N_{\mathrm{layers}}$ & $d_{\mathrm{model}}$ & $d_{\mathrm{ff}}$ & $H_q$ & $H_{\mathrm{KV}}$ & $d_h$ \\
+\midrule
+RTL Micro-Layer (Calib.) & 1 & 512 & 1536 & 8 & 2 & 64 \\
+Llama-3.2-1B (GQA 4:1) & 16 & 2048 & 8192 & 32 & 8 & 64 \\
+SmolLM2-1.7B (MHA 1:1) & 24 & 2048 & 8192 & 32 & 32 & 64 \\
+Qwen3-1.7B (GQA 2:1) & 28 & 2048 & 6144 & 16 & 8 & 128 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section*{Appendix F: RTL Calibration Validation and Conservative Guardrails}
+\addcontentsline{toc}{section}{Appendix F: RTL Calibration and Conservative Guardrails}
+% ============================================================================
+
+\begin{table}[!t]
+\centering
+\caption{Stage-by-Stage RTL Calibration on Full-Layer Micro-Benchmark (500\,MHz, 25.6\,GB/s, $B_K = 64$, $T_{\mathrm{CSR}} = 120\,\mathrm{cyc/blk}$)}
+\label{tab:app_calib}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Layer Stage} & \textbf{Model} & \textbf{RTL} & \textbf{Cyc.} & \textbf{Model} & \textbf{RTL} \\
+ & \textbf{(cyc)} & \textbf{(cyc)} & \textbf{Err.} & \textbf{DRAM (B)} & \textbf{DRAM (B)} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Prefill ($M = 64$, $N_{\mathrm{KV}} = 64$)}} \\
+0\_RMSNorm & 93,338 & 93,058 & $+0.30\%$ & 2,304 & 2,304 \\
+1\_QKV\_RoPE & 99,605 & 114,142 & $-12.74\%$ & 276,480 & 304,128 \\
+2\_Attention & 14,104 & 16,460 & $-14.31\%$ & 46,080 & 46,080 \\
+3\_Oproj\_Res1 & 68,853 & 69,162 & $-0.45\%$ & 296,960 & 239,616 \\
+4\_FFN\_SwiGLU & 399,932 & 435,522 & $-8.17\%$ & 1,314,816 & 1,198,080 \\
+5\_Down\_Res2 & 199,925 & 203,644 & $-1.83\%$ & 628,736 & 571,392 \\
+\textbf{Total Prefill} & \textbf{875,757} & \textbf{931,988} & \textbf{$-$6.03\%} & \textbf{2,565,376} & \textbf{2,361,600} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Decode ($M = 1$, $N_{\mathrm{KV}} = 256$)}} \\
+0\_RMSNorm & 1,484 & 1,582 & $-6.19\%$ & 2,304 & 2,304 \\
+1\_QKV\_RoPE & 5,016 & 5,901 & $-14.99\%$ & 222,048 & 223,744 \\
+2\_Attention & 2,392 & 3,380 & $-29.23\%$ & 37,440 & 37,632 \\
+3\_Oproj\_Res1 & 3,349 & 3,675 & $-8.88\%$ & 149,792 & 149,248 \\
+4\_FFN\_SwiGLU & 19,781 & 19,722 & $+0.30\%$ & 888,384 & 890,624 \\
+5\_Down\_Res2 & 9,907 & 9,817 & $+0.91\%$ & 445,280 & 445,696 \\
+\textbf{Total Decode} & \textbf{41,929} & \textbf{44,077} & \textbf{$-$4.87\%} & \textbf{1,745,248} & \textbf{1,749,248} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{F.1 Full-Layer RTL Calibration Accuracy}
+Table~\ref{tab:app_calib} validates the analytical model against cycle-accurate Verilator RTL simulation of the complete six-stage \textsc{Log8LLM} micro-layer ($d_{\mathrm{model}} = 512$, $d_{\mathrm{ff}} = 1536$, $H_q = 8$, $H_{\mathrm{KV}} = 2$, $d_h = 64$) at $500\,\mathrm{MHz}$ and $25.6\,\mathrm{GB/s}$, configuring $B_K = 64$ and $T_{\mathrm{CSR}} = 120\,\mathrm{cyc/blk}$ to match the unoptimized sequential host-polling harness in the RTL testbench. End-to-end latency tracks RTL within $\mathbf{-6.03\%}$ for Prefill and $\mathbf{-4.87\%}$ for Decode, while total Decode DRAM traffic agrees within $\mathbf{-0.23\%}$ ($1.745\,\mathrm{MB}$ vs.\ $1.749\,\mathrm{MB}$). The small negative cycle residual stems from non-idealized AXI handshake bubbles and sequential CSR polling stalls in the testbench harness; notice also that Attention accounts for only $1.8\%$ of total Prefill cycles and $7.7\%$ of Decode cycles at these short micro-layer lengths, keeping end-to-end error tightly bounded within $6\%$.
+
+\subsection*{F.2 Conservative Modeling Guardrails (Fairness Audit)}
+Every modeling choice where hardware ambiguity could arise is resolved \emph{conservatively in favor of the baselines}:
+\begin{enumerate}
+\item \textbf{Zero-overhead FP8 quantizer:} FP8 is charged $P_{\mathrm{Quant}} = 0$ and $L_{\mathrm{Q}} = 0$ rather than introducing an unverified placeholder quantizer.
+\item \textbf{Row-buffered SoftEx DRAM fetch:} When unfused score matrices exceed 256\,KB, baselines pay only $1\times$ DRAM read of $S$ (buffering each row in TCDM for both SoftEx passes) instead of a naive $2\times$ DRAM read.
+\item \textbf{Accumulator-stationary unfused $P \times V$:} Because SoftEx finishes before $P \times V$ starts, baselines reduce each $16 \times 16$ output tile without $O_{32\mathrm{b}}$ TCDM spill, whereas \textsc{Log8LLM} explicitly pays $C_{O32}$ cycles and $B_{O32}$ TCDM traffic whenever alternating $QK^\top$ and $P \times V$ across KV blocks.
+\item \textbf{Identical system infrastructure:} All four architectures receive the same optimal 3-D cluster-split GEMM tiling, 288-KB ping-pong DMA overlap, and fused 8-lane SFU skid FIFO.
+\item \textbf{Disabled $e_P$-skip acceleration:} Dynamic zero-probability $P \times V$ block skipping is turned off ($s_{\mathrm{skip}} = 0$), so reported \textsc{Log8LLM} speedups and energy reductions represent strict worst-case dense lower bounds.
+\item \textbf{Explicit CSR dispatch penalty:} \textsc{Log8LLM} pays $T_{\mathrm{CSR}} = 24\,\mathrm{cyc/blk}$ for every FlashAttention KV-block launch on top of $C_{O32}$, even at $B_K = 128$.
+\end{enumerate}
+
+\end{document}

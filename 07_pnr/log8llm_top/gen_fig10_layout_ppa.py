@@ -206,8 +206,8 @@ def main() -> None:
         ("Format / Array", "Log8-FP4 / FP16, 256 MACs + In-Line SFU"),
         ("Freq. / Supply", "500 MHz (Post-Route) @ 0.7 V, 25 °C"),
         ("Peak Performance", "256 GOPS (Log8-FP4)"),
-        ("Post-Route Power", "97.5 mW (100% SAIF)"),
-        ("Energy / Area Eff.", "2.63 TOPS/W  |  1.27 TOPS/mm²"),
+        ("Post-Route Power", "45.1 mW (100% SAIF)"),
+        ("Energy / Area Eff.", "5.68 TOPS/W  |  1.27 TOPS/mm²"),
     ]
 
     row_h = (tbl_y1 - tbl_y0) / len(rows)

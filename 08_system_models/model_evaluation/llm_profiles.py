@@ -100,9 +100,39 @@ def qwen_2_5_1_5b() -> LLMProfile:
     )
 
 
+def smollm2_1_7b() -> LLMProfile:
+    """SmolLM2-1.7B (24 layers, MHA 32:32)."""
+    return LLMProfile(
+        name="SmolLM2-1.7B",
+        num_layers=24,
+        d_model=2048,
+        d_ff=8192,
+        num_q_heads=32,
+        num_kv_heads=32,
+        head_dim=64,
+        is_swiglu=True,
+    )
+
+
+def qwen3_1_7b() -> LLMProfile:
+    """Qwen3-1.7B-Base (28 layers, GQA 2:1, d_h=128)."""
+    return LLMProfile(
+        name="Qwen3-1.7B",
+        num_layers=28,
+        d_model=2048,
+        d_ff=6144,
+        num_q_heads=16,
+        num_kv_heads=8,
+        head_dim=128,
+        is_swiglu=True,
+    )
+
+
 MODEL_REGISTRY: Dict[str, Callable[[], LLMProfile]] = {
     "rtl_micro": rtl_micro_layer,
     "llama3_1b": llama_3_2_1b,
+    "smollm2_1_7b": smollm2_1_7b,
+    "qwen3_1_7b": qwen3_1_7b,
     "llama3_3b": llama_3_2_3b,
     "llama3_8b": llama_3_1_8b,
     "qwen25_1_5b": qwen_2_5_1_5b,

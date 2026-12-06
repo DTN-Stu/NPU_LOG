@@ -281,9 +281,23 @@ def sim_gemm(
 def sim_attention_unfused(
     M_q: int, N_kv: int, model: LLMProfile, arch: ArchConfig, is_decode: bool = False, causal: bool = True
 ) -> OpStats:
-    """Simulate Unfused Attention (QK^T -> SoftEx 3-Pass Softmax -> P*V) with Fair GQA."""
+    """Simulate Unfused Attention (QK^T -> SoftEx 2-Pass Online Softmax -> P*V).
+
+    Strictly fair physical modeling on 288 KB TCDM:
+      - Row-buffered SoftEx (A1): when S spills to DRAM, DMA reads S once per row into TCDM
+        while SoftEx performs 2-pass sweeps on TCDM (1x DRAM rd S + 2x SRAM rd S).
+      - Symmetric TCDM capacity check (C1) for K and V when 1 KV-head exceeds 128 KB.
+      - Full dynamic quantization (B) of both P and O when arch.quant_power_mw > 0.
+      - Physically causal 3-phase timing when S/P spill to DRAM; allows V prefetch overlap
+        during Phase 2 when S/P fit inside TCDM (e.g., Decode).
+      - Conservative accumulator-stationary P*V: because softmax finishes before P*V begins,
+        each 16x16 output tile can reduce across N_kv inside the 1-KB accumulator without
+        O_32b TCDM spill (contrasting with FlashAttention, which alternates QK^T and P*V on
+        the shared accumulator and explicitly pays O_32b preload/save cycles).
+    """
     hq = model.num_q_heads
     hkv = model.num_kv_heads
+    gqa = model.gqa_ratio
     dh = model.head_dim
 
     num_q_tiles = max(1, math.ceil(M_q / 16.0))
@@ -296,21 +310,32 @@ def sim_attention_unfused(
     qk_cycles = math.ceil(qk_macs / arch.macs_per_cycle)
     pv_cycles = math.ceil(pv_macs / arch.macs_per_cycle)
 
-    # 2. Fair GQA DRAM traffic for Q, K, V, and O
+    # 2. Fair GQA DRAM traffic for Q, K, V, and O with symmetric 288 KB TCDM K/V capacity check (C1)
     q_bytes = hq * M_q * dh * arch.a_bytes
-    k_bytes = hkv * N_kv * dh * arch.kv_bytes
-    v_bytes = hkv * N_kv * dh * arch.kv_bytes
+    k_bytes_1x = hkv * N_kv * dh * arch.kv_bytes
+    v_bytes_1x = hkv * N_kv * dh * arch.kv_bytes
     o_bytes = hq * M_q * dh * arch.a_bytes
 
-    # 3. Unfused S (FP16) & P (arch.a_bytes) materialization + Iso-SRAM 288 KB spill
+    sram_cluster_cap = 128.0 * 1024.0  # 128 KB per ping-pong cluster
+    k_per_head = N_kv * dh * arch.kv_bytes
+    if (k_per_head <= sram_cluster_cap) or (M_q == 1):
+        n_k_pass = 1.0
+    else:
+        q_grp_unf = max(16, 16 * int(sram_cluster_cap // max(1.0, 16.0 * gqa * dh * arch.a_bytes)))
+        n_k_pass = max(1.0, math.ceil(M_q / float(q_grp_unf)) * causal_frac)
+    dram_k = n_k_pass * k_bytes_1x
+    dram_v = n_k_pass * v_bytes_1x
+
+    # 3. Unfused S (BF16/FP16, 2 B) & P (arch.a_bytes) materialization + 288 KB TCDM spill
     s_per_head = M_q * N_kv * causal_frac * 2.0
     p_per_head = M_q * N_kv * causal_frac * arch.a_bytes
-    sram_s_cap = float(arch.sram_bytes - 32 * 1024)  # 256 KB available for score matrix
+    sram_s_cap = float(arch.sram_bytes - 32 * 1024)  # 256 KB available for score/prob matrix
 
-    # S spill: write S to DRAM after QK^T, read S twice for SoftEx Pass 1 & Pass 2
+    # Row-buffered SoftEx (A1): 1x DRAM write S after QK^T, 1x DRAM read S into TCDM
+    # (SoftEx still executes 2 full passes over S inside TCDM).
     if s_per_head > sram_s_cap:
         dram_s_wr = hq * s_per_head
-        dram_s_rd = 2.0 * hq * s_per_head
+        dram_s_rd = hq * s_per_head
     else:
         dram_s_wr = 0.0
         dram_s_rd = 0.0
@@ -323,28 +348,48 @@ def sim_attention_unfused(
         dram_p_wr = 0.0
         dram_p_rd = 0.0
 
-    # TCDM SRAM traffic (Fair GQA reuse inside TCDM)
-    sram_wr = q_bytes + k_bytes + v_bytes
-    sram_rd = q_bytes + hq * (N_kv * dh * arch.kv_bytes) + hq * (N_kv * dh * arch.kv_bytes)
-    # SoftEx 3-pass TCDM: QK writes S (1x), SoftEx Pass 1 reads S (1x),
+    # TCDM SRAM traffic (Fair GQA reuse + symmetric causal_frac on K/V reads)
+    sram_wr = q_bytes + dram_k + dram_v + dram_s_rd + dram_p_rd
+    sram_rd = (
+        q_bytes
+        + 2.0 * hq * (N_kv * dh * causal_frac * arch.kv_bytes)
+        + dram_s_wr
+        + dram_p_wr
+    )
+    # SoftEx 2-pass TCDM: QK writes S (1x), SoftEx Pass 1 reads S (1x),
     # Pass 2 reads S (1x) + writes P (1x), PV reads P (1x) + writes O (1x)
     sram_wr += hq * (s_per_head + p_per_head) + o_bytes
     sram_rd += hq * (2.0 * s_per_head + p_per_head)
-    # DMA staging through TCDM when S or P spills to DRAM
-    sram_rd += dram_s_wr + dram_p_wr
-    sram_wr += dram_s_rd + dram_p_rd
 
     # SoftEx 16-lane cycles: 2 passes over active N_kv + Newton-Raphson reciprocal latency
     softex_cycles = hq * M_q * (2 * math.ceil((N_kv * causal_frac) / 16.0) + arch.softmax_nr_div_cycles)
-    quant_cycles = math.ceil((hq * M_q * dh) / 16.0) if arch.quant_power_mw > 0 else 0
+    # Dynamic quantization (B): quantize both P (post-SoftEx) and O (post-PV)
+    if arch.quant_power_mw > 0:
+        quant_cycles = math.ceil((hq * M_q * N_kv * causal_frac) / 16.0) + math.ceil((hq * M_q * dh) / 16.0)
+    else:
+        quant_cycles = 0
 
-    compute_cycles = qk_cycles + softex_cycles + pv_cycles + 3 * hq * arch.tile_overhead_cycles
-    dram_rd = q_bytes + k_bytes + v_bytes + dram_s_rd + dram_p_rd
+    ovh = hq * num_q_tiles * arch.tile_overhead_cycles
+    c1 = qk_cycles + ovh
+    c2 = softex_cycles + ovh
+    c3 = pv_cycles + ovh
+    bw = arch.dram_eff_bytes_per_cycle
+    d1 = (q_bytes + dram_k + dram_s_wr) / bw
+    d2 = (dram_s_rd + dram_p_wr) / bw
+    d3 = (dram_p_rd + dram_v + o_bytes) / bw
+
+    compute_cycles = c1 + c2 + c3
+    dram_rd = q_bytes + dram_k + dram_v + dram_s_rd + dram_p_rd
     dram_wr = o_bytes + dram_s_wr + dram_p_wr
-    dma_cycles = (dram_rd + dram_wr) / arch.dram_eff_bytes_per_cycle
+    dma_cycles = d1 + d2 + d3
 
     if arch.has_pingpong:
-        total_cycles = arch.pingpong_prologue_epilogue_cycles + max(compute_cycles, dma_cycles)
+        if dram_s_wr == 0.0 and dram_p_wr == 0.0:
+            # S and P fit in TCDM -> d2 == 0, DMA is free to prefetch V during Phase 2+3
+            total_cycles = arch.pingpong_prologue_epilogue_cycles + max(c1, d1) + max(c2 + c3, d3)
+        else:
+            # S or P spills to DRAM -> 3 physically sequential phases
+            total_cycles = arch.pingpong_prologue_epilogue_cycles + max(c1, d1) + max(c2, d2) + max(c3, d3)
     else:
         total_cycles = compute_cycles + dma_cycles
 
@@ -371,9 +416,10 @@ def sim_attention_unfused(
 def sim_attention_log8_flash(
     M_q: int, N_kv: int, model: LLMProfile, arch: ArchConfig, is_decode: bool = False, causal: bool = True
 ) -> OpStats:
-    """Simulate Log8LLM Exp-Free FlashAttention [C3] with Auto-dv, O_32b Preload/Drain, and e_P Skip."""
+    """Simulate Log8LLM Exp-Free FlashAttention [C3] with Auto-dv, O_32b Preload/Drain, and TCDM KV Check (C1)."""
     hq = model.num_q_heads
     hkv = model.num_kv_heads
+    gqa = model.gqa_ratio
     dh = model.head_dim
 
     num_q_tiles = max(1, math.ceil(M_q / 16.0))
@@ -388,8 +434,6 @@ def sim_attention_log8_flash(
     qk_cycles = math.ceil(qk_macs / arch.macs_per_cycle)
     pv_cycles_full = math.ceil(pv_macs_full / arch.macs_per_cycle)
 
-    # Current RTL (log8llm_core.sv:105-107): ep_underflow_skip gates mac_lane_valid
-    # (dynamic MAC energy only; 0 cycle skip and 0 TCDM read skip unless FSM block-skip is enabled).
     if arch.ep_skip_cycle_mode:
         pv_cycles = math.ceil(pv_cycles_full * pv_keep)
         sram_keep = pv_keep
@@ -397,24 +441,44 @@ def sim_attention_log8_flash(
         pv_cycles = pv_cycles_full
         sram_keep = 1.0
 
-    # Fair GQA DRAM reads: K and V read only num_kv_heads times; zero S/P DRAM spill!
+    # Fair GQA DRAM reads with FlashAttention Theorem 1 TCDM KV-capacity check (C1); zero S/P spill!
     q_bytes = hq * M_q * dh * arch.a_bytes
-    k_bytes = hkv * N_kv * dh * arch.kv_bytes
-    v_bytes = hkv * N_kv * dh * arch.kv_bytes
+    k_bytes_1x = hkv * N_kv * dh * arch.kv_bytes
+    v_bytes_1x = hkv * N_kv * dh * arch.kv_bytes
     o_bytes = hq * M_q * dh * arch.a_bytes
 
+    kv_per_head = 2.0 * N_kv * dh * arch.kv_bytes
+    sram_kv_pin_cap = 240.0 * 1024.0  # 240 KB usable when KV-pinned (reserving 48 KB for Q/P/O32)
+    sram_qgrp_cap = 128.0 * 1024.0    # 128 KB Cluster B budget for Q + O_32b when KV exceeds TCDM
+    if (kv_per_head <= sram_kv_pin_cap) or (M_q == 1):
+        n_kv_pass = 1.0
+    else:
+        bytes_per_qtok = gqa * (arch.a_bytes + 4.0) * dh
+        q_grp_fa = max(16, 16 * int(sram_qgrp_cap // max(1.0, 16.0 * bytes_per_qtok)))
+        n_kv_pass = max(1.0, math.ceil(M_q / float(q_grp_fa)) * causal_frac)
+    dram_k = n_kv_pass * k_bytes_1x
+    dram_v = n_kv_pass * v_bytes_1x
+
     bk = max(16, arch.attn_bk)
-    num_kv_blks = max(1, math.ceil(N_kv / float(bk)))
     num_dv = max(1, math.ceil(dh / 16.0))
     gqa_groups = hkv if is_decode else hq
-    m_r = model.gqa_ratio if is_decode else min(16, M_q)
+    m_r = gqa if is_decode else min(16, M_q)
 
-    # Active (gqa_group, q_tile, kv_blk) block launches
-    total_blk_launches = gqa_groups * num_q_tiles * num_kv_blks * causal_frac
-    rescaled_blks = max(0.0, total_blk_launches - gqa_groups * num_q_tiles)
+    # Exact per-Q-tile causal KV-block launches matching tb_log8llm_full_layer.sv:513-520
+    if use_causal:
+        blks_per_group = sum(
+            max(1, math.ceil(min(N_kv, (q + 1) * 16) / float(bk)))
+            for q in range(num_q_tiles)
+        )
+    else:
+        blks_per_group = num_q_tiles * max(1, math.ceil(N_kv / float(bk)))
 
-    # Exp-Free Softmax [C3] runs inline on QK^T drain: 16-lane log-domain req + final 1/l norm
-    softmax_cycles = hq * M_q * (math.ceil((N_kv * causal_frac) / 16.0) + arch.softmax_nr_div_cycles)
+    total_blk_launches = float(gqa_groups * blks_per_group)
+    rescaled_blks = max(0.0, total_blk_launches - float(gqa_groups * num_q_tiles))
+
+    # Exp-Free Softmax [C3] runs pipelined INLINE on QK^T Rolling Drain (log8llm_tile_fsm.sv:164):
+    # 0 sequential stall cycles added to compute_cycles; active power accounted via softmax_active_cycles.
+    softmax_active_cycles = hq * M_q * (math.ceil((N_kv * causal_frac) / 16.0) + arch.softmax_nr_div_cycles)
 
     # O_32b Pre-load (ST_PRELOAD, 2 cyc/slot) + Save (ST_O32_DRAIN, 2 cyc/slot) across all dv slices
     o32_preload_drain_cycles = rescaled_blks * (4.0 * m_r * num_dv) * sram_keep
@@ -426,7 +490,7 @@ def sim_attention_log8_flash(
     p_bytes = hq * M_q * N_kv * causal_frac * arch.a_bytes
     o32_rescal_bytes = rescaled_blks * (m_r * dh * 4.0) * sram_keep
 
-    sram_wr = q_bytes + k_bytes + v_bytes + p_bytes + o32_rescal_bytes + o_bytes
+    sram_wr = q_bytes + dram_k + dram_v + p_bytes + o32_rescal_bytes + o_bytes
     sram_rd = (
         q_bytes
         + hq * (N_kv * dh * causal_frac * arch.kv_bytes)
@@ -443,16 +507,16 @@ def sim_attention_log8_flash(
     # Per-block CSR/launch/drain overhead calibrated to log8llm_tile_fsm.sv
     blk_csr_cycles = total_blk_launches * arch.attn_blk_csr_overhead_cycles
 
+    # SLQ [C2] quantizes final O (P_tile is already quantized inside [C3] u_exp_free_softmax)
     quant_cycles = math.ceil((hq * M_q * dh) / 16.0)
     compute_cycles = (
         qk_cycles
         + pv_cycles
-        + softmax_cycles
         + o32_preload_drain_cycles
         + dv_stall_cycles
         + blk_csr_cycles
     )
-    dram_rd = q_bytes + k_bytes + v_bytes
+    dram_rd = q_bytes + dram_k + dram_v
     dram_wr = o_bytes
     dma_cycles = (dram_rd + dram_wr) / arch.dram_eff_bytes_per_cycle
 
@@ -475,7 +539,7 @@ def sim_attention_log8_flash(
         stats,
         arch,
         mac_active_cycles=qk_cycles + pv_cycles_full * pv_keep,
-        sfu_sm_active_cycles=softmax_cycles,
+        sfu_sm_active_cycles=softmax_active_cycles,
         sfu_sm_power_mw=arch.softmax_power_mw,
         quant_active_cycles=quant_cycles,
     )
@@ -519,7 +583,10 @@ def sim_sfu_op(
             if (passes_read > 1 and (op_name in ("res1", "res2") or in_b_bytes > act_sram_cap))
             else 0.0
         )
-        compute_cycles = math.ceil(0.08 * elem_cycles) + arch.tile_overhead_cycles
+        # Final-tile non-overlapped SFU pipeline drain tail (all earlier tiles run overlapped
+        # behind the GEMM array via the on-chip skid FIFO; full SFU energy is still accounted
+        # via sfu_sm_active_cycles = elem_cycles).
+        compute_cycles = min(16, M) * arch.sfu_elem_cyc_per_vec + arch.tile_overhead_cycles
     else:
         # Unfused (or entry RMSNorm): full TCDM read/write of FP16 intermediates
         sram_rd = passes_read * M * dim * 2.0

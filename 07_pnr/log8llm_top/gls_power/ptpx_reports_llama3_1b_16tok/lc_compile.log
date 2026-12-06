@@ -1,0 +1,34 @@
+
+                             Library Compiler (TM)
+
+             Version O-2018.06-SP1 for linux64 - Jul 18, 2018 -SLE
+
+                    Copyright (c) 1988 - 2018 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+
+Initializing...
+read_lib /tmp/ptpx_run_16tok/sram_lib_fixed/srambank_256x4x72_6t122.lib
+Reading '/tmp/ptpx_run_16tok/sram_lib_fixed/srambank_256x4x72_6t122.lib' ...
+Warning: Line 1, The 'internal_power_calculation' attribute in char_config group is required for NLPM library. 
+	No default can be applied to this attribute. (LBDB-366)
+Warning: Line 101, The 'default_VDD_VSS_input' input_voltage group is not used by any input pin in the library. (LBDB-611)
+Warning: Line 1827, Cell 'srambank_256x4x72_6t122', pin 'dataout[71]', The 'cell_fall' group in this timing arc are ignored. (LBDB-639)
+Warning: Line 1827, Cell 'srambank_256x4x72_6t122', pin 'dataout[71]', The 'fall_transition' group in this timing arc are ignored. (LBDB-639)
+Warning: Line 113, Cell 'srambank_256x4x72_6t122', Failed to recognize the functionality of cell 'srambank_256x4x72_6t122'. (LIBG-10)
+Technology library 'srambank_256x4x72_6t122' read successfully
+1
+write_lib srambank_256x4x72_6t122 -format db -output /tmp/ptpx_run_16tok/sram_lib_fixed/srambank_256x4x72_6t122.db
+Wrote the 'srambank_256x4x72_6t122' library to '/tmp/ptpx_run_16tok/sram_lib_fixed/srambank_256x4x72_6t122.db' successfully
+1
+exit
+Maximum memory usage for this session: 67.20 MB
+CPU usage for this session:      1 seconds (  0.00 hours)
+Elapsed time for this session:     22 seconds (  0.01 hours)
+Thank you for using Library Compiler.
+Memory usage for this session 67 Mbytes.
+CPU usage for this session 1 seconds ( 0.00 hours ).
+
+Thank you...

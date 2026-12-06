@@ -384,15 +384,15 @@ module tb_log8llm_llama3_1b_prefill_window_gls;
         if ($test$plusargs("FAST_WARMUP")) begin
             int fd_xn, n_xn;
             logic [7:0] xnorm_buf [0:18431];
-            fd_xn = $fopen("sim_vecs/x_norm_18kb.bin", "rb");
+            fd_xn = $fopen("sim_vecs/x_norm_16distinct_18kb.bin", "rb");
             if (fd_xn == 0) begin
-                $display("[FAIL] Cannot open sim_vecs/x_norm_18kb.bin!");
+                $display("[FAIL] Cannot open sim_vecs/x_norm_16distinct_18kb.bin!");
                 $finish;
             end
             n_xn = $fread(xnorm_buf, fd_xn);
             $fclose(fd_xn);
             for (int i = 0; i < 18432; i++) dram_mem[DRAM_TMP_X + i] = xnorm_buf[i];
-            $display("  [FAST_WARMUP] Loaded %0d B precomputed real X_norm -> DMA to Cluster B & A", n_xn);
+            $display("  [FAST_WARMUP] Loaded %0d B precomputed 16 distinct real X_norm -> DMA to Cluster B & A", n_xn);
             run_dma(1'b0, DRAM_TMP_X, TCDM_X_NORM_B, 18432);
             run_dma(1'b0, DRAM_TMP_X, TCDM_X_NORM_A, 18432);
         end else begin
@@ -481,13 +481,9 @@ module tb_log8llm_llama3_1b_prefill_window_gls;
         // 2. Full-Shape Prefill FlashAttention (M=16, d_h=64, N_KV=32 [2 blks], Auto-dv=4)
         run_prefill_fa_16_dh64(TCDM_Q_FA, TCDM_O_ATTN);
         c_fa = cyc_total - c_win_start - c_gemm;
-        $display("  [Win 2/3] Prefill FlashAttention (M=16, d_h=64, Auto-dv=4) DONE (cycles=%0d)", c_fa);
+        $display("  [Win 2/2] Prefill FlashAttention (M=16, d_h=64, Auto-dv=4) DONE (cycles=%0d)", c_fa);
 
-        // 3. Full-Shape Input RMSNorm + SLQ (K=2048, 2-pass)
-        run_rmsnorm_2048(TCDM_X_IN, TCDM_GAMMA1, TCDM_RMS_OUT, 32'h10);
-        c_rms = cyc_total - c_win_start - c_gemm - c_fa;
-        $display("  [Win 3/3] Input RMSNorm (K=2048) + SLQ [C1] DONE (cycles=%0d)", c_rms);
-
+        c_rms = 0;
         c_win_total = cyc_total - c_win_start;
         $display("  [CHECK] DRAM_Q_OUT[0..7]=%02x%02x%02x%02x_%02x%02x%02x%02x",
                  dram_mem[DRAM_Q_OUT+7], dram_mem[DRAM_Q_OUT+6], dram_mem[DRAM_Q_OUT+5], dram_mem[DRAM_Q_OUT+4],

@@ -159,7 +159,7 @@
 \draw[wscore] (4.35,1.82) |- (scadd.west);
 \busslash{4.68}{2.45}{8}{above}
 
-\node[opblock, minimum width=1.10cm, minimum height=0.58cm] (qrsplit) at (6.75,2.45) {\textbf{\{$q, r$\} Split}\\[-1pt]{\tiny $s_a{+}s_w=8q{+}r$}};
+\node[opblock, minimum width=1.18cm, minimum height=0.58cm] (qrsplit) at (6.75,2.45) {\textbf{\{$q_s, r_s$\} Split}\\[-1pt]{\tiny $s_a{+}s_w=8q_s{+}r_s$}};
 \draw[wscore] (scadd.east) -- (qrsplit.west);
 \busslash{5.76}{2.45}{9}{above}
 
@@ -169,11 +169,12 @@
 
 \draw[wquantn] (CSA_OUT) -- (7.90,5.35);
 \fill[teal!65!black] (7.90,5.35) circle (1.3pt);
-\busslash{7.41}{5.35}{13}{above}
+\busslash{7.38}{5.35}{13}{above}
+\node[font=\tiny\bfseries, text=teal!70!black, anchor=north] at (7.38,5.24) {$D$};
 
 \node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t0b) at (8.90,6.00) {\tiny $\ll 5$ or $\ll 6$};
-\node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t1b) at (8.90,5.35) {\tiny $r$-Shift Term 1};
-\node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t2b) at (8.90,4.70) {\tiny $r$-Shift Term 2};
+\node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t1b) at (8.90,5.35) {\tiny $r_s$-Shift Term 1};
+\node[opblock, minimum width=1.26cm, minimum height=0.40cm] (t2b) at (8.90,4.70) {\tiny $r_s$-Shift Term 2};
 
 \draw[wquant] (7.90,5.35) |- (t0b.west);
 \draw[wquant] (7.90,5.35) -- (t1b.west);
@@ -192,16 +193,16 @@
 \node[aluop] (cpa19) at (11.54,5.35) {$+$};
 \draw[wquant] (C32_OUT) -- (cpa19.west);
 
-% r[2:0] -> CSD, q[5:0] -> q+9 -> Bidirectional Shifter
+% r_s[2:0] -> CSD, q_s[5:0] -> q_s+9 -> Bidirectional Shifter
 \draw[wscore] (qrsplit.east) -| (t2b.south);
 \fill[blue!68!black] (7.70,2.45) circle (1.3pt);
-\busslash{8.28}{2.45}{3 $r$}{above}
+\busslash{8.28}{2.45}{3 $r_s$}{above}
 
 \node[aluop] (q9add) at (9.65,2.20) {$+$};
 \node[font=\tiny\bfseries] at (9.65,1.44) {+9};
 \draw[wgray] (9.65,1.58) -- (q9add.south);
 \draw[wscore] (7.70,2.45) |- (q9add.west);
-\busslash{8.45}{2.20}{6 $q$}{below}
+\busslash{8.45}{2.20}{6 $q_s$}{below}
 
 \node[opblock, minimum width=1.46cm, minimum height=0.82cm] (bsh) at (12.42,3.62) {\textbf{Bidir.\ Shifter}\\[-1pt]{\tiny $\ll/\gg$ \& Sat.}};
 \draw[wquant] (cpa19.east) -| (bsh.north);
@@ -283,10 +284,10 @@
 \node[font=\tiny\bfseries, text=blue!70!black, anchor=west, fill=white, inner sep=1pt] at (23.30,0.60) {$QK^\top\to$ Exp-Free Softmax [C3]};
 
 % =============================================================================
-% 4. PORT-B LAZY DRAIN NORMALIZER & RAW O_32b BYPASS (1.2% Core Power)
+% 4. PORT-B LAZY DRAIN NORMALIZER & RAW O_32b BYPASS (4.8% Post-Route Core Power)
 % =============================================================================
 \fill[green!8, draw=black!55, dashed, line width=0.65pt] (23.60,1.10) rectangle (29.94,7.80);
-\node[font=\tiny\bfseries\itshape, anchor=north west, text=green!45!black] at (23.68,7.75) {LAZY DRAIN (1.2\% PWR)};
+\node[font=\tiny\bfseries\itshape, anchor=north west, text=green!45!black] at (23.68,7.75) {LAZY DRAIN (4.8\% CORE PWR)};
 
 % 1/l Scale (Only final PV tile!)
 \node[aluop] (invlmul) at (24.36,5.15) {$\times$};
@@ -329,7 +330,7 @@
 \draw[wquant] (2.35,-0.55) -- (3.05,-0.55);
 \node[anchor=west, font=\scriptsize] at (3.12,-0.55) {Log8-FP4 MAC Datapath};
 \draw[wscore] (6.45,-0.55) -- (7.15,-0.55);
-\node[anchor=west, font=\scriptsize] at (7.22,-0.55) {Log8 Scale / Shift ($q, r$)};
+\node[anchor=west, font=\scriptsize] at (7.22,-0.55) {Log8 Scale / Shift ($q_s, r_s$)};
 \draw[wnorm] (10.60,-0.55) -- (11.30,-0.55);
 \node[anchor=west, font=\scriptsize] at (11.37,-0.55) {Q16.16 RMW \& Lazy $1/\ell$ Drain};
 \draw[wresc] (15.40,-0.55) -- (16.10,-0.55);

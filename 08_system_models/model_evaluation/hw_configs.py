@@ -164,9 +164,9 @@ def build_iso_resource_baselines(
 ) -> List[ArchConfig]:
     """Return the 4 strictly fair Iso-Throughput (256 MACs) & Iso-SRAM (288 KB) systems.
 
-    All 4 systems share GQA, 1-pass streaming quantization (where applicable), and
-    double-buffered DMA || Compute ping-pong so differences stem strictly from
-    format, circuit efficiency ([C1]/[C2]), and Exp-Free FlashAttention + SFU ([C3]/[C4]).
+    All 4 systems share GQA, 1-pass streaming quantization (where applicable), fused
+    in-line SFU, and double-buffered DMA || Compute ping-pong so differences stem
+    strictly from format, circuit efficiency ([C1]/[C2]), and Exp-Free FlashAttention ([C3]).
     """
     common = _make_common_kwargs(params, dram_std, dram_bw_gbps, dram_e_pJ_per_bit, freq_hz)
     macs = params["mac_arrays_iso256"]
@@ -191,7 +191,7 @@ def build_iso_resource_baselines(
         sfu_area_um2=float(sfus["custom_fp20_8lane"]["area_um2"]),
         sfu_lanes=int(sfus["custom_fp20_8lane"]["lanes"]),
         attn_mode="unfused_softex",
-        fused_sfu=False,
+        fused_sfu=True,
         has_pingpong=True,
         auto_dv=False,
         use_ep_skip=False,
@@ -215,7 +215,7 @@ def build_iso_resource_baselines(
         sfu_area_um2=float(sfus["custom_fp20_8lane"]["area_um2"]),
         sfu_lanes=int(sfus["custom_fp20_8lane"]["lanes"]),
         attn_mode="unfused_softex",
-        fused_sfu=False,
+        fused_sfu=True,
         has_pingpong=True,
         auto_dv=False,
         use_ep_skip=False,
@@ -239,7 +239,7 @@ def build_iso_resource_baselines(
         sfu_area_um2=float(sfus["custom_fp20_8lane"]["area_um2"]),
         sfu_lanes=int(sfus["custom_fp20_8lane"]["lanes"]),
         attn_mode="unfused_softex",
-        fused_sfu=False,
+        fused_sfu=True,
         has_pingpong=True,
         auto_dv=False,
         use_ep_skip=False,
