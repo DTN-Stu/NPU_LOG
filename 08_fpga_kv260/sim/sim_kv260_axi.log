@@ -1,0 +1,70 @@
+Reading pref.tcl
+
+# 2024.1
+
+# vsim -c work.tb_kv260_axi_e2e -do "run -all; quit -f" 
+# Start time: 06:36:22 on Dec 08,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# Support of the MGLS_LICENSE_FILE and LM_LICENSE_FILE licensing environment variables will be discontinued starting with the 2025.1 release. Please update to using the SALT_LICENSE_SERVER variable.
+# Please contact Siemens EDA Customer Support (https://support.sw.siemens.com/) for assistance.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\tb\tb_kv260_axi_e2e.sv(83): (vopt-2241) Connection width does not match width of port 'm_axi_dram_awprot'. The port definition is at: d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\rtl\log8llm_kv260_bd_wrap.v(78).
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\tb\tb_kv260_axi_e2e.sv(83): (vopt-2241) Connection width does not match width of port 'm_axi_dram_arprot'. The port definition is at: d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\rtl\log8llm_kv260_bd_wrap.v(118).
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\log8llm_dma.sv(53): (vopt-13314) Defaulting port 'tcdm_rsp_rdata_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(49): (vopt-13314) Defaulting port 'wt_req_addr_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(59): (vopt-13314) Defaulting port 'rd_req_addr_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(69): (vopt-13314) Defaulting port 'wo_req_addr_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(70): (vopt-13314) Defaulting port 'wo_req_wdata_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(71): (vopt-13314) Defaulting port 'wo_req_strb_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(90): (vopt-13314) Defaulting port 'dma_req_addr_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(92): (vopt-13314) Defaulting port 'dma_req_wdata_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(93): (vopt-13314) Defaulting port 'dma_req_strb_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\tcdm_interconnect_llm.sv(105): (vopt-13314) Defaulting port 'b_rdata_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\multi_bank_tcdm_72b.sv(96): (vopt-13314) Defaulting port 'bank_addr_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\multi_bank_tcdm_72b.sv(97): (vopt-13314) Defaulting port 'bank_wdata_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\multi_bank_tcdm_72b.sv(98): (vopt-13314) Defaulting port 'bank_strb_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\log8llm_stream_wt_16ch.sv(34): (vopt-13314) Defaulting port 'm_tcdm_rsp_rdata_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\snax_stream_read_256b.sv(34): (vopt-13314) Defaulting port 'm_tcdm_rsp_rdata_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\log8_fp4_mac_array.sv(27): (vopt-13314) Defaulting port 'wt_in_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\log8_fp4_mac_array.sv(30): (vopt-13314) Defaulting port 'effective_old_res_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\softmax_requantizer.sv(68): (vopt-13314) Defaulting port 'score_in' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\log8llm_normalizer.sv(21): (vopt-13314) Defaulting port 'accum_in' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\log8llm_core.sv(47): (vopt-13314) Defaulting port 'wt_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\snax_transpose_buffer.sv(13): (vopt-13314) Defaulting port 'wr_data' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: d:\LVThs\NPU_PRJ\NPU_LOG\01_snax_llm_fp4_subsystem\slq_encoder.sv(14): (vopt-13314) Defaulting port 'fp16_in' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=24.
+# //  Questa Sim-64
+# //  Version 2024.1 win64 Feb  1 2024
+# //
+# // Unpublished work. Copyright 2024 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.log8llm_acc_buffer_sv_unit(fast)
+# Loading work.log8_fp4_arith_units_sv_unit(fast)
+# Loading work.log8_fp4_mac_array_sv_unit(fast)
+# Loading work.log8llm_core_sv_unit(fast)
+# Loading work.log8llm_top_sv_unit(fast)
+# Loading work.tb_kv260_axi_e2e(fast)
+# Loading work.dot_product_16(fast)
+# run -all
+# [KV260 AXI E2E] WRAP_ID=0x4c382600, 40b CMA Base=0x08_10000000 verified.
+#   [1/7] Input RMSNorm + SLQ [C1] DONE
+#   [2/7] Q/K+RoPE & V+V_trans + SLQ [C1] DONE
+#   [3/7] FlashAttention (GQA 2:1, Auto-dv=2, SLQ [C1]) DONE
+#   [4/7] Fused O_proj + Residual 1 DONE
+#   [5/7] Post-Attn RMSNorm + SLQ [C1] DONE
+#   [6/7] SwiGLU FFN DONE
+#   [7/7] Fused Down_proj + Residual 2 -> DRAM DONE
+# === [KV260 AXI E2E] Dumped e2e_kv260_dram_dump.hex cleanly ===
+# ** Note: $finish    : d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/tb/tb_kv260_axi_e2e.sv(607)
+#    Time: 127200 ns  Iteration: 1  Instance: /tb_kv260_axi_e2e
+# End time: 06:36:25 on Dec 08,2026, Elapsed time: 0:00:03
+# Errors: 0, Warnings: 24

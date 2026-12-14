@@ -1,0 +1,1554 @@
+#-----------------------------------------------------------
+# Vivado v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Tue Dec  8 07:37:23 2026
+# Process ID         : 18020
+# Current directory  : D:/LVThs/NPU_PRJ/NPU_LOG
+# Command line       : vivado.exe -mode batch -nojournal -log d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\logs\vivado_full_100mhz.log -source d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\scripts\build_kv260.tcl -tclargs full 100
+# Log file           : d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/logs/vivado_full_100mhz.log
+# Journal file       : 
+# Running On         : DTN2048
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen 5 5600H with Radeon Graphics         
+# CPU Frequency      : 3294 MHz
+# CPU Physical cores : 6
+# CPU Logical cores  : 12
+# Host memory        : 16487 MB
+# Swap memory        : 24887 MB
+# Total Virtual      : 41375 MB
+# Available Virtual  : 17957 MB
+#-----------------------------------------------------------
+source {d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\scripts\build_kv260.tcl}
+# set BUILD_MODE "full"
+# set TARGET_MHZ 125
+# if {$argc >= 1 && [lindex $argv 0] ne ""} { set BUILD_MODE [lindex $argv 0] }
+# if {$argc >= 2 && [lindex $argv 1] ne ""} { set TARGET_MHZ [lindex $argv 1] }
+# set SCRIPT_DIR [file dirname [file normalize [info script]]]
+# set FPGA_DIR   [file normalize [file join $SCRIPT_DIR ..]]
+# set REPO_DIR   [file normalize [file join $FPGA_DIR ..]]
+# set ASIC_DIR   [file join $REPO_DIR 01_snax_llm_fp4_subsystem]
+# set PROJ_DIR   [file join $FPGA_DIR vivado_proj]
+# set RPT_DIR    [file join $FPGA_DIR reports]
+# set OUT_DIR    [file join $FPGA_DIR out]
+# file mkdir $RPT_DIR
+# file mkdir $OUT_DIR
+# create_project -force log8llm_kv260 $PROJ_DIR -part xck26-sfvc784-2lv-c
+create_project: Time (s): cpu = 00:00:07 ; elapsed = 00:00:06 . Memory (MB): peak = 503.938 ; gain = 212.094
+# set kv_boards [get_board_parts *kv260_som* -latest_file_version]
+# if {[llength $kv_boards] == 0} {
+#     set viv_root [file normalize [file join $::env(XILINX_VIVADO)]]
+#     set board_repo [file join $viv_root data xhub boards XilinxBoardStore boards Xilinx]
+#     if {[file exists $board_repo]} {
+#         set_param board.repoPaths [list $board_repo]
+#         set kv_boards [get_board_parts *kv260_som* -latest_file_version]
+#     }
+# }
+# if {[llength $kv_boards] > 0} {
+#     set_property board_part [lindex $kv_boards 0] [current_project]
+#     puts "INFO: Using board_part = [get_property board_part [current_project]]"
+# } else {
+#     puts "ERROR: kv260_som board_part not found!"
+#     exit 1
+# }
+INFO: Using board_part = xilinx.com:kv260_som:part0:1.4
+# set rtl_files [list \
+#     [file join $ASIC_DIR pe_defines.svh] \
+#     [file join $ASIC_DIR fp4_mult_lut.sv] \
+#     [file join $ASIC_DIR compressor_4to2.sv] \
+#     [file join $ASIC_DIR dot_product_16.sv] \
+#     [file join $ASIC_DIR vsq_rescaler_32b.sv] \
+#     [file join $ASIC_DIR log8_fp4_arith_units.sv] \
+#     [file join $ASIC_DIR softmax_requantizer.sv] \
+#     [file join $ASIC_DIR l_accumulator.sv] \
+#     [file join $ASIC_DIR slq_encoder.sv] \
+#     [file join $ASIC_DIR log8_fp4_mac_array.sv] \
+#     [file join $ASIC_DIR latch_array_grp.sv] \
+#     [file join $ASIC_DIR log8llm_acc_buffer.sv] \
+#     [file join $ASIC_DIR o32_preload_rescaler.sv] \
+#     [file join $ASIC_DIR log8llm_normalizer.sv] \
+#     [file join $ASIC_DIR snax_sfu_fp20_units.sv] \
+#     [file join $ASIC_DIR snax_llm_sfu_opt_pipe.sv] \
+#     [file join $ASIC_DIR log8llm_core.sv] \
+#     [file join $ASIC_DIR skid_buffer.sv] \
+#     [file join $ASIC_DIR log8llm_stream_act.sv] \
+#     [file join $ASIC_DIR log8llm_stream_wt_16ch.sv] \
+#     [file join $ASIC_DIR log8llm_stream_write_out.sv] \
+#     [file join $ASIC_DIR snax_stream_read_256b.sv] \
+#     [file join $ASIC_DIR snax_transpose_buffer.sv] \
+#     [file join $ASIC_DIR snax_transpose_ctrl.sv] \
+#     [file join $ASIC_DIR log8llm_dma.sv] \
+#     [file join $ASIC_DIR log8llm_tile_fsm.sv] \
+#     [file join $ASIC_DIR fixed_priority_arb_n.sv] \
+#     [file join $ASIC_DIR tcdm_interconnect_llm.sv] \
+#     [file join $ASIC_DIR multi_bank_tcdm_72b.sv] \
+#     [file join $ASIC_DIR log8llm_top.sv] \
+#     [file join $FPGA_DIR rtl log8llm_kv260_axi_wrap.sv] \
+#     [file join $FPGA_DIR rtl log8llm_kv260_bd_wrap.v] \
+# ]
+# add_files -norecurse $rtl_files
+# set_property include_dirs [list $ASIC_DIR] [get_filesets sources_1]
+# set_property verilog_define [list "FPGA=1"] [get_filesets sources_1]
+# set_property top log8llm_kv260_bd_wrap [get_filesets sources_1]
+# update_compile_order -fileset sources_1
+# create_bd_design kv260_log8llm_bd
+Wrote  : <D:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\vivado_proj\log8llm_kv260.srcs\sources_1\bd\kv260_log8llm_bd\kv260_log8llm_bd.bd> 
+# create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e:* zynq_ultra_ps_e_0
+# apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e -config {apply_board_preset "1"} [get_bd_cells zynq_ultra_ps_e_0]
+# set_property -dict [list \
+#     CONFIG.PSU__FPGA_PL0_ENABLE {1} \
+#     CONFIG.PSU__CRL_APB__PL0_REF_CTRL__SRCSEL {IOPLL} \
+#     CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ $TARGET_MHZ \
+#     CONFIG.PSU__FPGA_PL1_ENABLE {0} \
+#     CONFIG.PSU__USE__M_AXI_GP0 {0} \
+#     CONFIG.PSU__USE__M_AXI_GP1 {0} \
+#     CONFIG.PSU__USE__M_AXI_GP2 {1} \
+#     CONFIG.PSU__MAXIGP2__DATA_WIDTH {32} \
+#     CONFIG.PSU__USE__S_AXI_GP2 {1} \
+#     CONFIG.PSU__SAXIGP2__DATA_WIDTH {128} \
+#     CONFIG.PSU__USE__IRQ0 {1} \
+# ] [get_bd_cells zynq_ultra_ps_e_0]
+# create_bd_cell -type module -reference log8llm_kv260_bd_wrap log8llm_0
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aclk' of definition 'xilinx.com:signal:clock:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aclk' of definition 'xilinx.com:signal:clock:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aresetn' of definition 'xilinx.com:signal:reset:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aresetn' of definition 'xilinx.com:signal:reset:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi_csr' of definition 'xilinx.com:interface:aximm:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi_csr' of definition 'xilinx.com:interface:aximm:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axi_dram' of definition 'xilinx.com:interface:aximm:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axi_dram' of definition 'xilinx.com:interface:aximm:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'irq_done' of definition 'xilinx.com:signal:interrupt:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'irq_done' of definition 'xilinx.com:signal:interrupt:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-4728] Bus Interface 'aclk': Added interface parameter 'ASSOCIATED_BUSIF' with value 's_axi_csr'.
+INFO: [IP_Flow 19-4728] Bus Interface 'aclk': Added interface parameter 'ASSOCIATED_RESET' with value 'aresetn'.
+INFO: [IP_Flow 19-4728] Bus Interface 'aresetn': Added interface parameter 'POLARITY' with value 'ACTIVE_LOW'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'PROTOCOL' with value 'AXI4LITE'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'DATA_WIDTH' with value '32'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'ADDR_WIDTH' with value '12'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'READ_WRITE_MODE' with value 'READ_WRITE'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'PROTOCOL' with value 'AXI4'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'DATA_WIDTH' with value '128'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'ADDR_WIDTH' with value '40'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'ID_WIDTH' with value '4'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'MAX_BURST_LENGTH' with value '4'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'SUPPORTS_NARROW_BURST' with value '0'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'READ_WRITE_MODE' with value 'READ_WRITE'.
+INFO: [IP_Flow 19-4728] Bus Interface 'irq_done': Added interface parameter 'SENSITIVITY' with value 'LEVEL_HIGH'.
+WARNING: [IP_Flow 19-11770] Clock interface 'aclk' has no FREQ_HZ parameter.
+# create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:* rst_ps8_0
+INFO: [Ipptcl 7-1463] No Compatible Board Interface found. Board Tab not created in customize GUI
+# create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:* smc_csr
+# create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:* smc_dram
+# set_property -dict [list CONFIG.NUM_SI {1} CONFIG.NUM_MI {1}] [get_bd_cells smc_csr]
+# set_property -dict [list CONFIG.NUM_SI {1} CONFIG.NUM_MI {1}] [get_bd_cells smc_dram]
+# connect_bd_net [get_bd_pins zynq_ultra_ps_e_0/pl_clk0] \
+#     [get_bd_pins zynq_ultra_ps_e_0/maxihpm0_lpd_aclk] \
+#     [get_bd_pins zynq_ultra_ps_e_0/saxihp0_fpd_aclk] \
+#     [get_bd_pins rst_ps8_0/slowest_sync_clk] \
+#     [get_bd_pins smc_csr/aclk] \
+#     [get_bd_pins smc_dram/aclk] \
+#     [get_bd_pins log8llm_0/aclk]
+# connect_bd_net [get_bd_pins zynq_ultra_ps_e_0/pl_resetn0] [get_bd_pins rst_ps8_0/ext_reset_in]
+# connect_bd_net [get_bd_pins rst_ps8_0/peripheral_aresetn] \
+#     [get_bd_pins smc_csr/aresetn] \
+#     [get_bd_pins smc_dram/aresetn] \
+#     [get_bd_pins log8llm_0/aresetn]
+# connect_bd_net [get_bd_pins log8llm_0/irq_done] [get_bd_pins zynq_ultra_ps_e_0/pl_ps_irq0]
+# connect_bd_intf_net [get_bd_intf_pins zynq_ultra_ps_e_0/M_AXI_HPM0_LPD] [get_bd_intf_pins smc_csr/S00_AXI]
+# connect_bd_intf_net [get_bd_intf_pins smc_csr/M00_AXI] [get_bd_intf_pins log8llm_0/s_axi_csr]
+# connect_bd_intf_net [get_bd_intf_pins log8llm_0/m_axi_dram] [get_bd_intf_pins smc_dram/S00_AXI]
+# connect_bd_intf_net [get_bd_intf_pins smc_dram/M00_AXI] [get_bd_intf_pins zynq_ultra_ps_e_0/S_AXI_HP0_FPD]
+# assign_bd_address
+INFO: [BD 41-3093] Triggering Legacy Auto Assign Algorithm
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_HIGH' is being assigned into address space '/log8llm_0/m_axi_dram' at <0x8_0000_0000 [ 32G ]>.
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_LOW' is being assigned into address space '/log8llm_0/m_axi_dram' at <0x0000_0000 [ 2G ]>.
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_QSPI' is being assigned into address space '/log8llm_0/m_axi_dram' at <0xC000_0000 [ 512M ]>.
+Slave segment '/log8llm_0/s_axi_csr/reg0' is being assigned into address space '/zynq_ultra_ps_e_0/Data' at <0x8000_0000 [ 4K ]>.
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_LPS_OCM' is being assigned into address space '/log8llm_0/m_axi_dram' at <0xFF00_0000 [ 16M ]>.
+# validate_bd_design
+WARNING: [BD 41-3281] Instance '/zynq_ultra_ps_e_0' is connected on both sides by SmartConnects and cannot automatically configure itself to match the endpoints. Please manually configure its AXI interfaces as required for the design.
+WARNING: [BD 41-3281] Instance '/log8llm_0' is connected on both sides by SmartConnects and cannot automatically configure itself to match the endpoints. Please manually configure its AXI interfaces as required for the design.
+INFO: [BD 5-943] Reserving offset range <0x8000_0000 [ 4K ]> from slave interface '/smc_csr/S00_AXI' to master interface '/smc_csr/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [xilinx.com:ip:smartconnect:1.0-1] kv260_log8llm_bd_smc_csr_0: SmartConnect kv260_log8llm_bd_smc_csr_0 is in Low-Area Mode.
+INFO: [Ipptcl 7-1463] No Compatible Board Interface found. Board Tab not created in customize GUI
+INFO: [BD 5-943] Reserving offset range <0x0000_0000 [ 2G ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [BD 5-943] Reserving offset range <0xC000_0000 [ 512M ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [BD 5-943] Reserving offset range <0xFF00_0000 [ 16M ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [BD 5-943] Reserving offset range <0x8_0000_0000 [ 32G ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [xilinx.com:ip:smartconnect:1.0-1] kv260_log8llm_bd_smc_dram_0: SmartConnect kv260_log8llm_bd_smc_dram_0 is in High-performance Mode.
+WARNING: [BD 41-237] Bus Interface property AWUSER_WIDTH does not match between /zynq_ultra_ps_e_0/S_AXI_HP0_FPD(1) and /smc_dram/M00_AXI(0)
+WARNING: [BD 41-237] Bus Interface property ARUSER_WIDTH does not match between /zynq_ultra_ps_e_0/S_AXI_HP0_FPD(1) and /smc_dram/M00_AXI(0)
+# save_bd_design
+Wrote  : <D:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\vivado_proj\log8llm_kv260.srcs\sources_1\bd\kv260_log8llm_bd\kv260_log8llm_bd.bd> 
+# puts "=== BD Address Map ==="
+=== BD Address Map ===
+# foreach seg [get_bd_addr_segs] {
+#     puts "  $seg : offset=[get_property offset $seg] range=[get_property range $seg]"
+# }
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_DDR_HIGH : offset=0x0800000000 range=0x0800000000
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_DDR_LOW : offset=0x0000000000 range=0x0080000000
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_LPS_OCM : offset=0x00FF000000 range=0x0001000000
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_QSPI : offset=0x00C0000000 range=0x0020000000
+  /log8llm_0/s_axi_csr/reg0 : offset= range=0x00001000
+  /zynq_ultra_ps_e_0/Data/SEG_log8llm_0_reg0 : offset=0x0080000000 range=0x0000001000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_HIGH : offset= range=0x000800000000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_LOW : offset= range=0x80000000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_LPS_OCM : offset= range=0x01000000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_QSPI : offset= range=0x20000000
+# set bd_file [get_files kv260_log8llm_bd.bd]
+# generate_target all $bd_file
+INFO: [BD 41-1662] The design 'kv260_log8llm_bd.bd' is already validated. Therefore parameter propagation will not be re-run.
+Verilog Output written to : D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v
+Verilog Output written to : D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/sim/kv260_log8llm_bd.v
+Verilog Output written to : D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/hdl/kv260_log8llm_bd_wrapper.v
+INFO: [xilinx.com:ip:zynq_ultra_ps_e:3.5-0] kv260_log8llm_bd_zynq_ultra_ps_e_0_0: 
+Changes in your design (including the PCW configuration settings) are not automatically exported from Vivado to Amd's SDK, Petalinux or Yocto.
+This is by design to avoid disrupting existing embedded development efforts. To have any changes of your design taking effect in the embedded software flow please export your
+design by going through Vivado's main menu, click on File, then Export finally select Export Hardware, please ensure you click on the Include BitStream option.
+The auto-generated HDF file is all you need to import in Amd's SDK, Petalinux or Yocto for your changes to be reflected in the Embedded Software Flow.
+For more information, please consult PG201, section: Exporting PCW Settings to Embedded Software Flows
+INFO: [PSU-0] Address Range of DDR (0x7ff00000 to 0x7fffffff) is reserved by PMU for internal purpose.
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'M_AXI_HPM0_LPD'. A default connection has been created.
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'S_AXI_HP0_FPD'. A default connection has been created.
+INFO: [BD 41-1029] Generation completed for the IP Integrator block zynq_ultra_ps_e_0 .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block log8llm_0 .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block rst_ps8_0 .
+Exporting to file d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/hw_handoff/kv260_log8llm_bd_smc_csr_0.hwh
+Generated Hardware Definition File d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/synth/kv260_log8llm_bd_smc_csr_0.hwdef
+INFO: [BD 41-1029] Generation completed for the IP Integrator block smc_csr .
+Exporting to file d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/hw_handoff/kv260_log8llm_bd_smc_dram_0.hwh
+Generated Hardware Definition File d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/synth/kv260_log8llm_bd_smc_dram_0.hwdef
+INFO: [BD 41-1029] Generation completed for the IP Integrator block smc_dram .
+Exporting to file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/hw_handoff/kv260_log8llm_bd.hwh
+Generated Hardware Definition File D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.hwdef
+generate_target: Time (s): cpu = 00:00:30 ; elapsed = 00:00:33 . Memory (MB): peak = 838.621 ; gain = 74.016
+# set wrapper_file [make_wrapper -files $bd_file -top]
+# add_files -norecurse $wrapper_file
+# set_property top kv260_log8llm_bd_wrapper [get_filesets sources_1]
+# update_compile_order -fileset sources_1
+# if {$BUILD_MODE eq "validate_only"} {
+#     synth_design -rtl -top log8llm_kv260_bd_wrap -part xck26-sfvc784-2lv-c
+#     close_design
+#     puts "INFO: validate_only + RTL elaboration succeeded cleanly at ${TARGET_MHZ} MHz."
+#     exit 0
+# }
+# set_property STEPS.SYNTH_DESIGN.ARGS.FLATTEN_HIERARCHY rebuilt [get_runs synth_1]
+# launch_runs synth_1 -jobs 8
+WARNING: [Vivado 12-7122] Auto Incremental Compile:: No reference checkpoint was found in run synth_1. Auto-incremental flow will not be run, the standard flow will be run instead.
+[Tue Dec  8 07:38:22 2026] Launched kv260_log8llm_bd_rst_ps8_0_0_synth_1, kv260_log8llm_bd_zynq_ultra_ps_e_0_0_synth_1, kv260_log8llm_bd_log8llm_0_0_synth_1, kv260_log8llm_bd_smc_csr_0_synth_1, kv260_log8llm_bd_smc_dram_0_synth_1...
+Run output will be captured here:
+kv260_log8llm_bd_rst_ps8_0_0_synth_1: D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/kv260_log8llm_bd_rst_ps8_0_0_synth_1/runme.log
+kv260_log8llm_bd_zynq_ultra_ps_e_0_0_synth_1: D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/kv260_log8llm_bd_zynq_ultra_ps_e_0_0_synth_1/runme.log
+kv260_log8llm_bd_log8llm_0_0_synth_1: D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/kv260_log8llm_bd_log8llm_0_0_synth_1/runme.log
+kv260_log8llm_bd_smc_csr_0_synth_1: D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/kv260_log8llm_bd_smc_csr_0_synth_1/runme.log
+kv260_log8llm_bd_smc_dram_0_synth_1: D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/kv260_log8llm_bd_smc_dram_0_synth_1/runme.log
+[Tue Dec  8 07:38:22 2026] Launched synth_1...
+Run output will be captured here: D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/runme.log
+# wait_on_run synth_1
+[Tue Dec  8 07:38:22 2026] Waiting for synth_1 to finish...
+
+*** Running vivado
+    with args -log kv260_log8llm_bd_wrapper.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source kv260_log8llm_bd_wrapper.tcl
+
+
+
+****** Vivado v2025.1 (64-bit)
+  **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+  **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+  **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+  **** Start of session at: Tue Dec  8 07:47:54 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source kv260_log8llm_bd_wrapper.tcl -notrace
+create_project: Time (s): cpu = 00:00:07 ; elapsed = 00:00:05 . Memory (MB): peak = 504.094 ; gain = 212.074
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/Xilinx/2025.1/Vivado/data/ip'.
+Command: synth_design -top kv260_log8llm_bd_wrapper -part xck26-sfvc784-2LV-c
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xck26'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xck26'
+INFO: [Device 21-403] Loading part xck26-sfvc784-2LV-c
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 11472
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 1796.250 ; gain = 201.883
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'kv260_log8llm_bd_wrapper' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/hdl/kv260_log8llm_bd_wrapper.v:13]
+INFO: [Synth 8-6157] synthesizing module 'kv260_log8llm_bd' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:13]
+INFO: [Synth 8-6157] synthesizing module 'kv260_log8llm_bd_log8llm_0_0' [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_log8llm_0_0_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'kv260_log8llm_bd_log8llm_0_0' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_log8llm_0_0_stub.v:6]
+INFO: [Synth 8-6157] synthesizing module 'kv260_log8llm_bd_rst_ps8_0_0' [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_rst_ps8_0_0_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'kv260_log8llm_bd_rst_ps8_0_0' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_rst_ps8_0_0_stub.v:6]
+WARNING: [Synth 8-7071] port 'mb_reset' of module 'kv260_log8llm_bd_rst_ps8_0_0' is unconnected for instance 'rst_ps8_0' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:210]
+WARNING: [Synth 8-7071] port 'bus_struct_reset' of module 'kv260_log8llm_bd_rst_ps8_0_0' is unconnected for instance 'rst_ps8_0' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:210]
+WARNING: [Synth 8-7071] port 'peripheral_reset' of module 'kv260_log8llm_bd_rst_ps8_0_0' is unconnected for instance 'rst_ps8_0' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:210]
+WARNING: [Synth 8-7071] port 'interconnect_aresetn' of module 'kv260_log8llm_bd_rst_ps8_0_0' is unconnected for instance 'rst_ps8_0' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:210]
+WARNING: [Synth 8-7023] instance 'rst_ps8_0' of module 'kv260_log8llm_bd_rst_ps8_0_0' has 10 connections declared, but only 6 given [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:210]
+INFO: [Synth 8-6157] synthesizing module 'kv260_log8llm_bd_smc_csr_0' [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_smc_csr_0_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'kv260_log8llm_bd_smc_csr_0' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_smc_csr_0_stub.v:6]
+INFO: [Synth 8-6157] synthesizing module 'kv260_log8llm_bd_smc_dram_0' [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_smc_dram_0_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'kv260_log8llm_bd_smc_dram_0' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_smc_dram_0_stub.v:6]
+INFO: [Synth 8-6157] synthesizing module 'kv260_log8llm_bd_zynq_ultra_ps_e_0_0' [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_zynq_ultra_ps_e_0_0_stub.v:6]
+INFO: [Synth 8-6155] done synthesizing module 'kv260_log8llm_bd_zynq_ultra_ps_e_0_0' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/.Xil/Vivado-19996-DTN2048/realtime/kv260_log8llm_bd_zynq_ultra_ps_e_0_0_stub.v:6]
+WARNING: [Synth 8-7071] port 'saxigp2_bid' of module 'kv260_log8llm_bd_zynq_ultra_ps_e_0_0' is unconnected for instance 'zynq_ultra_ps_e_0' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:351]
+WARNING: [Synth 8-7071] port 'saxigp2_rid' of module 'kv260_log8llm_bd_zynq_ultra_ps_e_0_0' is unconnected for instance 'zynq_ultra_ps_e_0' [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:351]
+WARNING: [Synth 8-7023] instance 'zynq_ultra_ps_e_0' of module 'kv260_log8llm_bd_zynq_ultra_ps_e_0_0' has 83 connections declared, but only 81 given [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:351]
+INFO: [Synth 8-6155] done synthesizing module 'kv260_log8llm_bd' (0#1) [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v:13]
+INFO: [Synth 8-6155] done synthesizing module 'kv260_log8llm_bd_wrapper' (0#1) [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/hdl/kv260_log8llm_bd_wrapper.v:13]
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 1912.074 ; gain = 317.707
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1912.074 ; gain = 317.707
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1912.074 ; gain = 317.707
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.007 . Memory (MB): peak = 1912.074 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_log8llm_0_0/kv260_log8llm_bd_log8llm_0_0/kv260_log8llm_bd_log8llm_0_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/log8llm_0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_log8llm_0_0/kv260_log8llm_bd_log8llm_0_0/kv260_log8llm_bd_log8llm_0_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/log8llm_0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/rst_ps8_0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/rst_ps8_0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/kv260_log8llm_bd_smc_csr_0/kv260_log8llm_bd_smc_csr_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/smc_csr'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/kv260_log8llm_bd_smc_csr_0/kv260_log8llm_bd_smc_csr_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/smc_csr'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/kv260_log8llm_bd_smc_dram_0/kv260_log8llm_bd_smc_dram_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/smc_dram'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/kv260_log8llm_bd_smc_dram_0/kv260_log8llm_bd_smc_dram_0_in_context.xdc] for cell 'kv260_log8llm_bd_i/smc_dram'
+Parsing XDC File [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/dont_touch.xdc]
+Finished Parsing XDC File [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/dont_touch.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1928.359 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.010 . Memory (MB): peak = 1928.359 ; gain = 0.000
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 1928.359 ; gain = 333.992
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xck26-sfvc784-2LV-c
+INFO: [Synth 8-6742] Reading net delay rules and data
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 1928.359 ; gain = 333.992
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 1928.359 ; gain = 333.992
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 1928.359 ; gain = 333.992
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 1248 (col length:96)
+BRAMs: 288 (col length: RAMB18 96 RAMB36 48)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:18 ; elapsed = 00:00:20 . Memory (MB): peak = 1936.426 ; gain = 342.059
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:25 ; elapsed = 00:00:28 . Memory (MB): peak = 2655.867 ; gain = 1061.500
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:25 ; elapsed = 00:00:28 . Memory (MB): peak = 2655.867 ; gain = 1061.500
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:25 ; elapsed = 00:00:28 . Memory (MB): peak = 2666.762 ; gain = 1072.395
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:28 ; elapsed = 00:00:31 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:28 ; elapsed = 00:00:31 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:28 ; elapsed = 00:00:31 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:28 ; elapsed = 00:00:31 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:28 ; elapsed = 00:00:31 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:28 ; elapsed = 00:00:31 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++------+-------------------------------------+----------+
+|      |BlackBox name                        |Instances |
++------+-------------------------------------+----------+
+|1     |kv260_log8llm_bd_log8llm_0_0         |         1|
+|2     |kv260_log8llm_bd_rst_ps8_0_0         |         1|
+|3     |kv260_log8llm_bd_smc_csr_0           |         1|
+|4     |kv260_log8llm_bd_smc_dram_0          |         1|
+|5     |kv260_log8llm_bd_zynq_ultra_ps_e_0_0 |         1|
++------+-------------------------------------+----------+
+
+Report Cell Usage: 
++------+-----------------------------------+------+
+|      |Cell                               |Count |
++------+-----------------------------------+------+
+|1     |kv260_log8llm_bd_log8llm_0         |     1|
+|2     |kv260_log8llm_bd_rst_ps8_0         |     1|
+|3     |kv260_log8llm_bd_smc_csr           |     1|
+|4     |kv260_log8llm_bd_smc_dram          |     1|
+|5     |kv260_log8llm_bd_zynq_ultra_ps_e_0 |     1|
++------+-----------------------------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:28 ; elapsed = 00:00:31 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 1 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:18 ; elapsed = 00:00:26 . Memory (MB): peak = 2901.523 ; gain = 1290.871
+Synthesis Optimization Complete : Time (s): cpu = 00:00:29 ; elapsed = 00:00:32 . Memory (MB): peak = 2901.523 ; gain = 1307.156
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.007 . Memory (MB): peak = 2901.523 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2901.523 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Synth Design complete | Checksum: 127a378e
+INFO: [Common 17-83] Releasing license: Synthesis
+30 Infos, 9 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:34 ; elapsed = 00:00:42 . Memory (MB): peak = 2901.523 ; gain = 2333.473
+INFO: [Common 17-1381] The checkpoint 'D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/synth_1/kv260_log8llm_bd_wrapper.dcp' has been generated.
+INFO: [Vivado 12-24828] Executing command : report_utilization -file kv260_log8llm_bd_wrapper_utilization_synth.rpt -pb kv260_log8llm_bd_wrapper_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 07:48:50 2026...
+[Tue Dec  8 07:48:50 2026] synth_1 finished
+wait_on_runs: Time (s): cpu = 00:00:01 ; elapsed = 00:10:28 . Memory (MB): peak = 838.621 ; gain = 0.000
+# if {[get_property STATUS [get_runs synth_1]] ne "synth_design Complete!"} {
+#     puts "ERROR: Synthesis failed! Status = [get_property STATUS [get_runs synth_1]]"
+#     exit 1
+# }
+# open_run synth_1
+Design is defaulting to impl run constrset: constrs_1
+Design is defaulting to synth run part: xck26-sfvc784-2LV-c
+INFO: [Device 21-403] Loading part xck26-sfvc784-2LV-c
+INFO: [Project 1-5699] Read binary netlist with skipMacroContent - 1
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_log8llm_0_0/kv260_log8llm_bd_log8llm_0_0.dcp' for cell 'kv260_log8llm_bd_i/log8llm_0'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0.dcp' for cell 'kv260_log8llm_bd_i/rst_ps8_0'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/kv260_log8llm_bd_smc_csr_0.dcp' for cell 'kv260_log8llm_bd_i/smc_csr'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/kv260_log8llm_bd_smc_dram_0.dcp' for cell 'kv260_log8llm_bd_i/smc_dram'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0.dcp' for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0'
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.929 . Memory (MB): peak = 1761.055 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 2767 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0.xdc] for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0/inst'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0.xdc] for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0/inst'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0_board.xdc] for cell 'kv260_log8llm_bd_i/rst_ps8_0/U0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0_board.xdc] for cell 'kv260_log8llm_bd_i/rst_ps8_0/U0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/ip/ip_1/bd_c7f3_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst/clk_map/psr_aclk/U0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/ip/ip_1/bd_c7f3_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst/clk_map/psr_aclk/U0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/ip/ip_1/bd_9d33_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst/clk_map/psr_aclk/U0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/ip/ip_1/bd_9d33_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst/clk_map/psr_aclk/U0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst'
+INFO: [Project 1-1714] 39 XPM XDC files have been applied to the design.
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.053 . Memory (MB): peak = 2867.574 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 268 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 40 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 100 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 128 instances
+
+open_run: Time (s): cpu = 00:00:40 ; elapsed = 00:00:40 . Memory (MB): peak = 2867.574 ; gain = 2028.953
+# report_utilization -file [file join $RPT_DIR post_synth_util_${TARGET_MHZ}mhz.rpt]
+# report_utilization -hierarchical -hierarchical_depth 3 -file [file join $RPT_DIR post_synth_util_hier_${TARGET_MHZ}mhz.rpt]
+# close_design
+# if {$BUILD_MODE eq "synth_only"} {
+#     puts "INFO: synth_only succeeded cleanly at ${TARGET_MHZ} MHz."
+#     exit 0
+# }
+# launch_runs impl_1 -to_step write_bitstream -jobs 8
+[Tue Dec  8 07:49:51 2026] Launched impl_1...
+Run output will be captured here: D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/runme.log
+launch_runs: Time (s): cpu = 00:00:00 ; elapsed = 00:00:17 . Memory (MB): peak = 2867.574 ; gain = 0.000
+# wait_on_run impl_1
+[Tue Dec  8 07:49:51 2026] Waiting for impl_1 to finish...
+
+*** Running vivado
+    with args -log kv260_log8llm_bd_wrapper.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source kv260_log8llm_bd_wrapper.tcl -notrace
+
+
+
+****** Vivado v2025.1 (64-bit)
+  **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+  **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+  **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+  **** Start of session at: Tue Dec  8 07:49:57 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source kv260_log8llm_bd_wrapper.tcl -notrace
+create_project: Time (s): cpu = 00:00:07 ; elapsed = 00:00:05 . Memory (MB): peak = 507.215 ; gain = 213.992
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/Xilinx/2025.1/Vivado/data/ip'.
+Command: link_design -top kv260_log8llm_bd_wrapper -part xck26-sfvc784-2LV-c
+Design is defaulting to srcset: sources_1
+Design is defaulting to constrset: constrs_1
+INFO: [Device 21-403] Loading part xck26-sfvc784-2LV-c
+INFO: [Project 1-5699] Read binary netlist with skipMacroContent - 1
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_log8llm_0_0/kv260_log8llm_bd_log8llm_0_0.dcp' for cell 'kv260_log8llm_bd_i/log8llm_0'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0.dcp' for cell 'kv260_log8llm_bd_i/rst_ps8_0'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/kv260_log8llm_bd_smc_csr_0.dcp' for cell 'kv260_log8llm_bd_i/smc_csr'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/kv260_log8llm_bd_smc_dram_0.dcp' for cell 'kv260_log8llm_bd_i/smc_dram'
+INFO: [Project 1-454] Reading design checkpoint 'd:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0.dcp' for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0'
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.927 . Memory (MB): peak = 1607.273 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 2767 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0.xdc] for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0/inst'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_zynq_ultra_ps_e_0_0/kv260_log8llm_bd_zynq_ultra_ps_e_0_0.xdc] for cell 'kv260_log8llm_bd_i/zynq_ultra_ps_e_0/inst'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0_board.xdc] for cell 'kv260_log8llm_bd_i/rst_ps8_0/U0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_rst_ps8_0_0/kv260_log8llm_bd_rst_ps8_0_0_board.xdc] for cell 'kv260_log8llm_bd_i/rst_ps8_0/U0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/ip/ip_1/bd_c7f3_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst/clk_map/psr_aclk/U0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/ip/ip_1/bd_c7f3_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst/clk_map/psr_aclk/U0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_csr/inst'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/ip/ip_1/bd_9d33_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst/clk_map/psr_aclk/U0'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/ip/ip_1/bd_9d33_psr_aclk_0_board.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst/clk_map/psr_aclk/U0'
+Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst'
+Finished Parsing XDC File [d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/smartconnect.xdc] for cell 'kv260_log8llm_bd_i/smc_dram/inst'
+INFO: [Project 1-1714] 39 XPM XDC files have been applied to the design.
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.047 . Memory (MB): peak = 2715.758 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 268 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 40 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 100 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 128 instances
+
+17 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+link_design completed successfully
+link_design: Time (s): cpu = 00:00:40 ; elapsed = 00:00:40 . Memory (MB): peak = 2715.758 ; gain = 2146.359
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xck26'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xck26'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 2715.758 ; gain = 0.000
+
+Starting Cache Timing Information Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Cache Timing Information Task | Checksum: 1491d601b
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:04 . Memory (MB): peak = 2715.758 ; gain = 0.000
+
+Starting Logic Optimization Task
+
+Phase 1 Initialization
+
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 1491d601b
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.073 . Memory (MB): peak = 3136.414 ; gain = 0.000
+
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 1491d601b
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.144 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Phase 1 Initialization | Checksum: 1491d601b
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.149 . Memory (MB): peak = 3136.414 ; gain = 0.000
+
+Phase 2 Timer Update And Timing Data Collection
+
+Phase 2.1 Timer Update
+Phase 2.1 Timer Update | Checksum: 1491d601b
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 3136.414 ; gain = 0.000
+
+Phase 2.2 Timing Data Collection
+Phase 2.2 Timing Data Collection | Checksum: 1491d601b
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Phase 2 Timer Update And Timing Data Collection | Checksum: 1491d601b
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:03 . Memory (MB): peak = 3136.414 ; gain = 0.000
+
+Phase 3 Retarget
+INFO: [Opt 31-1851] Number of loadless carry chains removed were: 0
+INFO: [Opt 31-1834] Total Chains To Be Transformed Were: 0 AND Number of Transformed insts Created are: 0
+INFO: [Opt 31-1566] Pulled 73 inverters resulting in an inversion of 604 pins
+INFO: [Opt 31-138] Pushed 55 inverter(s) to 18112 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 3 Retarget | Checksum: 193c56293
+
+Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Retarget | Checksum: 193c56293
+INFO: [Opt 31-389] Phase Retarget created 89 cells and removed 483 cells
+INFO: [Opt 31-1021] In phase Retarget, 41 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 Constant propagation
+INFO: [Opt 31-138] Pushed 15 inverter(s) to 36 load pin(s).
+Phase 4 Constant propagation | Checksum: 19424a60b
+
+Time (s): cpu = 00:00:07 ; elapsed = 00:00:06 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Constant propagation | Checksum: 19424a60b
+INFO: [Opt 31-389] Phase Constant propagation created 265 cells and removed 1120 cells
+INFO: [Opt 31-1021] In phase Constant propagation, 41 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 5 Sweep
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.046 . Memory (MB): peak = 3136.414 ; gain = 0.000
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.038 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Phase 5 Sweep | Checksum: 1ace84578
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Sweep | Checksum: 1ace84578
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 220 cells
+INFO: [Opt 31-1021] In phase Sweep, 51 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 6 BUFG optimization
+INFO: [Opt 31-1077] Phase BUFG optimization inserted 0 global clock buffer(s) for CLOCK_LOW_FANOUT.
+Phase 6 BUFG optimization | Checksum: 1ace84578
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:09 . Memory (MB): peak = 3136.414 ; gain = 0.000
+BUFG optimization | Checksum: 1ace84578
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 7 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 7 Shift Register Optimization | Checksum: 1ace84578
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:09 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Shift Register Optimization | Checksum: 1ace84578
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 8 Post Processing Netlist
+INFO: [Opt 31-1566] Pulled 2 inverters resulting in an inversion of 7 pins
+Phase 8 Post Processing Netlist | Checksum: 13202334f
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:10 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Post Processing Netlist | Checksum: 13202334f
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 2 cells
+INFO: [Opt 31-1021] In phase Post Processing Netlist, 41 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 9 Finalization
+
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: 13876fc20
+
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:11 . Memory (MB): peak = 3136.414 ; gain = 0.000
+
+Phase 9.2 Verifying Netlist Connectivity
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.203 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Phase 9.2 Verifying Netlist Connectivity | Checksum: 13876fc20
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:11 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Phase 9 Finalization | Checksum: 13876fc20
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:11 . Memory (MB): peak = 3136.414 ; gain = 0.000
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |              89  |             483  |                                             41  |
+|  Constant propagation         |             265  |            1120  |                                             41  |
+|  Sweep                        |               0  |             220  |                                             51  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               2  |                                             41  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+Ending Logic Optimization Task | Checksum: 13876fc20
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:11 . Memory (MB): peak = 3136.414 ; gain = 0.000
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 96 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 27 newly gated: 0 Total Ports: 192
+Ending PowerOpt Patch Enables Task | Checksum: 1bc9848f5
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.675 . Memory (MB): peak = 3682.398 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 1bc9848f5
+
+Time (s): cpu = 00:00:40 ; elapsed = 00:00:18 . Memory (MB): peak = 3682.398 ; gain = 545.984
+
+Starting Final Cleanup Task
+Ending Final Cleanup Task | Checksum: 1bc9848f5
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 3682.398 ; gain = 0.000
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.091 . Memory (MB): peak = 3682.398 ; gain = 0.000
+Ending Netlist Obfuscation Task | Checksum: 14abe4f55
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.097 . Memory (MB): peak = 3682.398 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+50 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:01:05 ; elapsed = 00:00:38 . Memory (MB): peak = 3682.398 ; gain = 966.641
+INFO: [Vivado 12-24828] Executing command : report_drc -file kv260_log8llm_bd_wrapper_drc_opted.rpt -pb kv260_log8llm_bd_wrapper_drc_opted.pb -rpx kv260_log8llm_bd_wrapper_drc_opted.rpx
+Command: report_drc -file kv260_log8llm_bd_wrapper_drc_opted.rpt -pb kv260_log8llm_bd_wrapper_drc_opted.pb -rpx kv260_log8llm_bd_wrapper_drc_opted.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/kv260_log8llm_bd_wrapper_drc_opted.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:35 ; elapsed = 00:00:25 . Memory (MB): peak = 4175.352 ; gain = 492.953
+generate_parallel_reports: Time (s): cpu = 00:00:35 ; elapsed = 00:00:25 . Memory (MB): peak = 4175.352 ; gain = 492.953
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.112 . Memory (MB): peak = 4175.352 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/kv260_log8llm_bd_wrapper_opt.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:07 ; elapsed = 00:00:05 . Memory (MB): peak = 4175.352 ; gain = 0.000
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xck26'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xck26'
+INFO: [Common 17-83] Releasing license: Implementation
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 2 CPUs
+
+Starting Placer Task
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.053 . Memory (MB): peak = 4175.352 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: ceed269b
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.076 . Memory (MB): peak = 4175.352 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.056 . Memory (MB): peak = 4175.352 ; gain = 0.000
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 11ce0feed
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 4175.352 ; gain = 0.000
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 160a38c91
+
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:21 . Memory (MB): peak = 4249.762 ; gain = 74.410
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 160a38c91
+
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:21 . Memory (MB): peak = 4249.762 ; gain = 74.410
+Phase 1 Placer Initialization | Checksum: 160a38c91
+
+Time (s): cpu = 00:00:28 ; elapsed = 00:00:22 . Memory (MB): peak = 4249.762 ; gain = 74.410
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+
+Phase 2.1.1 Partition Driven Placement
+
+Phase 2.1.1.1 PBP: Partition Driven Placement
+Phase 2.1.1.1 PBP: Partition Driven Placement | Checksum: 21868cf6b
+
+Time (s): cpu = 00:01:55 ; elapsed = 00:01:18 . Memory (MB): peak = 4249.762 ; gain = 74.410
+
+Phase 2.1.1.2 PBP: Clock Region Placement
+INFO: [Place 30-3162] Check ILP status : ILP-based clock placer completed successfully.
+Phase 2.1.1.2 PBP: Clock Region Placement | Checksum: 173fb078c
+
+Time (s): cpu = 00:01:56 ; elapsed = 00:01:19 . Memory (MB): peak = 4249.762 ; gain = 74.410
+
+Phase 2.1.1.3 PBP: Compute Congestion
+Phase 2.1.1.3 PBP: Compute Congestion | Checksum: 173fb078c
+
+Time (s): cpu = 00:02:10 ; elapsed = 00:01:27 . Memory (MB): peak = 4431.965 ; gain = 256.613
+
+Phase 2.1.1.4 PBP: UpdateTiming
+Phase 2.1.1.4 PBP: UpdateTiming | Checksum: 1933dc26b
+
+Time (s): cpu = 00:02:16 ; elapsed = 00:01:32 . Memory (MB): peak = 4446.980 ; gain = 271.629
+
+Phase 2.1.1.5 PBP: Add part constraints
+Phase 2.1.1.5 PBP: Add part constraints | Checksum: 1933dc26b
+
+Time (s): cpu = 00:02:16 ; elapsed = 00:01:32 . Memory (MB): peak = 4446.980 ; gain = 271.629
+Phase 2.1.1 Partition Driven Placement | Checksum: 1933dc26b
+
+Time (s): cpu = 00:02:16 ; elapsed = 00:01:32 . Memory (MB): peak = 4446.980 ; gain = 271.629
+Phase 2.1 Floorplanning | Checksum: 1e4101d18
+
+Time (s): cpu = 00:02:16 ; elapsed = 00:01:32 . Memory (MB): peak = 4446.980 ; gain = 271.629
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 1e4101d18
+
+Time (s): cpu = 00:02:16 ; elapsed = 00:01:32 . Memory (MB): peak = 4446.980 ; gain = 271.629
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 18fc8e7c0
+
+Time (s): cpu = 00:02:17 ; elapsed = 00:01:32 . Memory (MB): peak = 4446.980 ; gain = 271.629
+
+Phase 2.4 Global Place Phase1
+Phase 2.4 Global Place Phase1 | Checksum: 2233ce4a0
+
+Time (s): cpu = 00:08:21 ; elapsed = 00:05:21 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 2.5 Global Place Phase2
+
+Phase 2.5.1 UpdateTiming Before Physical Synthesis
+Phase 2.5.1 UpdateTiming Before Physical Synthesis | Checksum: 25bc67304
+
+Time (s): cpu = 00:08:34 ; elapsed = 00:05:28 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 2.5.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 942 LUTNM shape to break, 3297 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 498, two critical 444, total 942, new lutff created 21
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 1731 nets or LUTs. Breaked 942 LUTs, combined 789 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-1030] Pass 1. Identified 153 candidate driver sets for equivalent driver rewiring.
+INFO: [Physopt 32-661] Optimized 136 nets.  Re-placed 627 instances.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 136 nets or cells. Created 0 new cell, deleted 11 existing cells and moved 627 existing cells
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.486 . Memory (MB): peak = 4692.273 ; gain = 0.000
+INFO: [Physopt 32-1132] Very high fanout net 'kv260_log8llm_bd_i/log8llm_0/inst/u_axi_wrap/u_core_top/u_core/u_o32_preload/wr_addr[3]' is not considered as a candidate in VHFN optimization. The fanout considered for this optimization is changed from 1056 to 145 due to a timing constraint that prevent optimization on all of the loads. To force replication, set the FORCE_MAX_FANOUT property on the net to a number less than 145.
+INFO: [Physopt 32-1132] Very high fanout net 'kv260_log8llm_bd_i/log8llm_0/inst/u_axi_wrap/u_core_top/u_core/u_o32_preload/wr_addr[2]' is not considered as a candidate in VHFN optimization. The fanout considered for this optimization is changed from 1056 to 145 due to a timing constraint that prevent optimization on all of the loads. To force replication, set the FORCE_MAX_FANOUT property on the net to a number less than 145.
+INFO: [Physopt 32-1132] Very high fanout net 'kv260_log8llm_bd_i/log8llm_0/inst/u_axi_wrap/u_core_top/u_core/u_o32_preload/wr_addr[1]' is not considered as a candidate in VHFN optimization. The fanout considered for this optimization is changed from 1056 to 145 due to a timing constraint that prevent optimization on all of the loads. To force replication, set the FORCE_MAX_FANOUT property on the net to a number less than 145.
+INFO: [Physopt 32-1132] Very high fanout net 'kv260_log8llm_bd_i/log8llm_0/inst/u_axi_wrap/u_core_top/u_core/u_o32_preload/wr_addr[0]' is not considered as a candidate in VHFN optimization. The fanout considered for this optimization is changed from 1056 to 145 due to a timing constraint that prevent optimization on all of the loads. To force replication, set the FORCE_MAX_FANOUT property on the net to a number less than 145.
+INFO: [Physopt 32-1408] Pass 1. Identified 1 candidate net for high-fanout optimization.
+INFO: [Physopt 32-81] Processed net kv260_log8llm_bd_i/log8llm_0/inst/u_axi_wrap/u_core_top/u_dma/Q[0]. Replicated 11 times.
+INFO: [Physopt 32-232] Optimized 1 net. Created 11 new instances.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 1 net or cell. Created 11 new cells, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.160 . Memory (MB): peak = 4692.273 ; gain = 0.000
+INFO: [Physopt 32-456] No candidate cells for DSP register optimization found in the design.
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-1123] No candidate cells found for Shift Register to Pipeline optimization
+INFO: [Physopt 32-775] End 2 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-1401] No candidate cells found for Shift Register optimization.
+INFO: [Physopt 32-677] No candidate cells for Shift Register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-526] No candidate cells for BRAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-846] No candidate cells for URAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-846] No candidate cells for URAM register optimization found in the design
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.050 . Memory (MB): peak = 4692.273 ; gain = 0.000
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |          942  |            789  |                  1731  |           0  |           1  |  00:00:03  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Equivalent Driver Rewiring                       |            0  |             11  |                   136  |           0  |           1  |  00:00:13  |
+|  Very High Fanout                                 |           11  |              0  |                     1  |           0  |           1  |  00:00:02  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |          953  |            800  |                  1868  |           0  |          10  |  00:00:18  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.5.2 Physical Synthesis In Placer | Checksum: 1a28ad7fa
+
+Time (s): cpu = 00:08:59 ; elapsed = 00:05:53 . Memory (MB): peak = 4692.273 ; gain = 516.922
+Phase 2.5 Global Place Phase2 | Checksum: 1bddde98a
+
+Time (s): cpu = 00:09:43 ; elapsed = 00:06:20 . Memory (MB): peak = 4692.273 ; gain = 516.922
+Phase 2 Global Placement | Checksum: 1bddde98a
+
+Time (s): cpu = 00:09:43 ; elapsed = 00:06:20 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 2053d7f71
+
+Time (s): cpu = 00:10:04 ; elapsed = 00:06:33 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 1de3faf0e
+
+Time (s): cpu = 00:10:13 ; elapsed = 00:06:39 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 3.3 Small Shape DP
+
+Phase 3.3.1 Small Shape Clustering
+Phase 3.3.1 Small Shape Clustering | Checksum: 27aab053e
+
+Time (s): cpu = 00:11:07 ; elapsed = 00:07:12 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 3.3.2 Slice Area Swap
+
+Phase 3.3.2.1 Slice Area Swap Initial
+Phase 3.3.2.1 Slice Area Swap Initial | Checksum: 2746d46f7
+
+Time (s): cpu = 00:11:33 ; elapsed = 00:07:38 . Memory (MB): peak = 4692.273 ; gain = 516.922
+Phase 3.3.2 Slice Area Swap | Checksum: 2746d46f7
+
+Time (s): cpu = 00:11:34 ; elapsed = 00:07:38 . Memory (MB): peak = 4692.273 ; gain = 516.922
+Phase 3.3 Small Shape DP | Checksum: 12ab29083
+
+Time (s): cpu = 00:12:24 ; elapsed = 00:08:06 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 3.4 Re-assign LUT pins
+Phase 3.4 Re-assign LUT pins | Checksum: 19b643410
+
+Time (s): cpu = 00:12:29 ; elapsed = 00:08:12 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 3.5 Pipeline Register Optimization
+Phase 3.5 Pipeline Register Optimization | Checksum: 26ec4b8f5
+
+Time (s): cpu = 00:12:30 ; elapsed = 00:08:12 . Memory (MB): peak = 4692.273 ; gain = 516.922
+Phase 3 Detail Placement | Checksum: 26ec4b8f5
+
+Time (s): cpu = 00:12:31 ; elapsed = 00:08:13 . Memory (MB): peak = 4692.273 ; gain = 516.922
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 33b9a8a92
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 2 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=-0.550 | TNS=-4.184 |
+Phase 1 Physical Synthesis Initialization | Checksum: 2559c6791
+
+Time (s): cpu = 00:00:03 ; elapsed = 00:00:02 . Memory (MB): peak = 4728.707 ; gain = 0.000
+INFO: [Place 46-35] Processed net kv260_log8llm_bd_i/rst_ps8_0/U0/peripheral_aresetn[0], inserted BUFG to drive 17928 loads.
+INFO: [Place 46-45] Replicated bufg driver kv260_log8llm_bd_i/rst_ps8_0/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N_replica
+INFO: [Place 46-56] BUFG insertion identified 1 candidate nets. Inserted BUFG: 1, Replicated BUFG Driver: 1, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0.
+Ending Physical Synthesis Task | Checksum: 26ab5ce44
+
+Time (s): cpu = 00:00:09 ; elapsed = 00:00:07 . Memory (MB): peak = 4728.707 ; gain = 0.000
+Phase 4.1.1.1 BUFG Insertion | Checksum: 28899fd2e
+
+Time (s): cpu = 00:13:28 ; elapsed = 00:08:51 . Memory (MB): peak = 4728.707 ; gain = 553.355
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=0.497. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: 2e337d910
+
+Time (s): cpu = 00:14:00 ; elapsed = 00:09:24 . Memory (MB): peak = 4728.707 ; gain = 553.355
+
+Time (s): cpu = 00:14:00 ; elapsed = 00:09:24 . Memory (MB): peak = 4728.707 ; gain = 553.355
+Phase 4.1 Post Commit Optimization | Checksum: 2e337d910
+
+Time (s): cpu = 00:14:01 ; elapsed = 00:09:24 . Memory (MB): peak = 4728.707 ; gain = 553.355
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.347 . Memory (MB): peak = 4735.113 ; gain = 0.000
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 23b727067
+
+Time (s): cpu = 00:14:19 ; elapsed = 00:09:36 . Memory (MB): peak = 4735.113 ; gain = 559.762
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                2x2|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                4x4|                1x1|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                8x8|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 23b727067
+
+Time (s): cpu = 00:14:20 ; elapsed = 00:09:36 . Memory (MB): peak = 4735.113 ; gain = 559.762
+Phase 4.3 Placer Reporting | Checksum: 23b727067
+
+Time (s): cpu = 00:14:21 ; elapsed = 00:09:37 . Memory (MB): peak = 4735.113 ; gain = 559.762
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.053 . Memory (MB): peak = 4735.113 ; gain = 0.000
+
+Time (s): cpu = 00:14:21 ; elapsed = 00:09:37 . Memory (MB): peak = 4735.113 ; gain = 559.762
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 18a441a3f
+
+Time (s): cpu = 00:14:21 ; elapsed = 00:09:37 . Memory (MB): peak = 4735.113 ; gain = 559.762
+Ending Placer Task | Checksum: 13f234291
+
+Time (s): cpu = 00:14:22 ; elapsed = 00:09:38 . Memory (MB): peak = 4735.113 ; gain = 559.762
+104 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:14:29 ; elapsed = 00:09:42 . Memory (MB): peak = 4735.113 ; gain = 559.762
+INFO: [Vivado 12-24838] Running report commands "report_control_sets, report_io, report_utilization" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_io -file kv260_log8llm_bd_wrapper_io_placed.rpt
+report_io: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.085 . Memory (MB): peak = 4735.113 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_control_sets -verbose -file kv260_log8llm_bd_wrapper_control_sets_placed.rpt
+report_control_sets: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.148 . Memory (MB): peak = 4735.113 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_utilization -file kv260_log8llm_bd_wrapper_utilization_placed.rpt -pb kv260_log8llm_bd_wrapper_utilization_placed.pb
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.149 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote PlaceDB: Time (s): cpu = 00:00:11 ; elapsed = 00:00:06 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.172 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.146 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.030 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:12 ; elapsed = 00:00:06 . Memory (MB): peak = 4735.113 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/kv260_log8llm_bd_wrapper_placed.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:14 ; elapsed = 00:00:09 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xck26'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xck26'
+
+Starting Initial Update Timing Task
+
+Time (s): cpu = 00:00:31 ; elapsed = 00:00:18 . Memory (MB): peak = 4735.113 ; gain = 0.000
+INFO: [Vivado_Tcl 4-2279] Estimated Timing Summary | WNS= 0.505 | TNS= 0.000 | 
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. All physical synthesis setup optimizations will be skipped.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+115 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+phys_opt_design: Time (s): cpu = 00:00:32 ; elapsed = 00:00:19 . Memory (MB): peak = 4735.113 ; gain = 0.000
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.211 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote PlaceDB: Time (s): cpu = 00:00:12 ; elapsed = 00:00:06 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.179 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.168 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.029 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:13 ; elapsed = 00:00:07 . Memory (MB): peak = 4735.113 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/kv260_log8llm_bd_wrapper_physopt.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:15 ; elapsed = 00:00:09 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xck26'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xck26'
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: ffa4a428 ConstDB: 0 ShapeSum: 212c80c6 RouteDB: 1e521da3
+Nodegraph reading from file.  Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.811 . Memory (MB): peak = 4735.113 ; gain = 0.000
+Post Restoration Checksum: NetGraph: 9074de75 | NumContArr: 41d706b6 | Constraints: 7912d6ce | Timing: c2a8fa9d
+Phase 1 Build RT Design | Checksum: 20e07b696
+
+Time (s): cpu = 00:00:39 ; elapsed = 00:00:23 . Memory (MB): peak = 4736.324 ; gain = 1.211
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 20e07b696
+
+Time (s): cpu = 00:00:40 ; elapsed = 00:00:23 . Memory (MB): peak = 4736.324 ; gain = 1.211
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 20e07b696
+
+Time (s): cpu = 00:00:40 ; elapsed = 00:00:23 . Memory (MB): peak = 4736.324 ; gain = 1.211
+
+Phase 2.3 Global Clock Net Routing
+ Number of Nodes with overlaps = 0
+Phase 2.3 Global Clock Net Routing | Checksum: 275bbd2e7
+
+Time (s): cpu = 00:00:47 ; elapsed = 00:00:28 . Memory (MB): peak = 4789.148 ; gain = 54.035
+
+Phase 2.4 Update Timing
+Phase 2.4 Update Timing | Checksum: 18c0d24c4
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:38 . Memory (MB): peak = 4789.148 ; gain = 54.035
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.925  | TNS=0.000  | WHS=-0.063 | THS=-41.028|
+
+
+Phase 2.5 Soft Constraint Pins - Fast Budgeting
+Phase 2.5 Soft Constraint Pins - Fast Budgeting | Checksum: 216c9db42
+
+Time (s): cpu = 00:01:32 ; elapsed = 00:00:56 . Memory (MB): peak = 4838.070 ; gain = 102.957
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 102071
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 55023
+  Number of Partially Routed Nets     = 47048
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 1fd664d62
+
+Time (s): cpu = 00:01:37 ; elapsed = 00:00:59 . Memory (MB): peak = 4838.070 ; gain = 102.957
+
+Phase 3 Global Routing
+Phase 3 Global Routing | Checksum: 1fd664d62
+
+Time (s): cpu = 00:01:37 ; elapsed = 00:00:59 . Memory (MB): peak = 4838.070 ; gain = 102.957
+
+Phase 4 Initial Routing
+
+Phase 4.1 Initial Net Routing Pass
+Phase 4.1 Initial Net Routing Pass | Checksum: 36c8311a7
+
+Time (s): cpu = 00:03:18 ; elapsed = 00:02:08 . Memory (MB): peak = 4915.605 ; gain = 180.492
+Phase 4 Initial Routing | Checksum: 35e49d9a6
+
+Time (s): cpu = 00:03:20 ; elapsed = 00:02:09 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 5 Rip-up And Reroute
+
+Phase 5.1 Global Iteration 0
+ Number of Nodes with overlaps = 30382
+ Number of Nodes with overlaps = 2912
+ Number of Nodes with overlaps = 463
+ Number of Nodes with overlaps = 149
+ Number of Nodes with overlaps = 67
+ Number of Nodes with overlaps = 34
+ Number of Nodes with overlaps = 13
+ Number of Nodes with overlaps = 8
+ Number of Nodes with overlaps = 5
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.297 | TNS=-1.948 | WHS=-0.054 | THS=-0.100 |
+
+Phase 5.1 Global Iteration 0 | Checksum: 2cac03b8a
+
+Time (s): cpu = 00:08:04 ; elapsed = 00:05:12 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 5.2 Global Iteration 1
+ Number of Nodes with overlaps = 543
+ Number of Nodes with overlaps = 85
+ Number of Nodes with overlaps = 49
+ Number of Nodes with overlaps = 17
+ Number of Nodes with overlaps = 14
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.033 | TNS=-0.033 | WHS=N/A    | THS=N/A    |
+
+Phase 5.2 Global Iteration 1 | Checksum: 231ac4772
+
+Time (s): cpu = 00:09:25 ; elapsed = 00:06:18 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 5.3 Global Iteration 2
+ Number of Nodes with overlaps = 119
+ Number of Nodes with overlaps = 53
+ Number of Nodes with overlaps = 34
+ Number of Nodes with overlaps = 25
+ Number of Nodes with overlaps = 8
+ Number of Nodes with overlaps = 10
+ Number of Nodes with overlaps = 4
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 2
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 1
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.129  | TNS=0.000  | WHS=N/A    | THS=N/A    |
+
+Phase 5.3 Global Iteration 2 | Checksum: 18c0ba63f
+
+Time (s): cpu = 00:10:34 ; elapsed = 00:07:17 . Memory (MB): peak = 4915.605 ; gain = 180.492
+Phase 5 Rip-up And Reroute | Checksum: 18c0ba63f
+
+Time (s): cpu = 00:10:35 ; elapsed = 00:07:17 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 6 Delay and Skew Optimization
+
+Phase 6.1 Delay CleanUp
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.129  | TNS=0.000  | WHS=0.010  | THS=0.000  |
+
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.129  | TNS=0.000  | WHS=0.010  | THS=0.000  |
+
+Phase 6.1 Delay CleanUp | Checksum: 1f06ddba9
+
+Time (s): cpu = 00:10:57 ; elapsed = 00:07:30 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 6.2 Clock Skew Optimization
+Phase 6.2 Clock Skew Optimization | Checksum: 1f06ddba9
+
+Time (s): cpu = 00:10:57 ; elapsed = 00:07:30 . Memory (MB): peak = 4915.605 ; gain = 180.492
+Phase 6 Delay and Skew Optimization | Checksum: 1f06ddba9
+
+Time (s): cpu = 00:10:58 ; elapsed = 00:07:30 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 7 Post Hold Fix
+
+Phase 7.1 Hold Fix Iter
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.129  | TNS=0.000  | WHS=0.010  | THS=0.000  |
+
+Phase 7.1 Hold Fix Iter | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:10 ; elapsed = 00:07:38 . Memory (MB): peak = 4915.605 ; gain = 180.492
+Phase 7 Post Hold Fix | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:11 ; elapsed = 00:07:38 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 8 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 22.94 %
+  Global Horizontal Routing Utilization  = 22.3019 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 8 Route finalize | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:12 ; elapsed = 00:07:39 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 9 Verifying routed nets
+
+ Verification completed successfully
+Phase 9 Verifying routed nets | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:13 ; elapsed = 00:07:39 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:23 ; elapsed = 00:07:48 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 11 Resolve XTalk
+Phase 11 Resolve XTalk | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:24 ; elapsed = 00:07:48 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 12 Post Process Routing
+Phase 12 Post Process Routing | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:25 ; elapsed = 00:07:49 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Phase 13 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.129  | TNS=0.000  | WHS=0.010  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 13 Post Router Timing | Checksum: 1a613b664
+
+Time (s): cpu = 00:11:26 ; elapsed = 00:07:49 . Memory (MB): peak = 4915.605 ; gain = 180.492
+Total Elapsed time in route_design: 469.378 secs
+
+Phase 14 Post-Route Event Processing
+Phase 14 Post-Route Event Processing | Checksum: 1597cfdb5
+
+Time (s): cpu = 00:11:27 ; elapsed = 00:07:50 . Memory (MB): peak = 4915.605 ; gain = 180.492
+INFO: [Route 35-16] Router Completed Successfully
+Ending Routing Task | Checksum: 1597cfdb5
+
+Time (s): cpu = 00:11:28 ; elapsed = 00:07:51 . Memory (MB): peak = 4915.605 ; gain = 180.492
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+130 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:11:29 ; elapsed = 00:07:51 . Memory (MB): peak = 4915.605 ; gain = 180.492
+INFO: [Vivado 12-24828] Executing command : report_drc -file kv260_log8llm_bd_wrapper_drc_routed.rpt -pb kv260_log8llm_bd_wrapper_drc_routed.pb -rpx kv260_log8llm_bd_wrapper_drc_routed.rpx
+Command: report_drc -file kv260_log8llm_bd_wrapper_drc_routed.rpt -pb kv260_log8llm_bd_wrapper_drc_routed.pb -rpx kv260_log8llm_bd_wrapper_drc_routed.rpx
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/kv260_log8llm_bd_wrapper_drc_routed.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:51 ; elapsed = 00:00:29 . Memory (MB): peak = 4915.605 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_methodology -file kv260_log8llm_bd_wrapper_methodology_drc_routed.rpt -pb kv260_log8llm_bd_wrapper_methodology_drc_routed.pb -rpx kv260_log8llm_bd_wrapper_methodology_drc_routed.rpx
+Command: report_methodology -file kv260_log8llm_bd_wrapper_methodology_drc_routed.rpt -pb kv260_log8llm_bd_wrapper_methodology_drc_routed.pb -rpx kv260_log8llm_bd_wrapper_methodology_drc_routed.rpx
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [DRC 23-133] Running Methodology with 2 threads
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/kv260_log8llm_bd_wrapper_methodology_drc_routed.rpt.
+report_methodology completed successfully
+report_methodology: Time (s): cpu = 00:00:29 ; elapsed = 00:00:16 . Memory (MB): peak = 4915.605 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_timing_summary -max_paths 10 -routable_nets -report_unconstrained -file kv260_log8llm_bd_wrapper_timing_summary_routed.rpt -pb kv260_log8llm_bd_wrapper_timing_summary_routed.pb -rpx kv260_log8llm_bd_wrapper_timing_summary_routed.rpx -warn_on_violation 
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2LV, Temperature grade: C, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+report_timing_summary: Time (s): cpu = 00:00:14 ; elapsed = 00:00:09 . Memory (MB): peak = 4915.605 ; gain = 0.000
+INFO: [Vivado 12-24838] Running report commands "report_incremental_reuse, report_route_status" in parallel.
+Running report generation with 2 threads.
+INFO: [Vivado 12-24828] Executing command : report_incremental_reuse -file kv260_log8llm_bd_wrapper_incremental_reuse_routed.rpt
+INFO: [Vivado_Tcl 4-1062] Incremental flow is disabled. No incremental reuse Info to report.
+INFO: [Vivado 12-24828] Executing command : report_route_status -file kv260_log8llm_bd_wrapper_route_status.rpt -pb kv260_log8llm_bd_wrapper_route_status.pb
+INFO: [Vivado 12-24828] Executing command : report_power -file kv260_log8llm_bd_wrapper_power_routed.rpt -pb kv260_log8llm_bd_wrapper_power_summary_routed.pb -rpx kv260_log8llm_bd_wrapper_power_routed.rpx
+Command: report_power -file kv260_log8llm_bd_wrapper_power_routed.rpt -pb kv260_log8llm_bd_wrapper_power_summary_routed.pb -rpx kv260_log8llm_bd_wrapper_power_routed.rpx
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+147 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+report_power: Time (s): cpu = 00:00:44 ; elapsed = 00:00:33 . Memory (MB): peak = 4915.605 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_clock_utilization -file kv260_log8llm_bd_wrapper_clock_utilization_routed.rpt
+report_clock_utilization: Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 4915.605 ; gain = 0.000
+INFO: [Vivado 12-24828] Executing command : report_bus_skew -warn_on_violation -file kv260_log8llm_bd_wrapper_bus_skew_routed.rpt -pb kv260_log8llm_bd_wrapper_bus_skew_routed.pb -rpx kv260_log8llm_bd_wrapper_bus_skew_routed.rpx
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2LV, Temperature grade: C, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+generate_parallel_reports: Time (s): cpu = 00:02:25 ; elapsed = 00:01:33 . Memory (MB): peak = 4915.605 ; gain = 0.000
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.186 . Memory (MB): peak = 4915.605 ; gain = 0.000
+Wrote PlaceDB: Time (s): cpu = 00:00:12 ; elapsed = 00:00:06 . Memory (MB): peak = 4915.605 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 4915.605 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 4915.605 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.145 . Memory (MB): peak = 4915.605 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.027 . Memory (MB): peak = 4915.605 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:13 ; elapsed = 00:00:07 . Memory (MB): peak = 4915.605 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.runs/impl_1/kv260_log8llm_bd_wrapper_routed.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:16 ; elapsed = 00:00:11 . Memory (MB): peak = 4915.605 ; gain = 0.000
+
+WARNING::74 - Unsupported FPGA device name 'xck26-sfvc784-2LV-c'. Verify that the specified device is a valid customer supported device.
+-p xck26-sfvc784-2LV-c
+   ^
+
+INFO: [Memdata 28-167] Found XPM memory block kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_w_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst with a P_MEMORY_PRIMITIVE property set to distributed. A value of block is required. You will not be able to use the updatemem program to update the bitstream with new data for the kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_w_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst block.
+INFO: [Memdata 28-167] Found XPM memory block kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_r_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst with a P_MEMORY_PRIMITIVE property set to distributed. A value of block is required. You will not be able to use the updatemem program to update the bitstream with new data for the kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_r_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst block.
+INFO: [Memdata 28-167] Found XPM memory block kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_aw_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst with a P_MEMORY_PRIMITIVE property set to distributed. A value of block is required. You will not be able to use the updatemem program to update the bitstream with new data for the kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_aw_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst block.
+INFO: [Memdata 28-167] Found XPM memory block kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_ar_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst with a P_MEMORY_PRIMITIVE property set to distributed. A value of block is required. You will not be able to use the updatemem program to update the bitstream with new data for the kv260_log8llm_bd_i/smc_dram/inst/s00_nodes/s00_ar_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst block.
+Command: write_bitstream -force kv260_log8llm_bd_wrapper.bit
+Attempting to get a license for feature 'Implementation' and/or device 'xck26'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xck26'
+Running DRC as a precondition to command write_bitstream
+INFO: [IP_Flow 19-1839] IP Catalog is up to date.
+INFO: [DRC 23-27] Running DRC with 2 threads
+INFO: [Vivado 12-3199] DRC finished with 0 Errors
+INFO: [Vivado 12-3200] Please refer to the DRC report (report_drc) for more information.
+INFO: [Designutils 20-2272] Running write_bitstream with 2 threads.
+Loading data files...
+Loading site data...
+Loading route data...
+Processing options...
+Creating bitmap...
+Creating bitstream...
+Writing bitstream ./kv260_log8llm_bd_wrapper.bit...
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+INFO: [Project 1-1876] WebTalk data collection is mandatory when using a ULT device. To see the specific WebTalk data collected for your design, open the usage_statistics_webtalk.html or usage_statistics_webtalk.xml file in the implementation directory.
+INFO: [Common 17-83] Releasing license: Implementation
+166 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+write_bitstream completed successfully
+write_bitstream: Time (s): cpu = 00:01:14 ; elapsed = 00:00:51 . Memory (MB): peak = 6108.988 ; gain = 1193.383
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 08:12:47 2026...
+[Tue Dec  8 08:12:52 2026] impl_1 finished
+wait_on_runs: Time (s): cpu = 00:00:02 ; elapsed = 00:23:01 . Memory (MB): peak = 2867.574 ; gain = 0.000
+# set impl_status [get_property STATUS [get_runs impl_1]]
+# puts "INFO: impl_1 status = $impl_status"
+INFO: impl_1 status = write_bitstream Complete!
+# if {![string match "*write_bitstream Complete*" $impl_status]} {
+#     puts "ERROR: Implementation / write_bitstream failed! Status = $impl_status"
+#     exit 1
+# }
+# open_run impl_1
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.880 . Memory (MB): peak = 2867.574 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 2766 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.1
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.150 . Memory (MB): peak = 2867.574 ; gain = 0.000
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.123 . Memory (MB): peak = 2867.574 ; gain = 0.000
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.037 . Memory (MB): peak = 2867.574 ; gain = 0.000
+Read PlaceDB: Time (s): cpu = 00:00:04 ; elapsed = 00:00:04 . Memory (MB): peak = 2867.574 ; gain = 0.000
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2867.574 ; gain = 0.000
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 3146.090 ; gain = 278.516
+Read Physdb Files: Time (s): cpu = 00:00:12 ; elapsed = 00:00:12 . Memory (MB): peak = 3146.090 ; gain = 278.516
+Restored from archive | CPU: 13.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:12 ; elapsed = 00:00:12 . Memory (MB): peak = 3146.090 ; gain = 278.516
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.044 . Memory (MB): peak = 3146.090 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 267 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 40 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 99 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 128 instances
+
+open_run: Time (s): cpu = 00:00:30 ; elapsed = 00:00:30 . Memory (MB): peak = 3146.090 ; gain = 278.516
+# report_utilization -file [file join $RPT_DIR post_impl_util_${TARGET_MHZ}mhz.rpt]
+# report_utilization -hierarchical -hierarchical_depth 3 -file [file join $RPT_DIR post_impl_util_hier_${TARGET_MHZ}mhz.rpt]
+# report_timing_summary -delay_type min_max -report_unconstrained -check_timing_verbose -max_paths 10 -file [file join $RPT_DIR post_impl_timing_${TARGET_MHZ}mhz.rpt]
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2LV, Temperature grade: C, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+report_timing_summary: Time (s): cpu = 00:00:37 ; elapsed = 00:00:22 . Memory (MB): peak = 3464.363 ; gain = 318.273
+# report_power -file [file join $RPT_DIR post_impl_power_${TARGET_MHZ}mhz.rpt]
+Command: report_power -file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/reports/post_impl_power_100mhz.rpt
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+0 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+report_power: Time (s): cpu = 00:00:52 ; elapsed = 00:00:28 . Memory (MB): peak = 3790.273 ; gain = 325.910
+# set wns [get_property STATS.WNS [get_runs impl_1]]
+# set tns [get_property STATS.TNS [get_runs impl_1]]
+# set whs [get_property STATS.WHS [get_runs impl_1]]
+# puts "INFO: TIMING @ ${TARGET_MHZ} MHz -> WNS=$wns ns, TNS=$tns ns, WHS=$whs ns"
+INFO: TIMING @ 100 MHz -> WNS=0.113766 ns, TNS=0.000000 ns, WHS=0.010941 ns
+# set bit_src [glob -nocomplain [file join $PROJ_DIR log8llm_kv260.runs impl_1 *.bit]]
+# set hwh_src [glob -nocomplain [file join $PROJ_DIR log8llm_kv260.gen sources_1 bd kv260_log8llm_bd hw_handoff *.hwh]]
+# if {[llength $bit_src] > 0} {
+#     file copy -force [lindex $bit_src 0] [file join $OUT_DIR log8llm_kv260.bit]
+#     puts "INFO: Exported [file join $OUT_DIR log8llm_kv260.bit]"
+# } else {
+#     puts "ERROR: Bitstream file not found!"
+#     exit 1
+# }
+INFO: Exported D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/out/log8llm_kv260.bit
+# if {[llength $hwh_src] > 0} {
+#     file copy -force [lindex $hwh_src 0] [file join $OUT_DIR log8llm_kv260.hwh]
+#     puts "INFO: Exported [file join $OUT_DIR log8llm_kv260.hwh]"
+# } else {
+#     puts "WARNING: .hwh hardware handoff file not found in expected gen path."
+# }
+INFO: Exported D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/out/log8llm_kv260.hwh
+# close_design
+# puts "INFO: Vivado KV260 build complete."
+INFO: Vivado KV260 build complete.
+# exit 0
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 08:14:18 2026...

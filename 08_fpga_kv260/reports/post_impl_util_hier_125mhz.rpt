@@ -1,0 +1,38 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Tue Dec  8 07:36:17 2026
+| Host         : DTN2048 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/reports/post_impl_util_hier_125mhz.rpt
+| Design       : kv260_log8llm_bd_wrapper
+| Device       : xck26-sfvc784-2LV-c
+| Speed File   : -2LV
+| Design State : Routed
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++--------------------------+----------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+|         Instance         |                       Module                       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++--------------------------+----------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+| kv260_log8llm_bd_wrapper |                                              (top) |      70922 |      69659 |     958 |  305 | 30518 |     64 |     32 |    0 |         40 |
+|   kv260_log8llm_bd_i     |                                   kv260_log8llm_bd |      70922 |      69659 |     958 |  305 | 30518 |     64 |     32 |    0 |         40 |
+|     smc_dram             |                        kv260_log8llm_bd_smc_dram_0 |       1815 |       1232 |     280 |  303 |  2196 |      0 |      0 |    0 |          0 |
+|       inst               |                kv260_log8llm_bd_smc_dram_0_bd_9d33 |       1815 |       1232 |     280 |  303 |  2196 |      0 |      0 |    0 |          0 |
+|     log8llm_0            |                       kv260_log8llm_bd_log8llm_0_0 |      68525 |      67847 |     678 |    0 | 27534 |     64 |     32 |    0 |         40 |
+|       inst               | kv260_log8llm_bd_log8llm_0_0_log8llm_kv260_bd_wrap |      68525 |      67847 |     678 |    0 | 27534 |     64 |     32 |    0 |         40 |
+|     rst_ps8_0            |                       kv260_log8llm_bd_rst_ps8_0_0 |         14 |         13 |       0 |    1 |   114 |      0 |      0 |    0 |          0 |
+|       (U0)               |        kv260_log8llm_bd_rst_ps8_0_0_proc_sys_reset |          0 |          0 |       0 |    0 |    82 |      0 |      0 |    0 |          0 |
+|     smc_csr              |                         kv260_log8llm_bd_smc_csr_0 |        569 |        568 |       0 |    1 |   674 |      0 |      0 |    0 |          0 |
+|       inst               |                 kv260_log8llm_bd_smc_csr_0_bd_c7f3 |        569 |        568 |       0 |    1 |   674 |      0 |      0 |    0 |          0 |
++--------------------------+----------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

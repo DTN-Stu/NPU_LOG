@@ -26,6 +26,32 @@ module sram_bank_72b #(
     output logic                   rvalid_o
 );
 
+`ifdef FPGA
+    // Vivado Single-Port Byte-Write Enable BRAM template (no async reset on mem/rdata_o)
+    (* ram_style = "block" *) logic [DATA_WIDTH-1:0] mem [0:BANK_DEPTH-1];
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            rvalid_o <= 1'b0;
+        end else begin
+            rvalid_o <= req_i && !write_i;
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (req_i) begin
+            if (write_i) begin
+                for (int b = 0; b < STRB_WIDTH; b++) begin
+                    if (strb_i[b]) begin
+                        mem[addr_i][b*8 +: 8] <= wdata_i[b*8 +: 8];
+                    end
+                end
+            end else begin
+                rdata_o <= mem[addr_i];
+            end
+        end
+    end
+`else
     // Mảng bộ nhớ SRAM (mỗi word gồm 9 bytes)
     logic [STRB_WIDTH-1:0][7:0] mem [BANK_DEPTH];
 
@@ -49,6 +75,7 @@ module sram_bank_72b #(
             end
         end
     end
+`endif
 
 endmodule
 

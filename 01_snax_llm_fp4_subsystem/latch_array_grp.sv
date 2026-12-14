@@ -50,6 +50,24 @@ module latch_array_grp #(
 `endif
 
     generate
+`ifdef FPGA
+        for (genvar g = 0; g < NUM_ICG; g++) begin : gen_fpga_grp
+            localparam int LO = g * ICG_GROUP;
+            localparam int HI = ((LO + ICG_GROUP) <= DW) ? (LO + ICG_GROUP) : DW;
+            localparam int W  = HI - LO;
+
+            (* ram_style = "distributed" *) logic [W-1:0] mem_grp [0:DEPTH-1];
+
+            always_ff @(posedge clk) begin
+                if (wen_grp[g]) begin
+                    mem_grp[waddr] <= wdata[LO +: W];
+                end
+            end
+
+            assign rdata1[LO +: W] = ren1 ? mem_grp[raddr1] : '0;
+            assign rdata2[LO +: W] = ren2 ? mem_grp[raddr2] : '0;
+        end
+`else
         if (USE_MODEL) begin : gen_model_storage
             always_ff @(posedge clk or negedge reset_n) begin
                 if (!reset_n) begin
@@ -139,11 +157,14 @@ module latch_array_grp #(
                 end
             end
         end
+`endif
     endgenerate
 
+`ifndef FPGA
     wire [AW-1:0] raddr1_eff = ren1 ? raddr1 : '0;
     wire [AW-1:0] raddr2_eff = ren2 ? raddr2 : '0;
     assign rdata1 = ren1 ? q_store[raddr1_eff] : '0;
     assign rdata2 = ren2 ? q_store[raddr2_eff] : '0;
+`endif
 
 endmodule

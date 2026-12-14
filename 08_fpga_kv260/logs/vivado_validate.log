@@ -1,0 +1,598 @@
+#-----------------------------------------------------------
+# Vivado v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Tue Dec  8 06:52:49 2026
+# Process ID         : 14080
+# Current directory  : D:/LVThs/NPU_PRJ/NPU_LOG
+# Command line       : vivado.exe -mode batch -nojournal -log d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\logs\vivado_validate.log -source d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\scripts\build_kv260.tcl -tclargs validate_only 125
+# Log file           : d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/logs/vivado_validate.log
+# Journal file       : 
+# Running On         : DTN2048
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen 5 5600H with Radeon Graphics         
+# CPU Frequency      : 3294 MHz
+# CPU Physical cores : 6
+# CPU Logical cores  : 12
+# Host memory        : 16487 MB
+# Swap memory        : 24887 MB
+# Total Virtual      : 41375 MB
+# Available Virtual  : 17688 MB
+#-----------------------------------------------------------
+source {d:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\scripts\build_kv260.tcl}
+# set BUILD_MODE "full"
+# set TARGET_MHZ 125
+# if {$argc >= 1 && [lindex $argv 0] ne ""} { set BUILD_MODE [lindex $argv 0] }
+# if {$argc >= 2 && [lindex $argv 1] ne ""} { set TARGET_MHZ [lindex $argv 1] }
+# set SCRIPT_DIR [file dirname [file normalize [info script]]]
+# set FPGA_DIR   [file normalize [file join $SCRIPT_DIR ..]]
+# set REPO_DIR   [file normalize [file join $FPGA_DIR ..]]
+# set ASIC_DIR   [file join $REPO_DIR 01_snax_llm_fp4_subsystem]
+# set PROJ_DIR   [file join $FPGA_DIR vivado_proj]
+# set RPT_DIR    [file join $FPGA_DIR reports]
+# set OUT_DIR    [file join $FPGA_DIR out]
+# file mkdir $RPT_DIR
+# file mkdir $OUT_DIR
+# create_project -force log8llm_kv260 $PROJ_DIR -part xck26-sfvc784-2lv-c
+create_project: Time (s): cpu = 00:00:07 ; elapsed = 00:00:06 . Memory (MB): peak = 505.469 ; gain = 210.910
+# set kv_boards [get_board_parts *kv260_som* -latest_file_version]
+# if {[llength $kv_boards] == 0} {
+#     set viv_root [file normalize [file join $::env(XILINX_VIVADO)]]
+#     set board_repo [file join $viv_root data xhub boards XilinxBoardStore boards Xilinx]
+#     if {[file exists $board_repo]} {
+#         set_param board.repoPaths [list $board_repo]
+#         set kv_boards [get_board_parts *kv260_som* -latest_file_version]
+#     }
+# }
+# if {[llength $kv_boards] > 0} {
+#     set_property board_part [lindex $kv_boards 0] [current_project]
+#     puts "INFO: Using board_part = [get_property board_part [current_project]]"
+# } else {
+#     puts "ERROR: kv260_som board_part not found!"
+#     exit 1
+# }
+INFO: Using board_part = xilinx.com:kv260_som:part0:1.4
+# set rtl_files [list \
+#     [file join $ASIC_DIR pe_defines.svh] \
+#     [file join $ASIC_DIR fp4_mult_lut.sv] \
+#     [file join $ASIC_DIR compressor_4to2.sv] \
+#     [file join $ASIC_DIR dot_product_16.sv] \
+#     [file join $ASIC_DIR vsq_rescaler_32b.sv] \
+#     [file join $ASIC_DIR log8_fp4_arith_units.sv] \
+#     [file join $ASIC_DIR softmax_requantizer.sv] \
+#     [file join $ASIC_DIR l_accumulator.sv] \
+#     [file join $ASIC_DIR slq_encoder.sv] \
+#     [file join $ASIC_DIR log8_fp4_mac_array.sv] \
+#     [file join $ASIC_DIR latch_array_grp.sv] \
+#     [file join $ASIC_DIR log8llm_acc_buffer.sv] \
+#     [file join $ASIC_DIR o32_preload_rescaler.sv] \
+#     [file join $ASIC_DIR log8llm_normalizer.sv] \
+#     [file join $ASIC_DIR snax_sfu_fp20_units.sv] \
+#     [file join $ASIC_DIR snax_llm_sfu_opt_pipe.sv] \
+#     [file join $ASIC_DIR log8llm_core.sv] \
+#     [file join $ASIC_DIR skid_buffer.sv] \
+#     [file join $ASIC_DIR log8llm_stream_act.sv] \
+#     [file join $ASIC_DIR log8llm_stream_wt_16ch.sv] \
+#     [file join $ASIC_DIR log8llm_stream_write_out.sv] \
+#     [file join $ASIC_DIR snax_stream_read_256b.sv] \
+#     [file join $ASIC_DIR snax_transpose_buffer.sv] \
+#     [file join $ASIC_DIR snax_transpose_ctrl.sv] \
+#     [file join $ASIC_DIR log8llm_dma.sv] \
+#     [file join $ASIC_DIR log8llm_tile_fsm.sv] \
+#     [file join $ASIC_DIR fixed_priority_arb_n.sv] \
+#     [file join $ASIC_DIR tcdm_interconnect_llm.sv] \
+#     [file join $ASIC_DIR multi_bank_tcdm_72b.sv] \
+#     [file join $ASIC_DIR log8llm_top.sv] \
+#     [file join $FPGA_DIR rtl log8llm_kv260_axi_wrap.sv] \
+#     [file join $FPGA_DIR rtl log8llm_kv260_bd_wrap.v] \
+# ]
+# add_files -norecurse $rtl_files
+# set_property include_dirs [list $ASIC_DIR] [get_filesets sources_1]
+# set_property verilog_define [list "FPGA=1"] [get_filesets sources_1]
+# set_property top log8llm_kv260_bd_wrap [get_filesets sources_1]
+# update_compile_order -fileset sources_1
+# create_bd_design kv260_log8llm_bd
+Wrote  : <D:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\vivado_proj\log8llm_kv260.srcs\sources_1\bd\kv260_log8llm_bd\kv260_log8llm_bd.bd> 
+# create_bd_cell -type ip -vlnv xilinx.com:ip:zynq_ultra_ps_e:* zynq_ultra_ps_e_0
+# apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e -config {apply_board_preset "1"} [get_bd_cells zynq_ultra_ps_e_0]
+# set_property -dict [list \
+#     CONFIG.PSU__FPGA_PL0_ENABLE {1} \
+#     CONFIG.PSU__CRL_APB__PL0_REF_CTRL__SRCSEL {IOPLL} \
+#     CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ $TARGET_MHZ \
+#     CONFIG.PSU__FPGA_PL1_ENABLE {0} \
+#     CONFIG.PSU__USE__M_AXI_GP0 {0} \
+#     CONFIG.PSU__USE__M_AXI_GP1 {0} \
+#     CONFIG.PSU__USE__M_AXI_GP2 {1} \
+#     CONFIG.PSU__MAXIGP2__DATA_WIDTH {32} \
+#     CONFIG.PSU__USE__S_AXI_GP2 {1} \
+#     CONFIG.PSU__SAXIGP2__DATA_WIDTH {128} \
+#     CONFIG.PSU__USE__IRQ0 {1} \
+# ] [get_bd_cells zynq_ultra_ps_e_0]
+# create_bd_cell -type module -reference log8llm_kv260_bd_wrap log8llm_0
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aclk' of definition 'xilinx.com:signal:clock:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aclk' of definition 'xilinx.com:signal:clock:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aresetn' of definition 'xilinx.com:signal:reset:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'aresetn' of definition 'xilinx.com:signal:reset:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi_csr' of definition 'xilinx.com:interface:aximm:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 's_axi_csr' of definition 'xilinx.com:interface:aximm:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axi_dram' of definition 'xilinx.com:interface:aximm:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'm_axi_dram' of definition 'xilinx.com:interface:aximm:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'irq_done' of definition 'xilinx.com:signal:interrupt:1.0' (from X_INTERFACE_INFO parameter from HDL file).
+INFO: [IP_Flow 19-5107] Inferred bus interface 'irq_done' of definition 'xilinx.com:signal:interrupt:1.0' (from 'X_INTERFACE_INFO' attribute).
+INFO: [IP_Flow 19-4728] Bus Interface 'aclk': Added interface parameter 'ASSOCIATED_BUSIF' with value 's_axi_csr'.
+INFO: [IP_Flow 19-4728] Bus Interface 'aclk': Added interface parameter 'ASSOCIATED_RESET' with value 'aresetn'.
+INFO: [IP_Flow 19-4728] Bus Interface 'aresetn': Added interface parameter 'POLARITY' with value 'ACTIVE_LOW'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'PROTOCOL' with value 'AXI4LITE'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'DATA_WIDTH' with value '32'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'ADDR_WIDTH' with value '12'.
+INFO: [IP_Flow 19-4728] Bus Interface 's_axi_csr': Added interface parameter 'READ_WRITE_MODE' with value 'READ_WRITE'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'PROTOCOL' with value 'AXI4'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'DATA_WIDTH' with value '128'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'ADDR_WIDTH' with value '40'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'ID_WIDTH' with value '4'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'MAX_BURST_LENGTH' with value '4'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'SUPPORTS_NARROW_BURST' with value '0'.
+INFO: [IP_Flow 19-4728] Bus Interface 'm_axi_dram': Added interface parameter 'READ_WRITE_MODE' with value 'READ_WRITE'.
+INFO: [IP_Flow 19-4728] Bus Interface 'irq_done': Added interface parameter 'SENSITIVITY' with value 'LEVEL_HIGH'.
+WARNING: [IP_Flow 19-11770] Clock interface 'aclk' has no FREQ_HZ parameter.
+# create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:* rst_ps8_0
+INFO: [Ipptcl 7-1463] No Compatible Board Interface found. Board Tab not created in customize GUI
+# create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:* smc_csr
+# create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect:* smc_dram
+# set_property -dict [list CONFIG.NUM_SI {1} CONFIG.NUM_MI {1}] [get_bd_cells smc_csr]
+# set_property -dict [list CONFIG.NUM_SI {1} CONFIG.NUM_MI {1}] [get_bd_cells smc_dram]
+# connect_bd_net [get_bd_pins zynq_ultra_ps_e_0/pl_clk0] \
+#     [get_bd_pins zynq_ultra_ps_e_0/maxihpm0_lpd_aclk] \
+#     [get_bd_pins zynq_ultra_ps_e_0/saxihp0_fpd_aclk] \
+#     [get_bd_pins rst_ps8_0/slowest_sync_clk] \
+#     [get_bd_pins smc_csr/aclk] \
+#     [get_bd_pins smc_dram/aclk] \
+#     [get_bd_pins log8llm_0/aclk]
+# connect_bd_net [get_bd_pins zynq_ultra_ps_e_0/pl_resetn0] [get_bd_pins rst_ps8_0/ext_reset_in]
+# connect_bd_net [get_bd_pins rst_ps8_0/peripheral_aresetn] \
+#     [get_bd_pins smc_csr/aresetn] \
+#     [get_bd_pins smc_dram/aresetn] \
+#     [get_bd_pins log8llm_0/aresetn]
+# connect_bd_net [get_bd_pins log8llm_0/irq_done] [get_bd_pins zynq_ultra_ps_e_0/pl_ps_irq0]
+# connect_bd_intf_net [get_bd_intf_pins zynq_ultra_ps_e_0/M_AXI_HPM0_LPD] [get_bd_intf_pins smc_csr/S00_AXI]
+# connect_bd_intf_net [get_bd_intf_pins smc_csr/M00_AXI] [get_bd_intf_pins log8llm_0/s_axi_csr]
+# connect_bd_intf_net [get_bd_intf_pins log8llm_0/m_axi_dram] [get_bd_intf_pins smc_dram/S00_AXI]
+# connect_bd_intf_net [get_bd_intf_pins smc_dram/M00_AXI] [get_bd_intf_pins zynq_ultra_ps_e_0/S_AXI_HP0_FPD]
+# assign_bd_address
+INFO: [BD 41-3093] Triggering Legacy Auto Assign Algorithm
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_HIGH' is being assigned into address space '/log8llm_0/m_axi_dram' at <0x8_0000_0000 [ 32G ]>.
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_LOW' is being assigned into address space '/log8llm_0/m_axi_dram' at <0x0000_0000 [ 2G ]>.
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_QSPI' is being assigned into address space '/log8llm_0/m_axi_dram' at <0xC000_0000 [ 512M ]>.
+Slave segment '/log8llm_0/s_axi_csr/reg0' is being assigned into address space '/zynq_ultra_ps_e_0/Data' at <0x8000_0000 [ 4K ]>.
+Slave segment '/zynq_ultra_ps_e_0/SAXIGP2/HP0_LPS_OCM' is being assigned into address space '/log8llm_0/m_axi_dram' at <0xFF00_0000 [ 16M ]>.
+# validate_bd_design
+WARNING: [BD 41-3281] Instance '/log8llm_0' is connected on both sides by SmartConnects and cannot automatically configure itself to match the endpoints. Please manually configure its AXI interfaces as required for the design.
+WARNING: [BD 41-3281] Instance '/zynq_ultra_ps_e_0' is connected on both sides by SmartConnects and cannot automatically configure itself to match the endpoints. Please manually configure its AXI interfaces as required for the design.
+INFO: [BD 5-943] Reserving offset range <0x8000_0000 [ 4K ]> from slave interface '/smc_csr/S00_AXI' to master interface '/smc_csr/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [xilinx.com:ip:smartconnect:1.0-1] kv260_log8llm_bd_smc_csr_0: SmartConnect kv260_log8llm_bd_smc_csr_0 is in Low-Area Mode.
+INFO: [Ipptcl 7-1463] No Compatible Board Interface found. Board Tab not created in customize GUI
+INFO: [BD 5-943] Reserving offset range <0x0000_0000 [ 2G ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [BD 5-943] Reserving offset range <0xC000_0000 [ 512M ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [BD 5-943] Reserving offset range <0xFF00_0000 [ 16M ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [BD 5-943] Reserving offset range <0x8_0000_0000 [ 32G ]> from slave interface '/smc_dram/S00_AXI' to master interface '/smc_dram/M00_AXI'. This will be used by smartconnect on path for routing.
+INFO: [xilinx.com:ip:smartconnect:1.0-1] kv260_log8llm_bd_smc_dram_0: SmartConnect kv260_log8llm_bd_smc_dram_0 is in High-performance Mode.
+WARNING: [BD 41-237] Bus Interface property AWUSER_WIDTH does not match between /zynq_ultra_ps_e_0/S_AXI_HP0_FPD(1) and /smc_dram/M00_AXI(0)
+WARNING: [BD 41-237] Bus Interface property ARUSER_WIDTH does not match between /zynq_ultra_ps_e_0/S_AXI_HP0_FPD(1) and /smc_dram/M00_AXI(0)
+# save_bd_design
+Wrote  : <D:\LVThs\NPU_PRJ\NPU_LOG\08_fpga_kv260\vivado_proj\log8llm_kv260.srcs\sources_1\bd\kv260_log8llm_bd\kv260_log8llm_bd.bd> 
+# puts "=== BD Address Map ==="
+=== BD Address Map ===
+# foreach seg [get_bd_addr_segs] {
+#     puts "  $seg : offset=[get_property offset $seg] range=[get_property range $seg]"
+# }
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_DDR_HIGH : offset=0x0800000000 range=0x0800000000
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_DDR_LOW : offset=0x0000000000 range=0x0080000000
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_LPS_OCM : offset=0x00FF000000 range=0x0001000000
+  /log8llm_0/m_axi_dram/SEG_zynq_ultra_ps_e_0_HP0_QSPI : offset=0x00C0000000 range=0x0020000000
+  /log8llm_0/s_axi_csr/reg0 : offset= range=0x00001000
+  /zynq_ultra_ps_e_0/Data/SEG_log8llm_0_reg0 : offset=0x0080000000 range=0x0000001000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_HIGH : offset= range=0x000800000000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_DDR_LOW : offset= range=0x80000000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_LPS_OCM : offset= range=0x01000000
+  /zynq_ultra_ps_e_0/SAXIGP2/HP0_QSPI : offset= range=0x20000000
+# set bd_file [get_files kv260_log8llm_bd.bd]
+# generate_target all $bd_file
+INFO: [BD 41-1662] The design 'kv260_log8llm_bd.bd' is already validated. Therefore parameter propagation will not be re-run.
+Verilog Output written to : D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.v
+Verilog Output written to : D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/sim/kv260_log8llm_bd.v
+Verilog Output written to : D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/hdl/kv260_log8llm_bd_wrapper.v
+INFO: [xilinx.com:ip:zynq_ultra_ps_e:3.5-0] kv260_log8llm_bd_zynq_ultra_ps_e_0_0: 
+Changes in your design (including the PCW configuration settings) are not automatically exported from Vivado to Amd's SDK, Petalinux or Yocto.
+This is by design to avoid disrupting existing embedded development efforts. To have any changes of your design taking effect in the embedded software flow please export your
+design by going through Vivado's main menu, click on File, then Export finally select Export Hardware, please ensure you click on the Include BitStream option.
+The auto-generated HDF file is all you need to import in Amd's SDK, Petalinux or Yocto for your changes to be reflected in the Embedded Software Flow.
+For more information, please consult PG201, section: Exporting PCW Settings to Embedded Software Flows
+INFO: [PSU-0] Address Range of DDR (0x7ff00000 to 0x7fffffff) is reserved by PMU for internal purpose.
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'M_AXI_HPM0_LPD'. A default connection has been created.
+INFO: [IP_Flow 19-5611] Unable to find an associated reset port for the interface 'S_AXI_HP0_FPD'. A default connection has been created.
+INFO: [BD 41-1029] Generation completed for the IP Integrator block zynq_ultra_ps_e_0 .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block log8llm_0 .
+INFO: [BD 41-1029] Generation completed for the IP Integrator block rst_ps8_0 .
+Exporting to file d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/hw_handoff/kv260_log8llm_bd_smc_csr_0.hwh
+Generated Hardware Definition File d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_csr_0/bd_0/synth/kv260_log8llm_bd_smc_csr_0.hwdef
+INFO: [BD 41-1029] Generation completed for the IP Integrator block smc_csr .
+Exporting to file d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/hw_handoff/kv260_log8llm_bd_smc_dram_0.hwh
+Generated Hardware Definition File d:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/ip/kv260_log8llm_bd_smc_dram_0/bd_0/synth/kv260_log8llm_bd_smc_dram_0.hwdef
+INFO: [BD 41-1029] Generation completed for the IP Integrator block smc_dram .
+Exporting to file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/hw_handoff/kv260_log8llm_bd.hwh
+Generated Hardware Definition File D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/vivado_proj/log8llm_kv260.gen/sources_1/bd/kv260_log8llm_bd/synth/kv260_log8llm_bd.hwdef
+generate_target: Time (s): cpu = 00:00:27 ; elapsed = 00:00:31 . Memory (MB): peak = 861.871 ; gain = 98.461
+# set wrapper_file [make_wrapper -files $bd_file -top]
+# add_files -norecurse $wrapper_file
+# set_property top kv260_log8llm_bd_wrapper [get_filesets sources_1]
+# update_compile_order -fileset sources_1
+# if {$BUILD_MODE eq "validate_only"} {
+#     synth_design -rtl -top log8llm_kv260_bd_wrap -part xck26-sfvc784-2lv-c
+#     close_design
+#     puts "INFO: validate_only + RTL elaboration succeeded cleanly at ${TARGET_MHZ} MHz."
+#     exit 0
+# }
+Command: synth_design -rtl -top log8llm_kv260_bd_wrap -part xck26-sfvc784-2lv-c
+Starting synth_design
+INFO: [Device 21-403] Loading part xck26-sfvc784-2LV-c
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 25836
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 1945.215 ; gain = 202.043
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'log8llm_kv260_bd_wrap' [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/rtl/log8llm_kv260_bd_wrap.v:9]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_kv260_axi_wrap' [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/rtl/log8llm_kv260_axi_wrap.sv:13]
+	Parameter AXI_ADDR_W bound to: 40 - type: integer 
+	Parameter AXI_DATA_W bound to: 128 - type: integer 
+	Parameter AXI_ID_W bound to: 4 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'log8llm_top' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_top.sv:22]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter STRB_WIDTH bound to: 32'b00000000000000000000000000001001 
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+	Parameter NUM_BANKS bound to: 32'b00000000000000000000000000100000 
+	Parameter BANK_DEPTH bound to: 32'b00000000000000000000010000000000 
+	Parameter NUM_LANES bound to: 32'b00000000000000000000000000010000 
+	Parameter ACC_DEPTH bound to: 32'b00000000000000000000000000010000 
+	Parameter SFU_ALU_LANES bound to: 32'b00000000000000000000000000001000 
+	Parameter DRAM_DATA_W bound to: 32'b00000000000000000000001000000000 
+	Parameter ACC_USE_FF bound to: 1'b1 
+INFO: [Synth 8-6157] synthesizing module 'log8llm_tile_fsm' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_tile_fsm.sv:16]
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+	Parameter NUM_LANES bound to: 32'b00000000000000000000000000010000 
+	Parameter ACC_DEPTH bound to: 32'b00000000000000000000000000010000 
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_tile_fsm' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_tile_fsm.sv:16]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_dma' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:27]
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+	Parameter TCDM_DATA_W bound to: 32'b00000000000000000000000001001000 
+	Parameter TCDM_STRB_W bound to: 32'b00000000000000000000000000001001 
+	Parameter TCDM_PORTS bound to: 32'b00000000000000000000000000001000 
+	Parameter DRAM_DATA_W bound to: 32'b00000000000000000000001000000000 
+INFO: [Synth 8-226] default block is never used [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:400]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_dma' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:27]
+INFO: [Synth 8-6157] synthesizing module 'tcdm_interconnect_llm' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/tcdm_interconnect_llm.sv:20]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter STRB_WIDTH bound to: 32'b00000000000000000000000000001001 
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+	Parameter NUM_BANKS bound to: 32'b00000000000000000000000000100000 
+	Parameter BANK_DEPTH bound to: 32'b00000000000000000000010000000000 
+INFO: [Synth 8-6155] done synthesizing module 'tcdm_interconnect_llm' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/tcdm_interconnect_llm.sv:20]
+INFO: [Synth 8-6157] synthesizing module 'multi_bank_tcdm_72b' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/multi_bank_tcdm_72b.sv:83]
+	Parameter NUM_BANKS bound to: 32'b00000000000000000000000000100000 
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter STRB_WIDTH bound to: 32'b00000000000000000000000000001001 
+	Parameter BANK_DEPTH bound to: 32'b00000000000000000000010000000000 
+INFO: [Synth 8-6157] synthesizing module 'sram_bank_72b' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/multi_bank_tcdm_72b.sv:10]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter STRB_WIDTH bound to: 32'b00000000000000000000000000001001 
+	Parameter BANK_DEPTH bound to: 32'b00000000000000000000010000000000 
+INFO: [Synth 8-6155] done synthesizing module 'sram_bank_72b' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/multi_bank_tcdm_72b.sv:10]
+INFO: [Synth 8-6155] done synthesizing module 'multi_bank_tcdm_72b' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/multi_bank_tcdm_72b.sv:83]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_stream_wt_16ch' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_stream_wt_16ch.sv:11]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+	Parameter NUM_LANES bound to: 32'b00000000000000000000000000010000 
+INFO: [Synth 8-6157] synthesizing module 'skid_buffer' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter DEPTH bound to: 32'b00000000000000000000000000000011 
+INFO: [Synth 8-6155] done synthesizing module 'skid_buffer' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_stream_wt_16ch' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_stream_wt_16ch.sv:11]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_stream_act' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_stream_act.sv:10]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_stream_act' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_stream_act.sv:10]
+INFO: [Synth 8-6157] synthesizing module 'snax_stream_read_256b' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_stream_read_256b.sv:10]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+INFO: [Synth 8-6157] synthesizing module 'skid_buffer__parameterized0' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001000000 
+	Parameter DEPTH bound to: 32'b00000000000000000000000000000011 
+INFO: [Synth 8-6155] done synthesizing module 'skid_buffer__parameterized0' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+INFO: [Synth 8-6155] done synthesizing module 'snax_stream_read_256b' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_stream_read_256b.sv:10]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_core' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_core.sv:16]
+	Parameter NUM_LANES_P bound to: 32'sb00000000000000000000000000010000 
+	Parameter ACC_DEPTH_P bound to: 32'sb00000000000000000000000000010000 
+	Parameter PKT_W bound to: 32'sb00000000000000000000000001001000 
+	Parameter ACC_USE_FF bound to: 1'b1 
+INFO: [Synth 8-6157] synthesizing module 'log8_fp4_mac_array' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_mac_array.sv:13]
+	Parameter NUM_LANES_P bound to: 32'sb00000000000000000000000000010000 
+	Parameter ACC_DEPTH_P bound to: 32'sb00000000000000000000000000010000 
+	Parameter PKT_W bound to: 32'sb00000000000000000000000001001000 
+	Parameter FRAC_BITS bound to: 32'sb00000000000000000000000000010000 
+INFO: [Synth 8-6157] synthesizing module 'dot_product_16' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/dot_product_16.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'fp4_mult_lut' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/fp4_mult_lut.sv:3]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/fp4_mult_lut.sv:16]
+INFO: [Synth 8-226] default block is never used [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/fp4_mult_lut.sv:16]
+INFO: [Synth 8-6155] done synthesizing module 'fp4_mult_lut' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/fp4_mult_lut.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'compressor_4to2' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/compressor_4to2.sv:5]
+INFO: [Synth 8-6155] done synthesizing module 'compressor_4to2' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/compressor_4to2.sv:5]
+INFO: [Synth 8-6155] done synthesizing module 'dot_product_16' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/dot_product_16.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'scale_adder' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:100]
+INFO: [Synth 8-6155] done synthesizing module 'scale_adder' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:100]
+INFO: [Synth 8-6157] synthesizing module 'logscale_frac_scaler' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:117]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:133]
+INFO: [Synth 8-6155] done synthesizing module 'logscale_frac_scaler' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:117]
+INFO: [Synth 8-6157] synthesizing module 'bidirectional_shifter' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:164]
+	Parameter FRAC_BITS bound to: 32'sb00000000000000000000000000010000 
+INFO: [Synth 8-6155] done synthesizing module 'bidirectional_shifter' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:164]
+INFO: [Synth 8-6157] synthesizing module 'accum_adder' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:227]
+INFO: [Synth 8-6155] done synthesizing module 'accum_adder' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:227]
+INFO: [Synth 8-6155] done synthesizing module 'log8_fp4_mac_array' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_mac_array.sv:13]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_acc_buffer' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_acc_buffer.sv:13]
+	Parameter NUM_LANES_P bound to: 32'sb00000000000000000000000000010000 
+	Parameter ACC_DEPTH_P bound to: 32'sb00000000000000000000000000010000 
+	Parameter ACC_USE_FF bound to: 1'b1 
+INFO: [Synth 8-6157] synthesizing module 'latch_array_grp' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/latch_array_grp.sv:12]
+	Parameter DEPTH bound to: 32'sb00000000000000000000000000010000 
+	Parameter DW bound to: 32'sb00000000000000000000001000000000 
+	Parameter ICG_GROUP bound to: 32'sb00000000000000000000000000010000 
+	Parameter USE_FF bound to: 1'b1 
+INFO: [Synth 8-6155] done synthesizing module 'latch_array_grp' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/latch_array_grp.sv:12]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_acc_buffer' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_acc_buffer.sv:13]
+INFO: [Synth 8-6157] synthesizing module 'softmax_requantizer' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/softmax_requantizer.sv:57]
+	Parameter BLOCK_SIZE bound to: 32'sb00000000000000000000000000010000 
+	Parameter SCORE_FRAC bound to: 32'sb00000000000000000000000000010000 
+	Parameter NUM_QUERIES bound to: 32'sb00000000000000000000000000010000 
+INFO: [Synth 8-6155] done synthesizing module 'softmax_requantizer' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/softmax_requantizer.sv:57]
+INFO: [Synth 8-6157] synthesizing module 'o32_preload_rescaler' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/o32_preload_rescaler.sv:14]
+	Parameter ACC_DEPTH_P bound to: 32'b00000000000000000000000000010000 
+INFO: [Synth 8-6157] synthesizing module 'vsq_rescaler_32b' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/vsq_rescaler_32b.sv:16]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/vsq_rescaler_32b.sv:36]
+INFO: [Synth 8-6155] done synthesizing module 'vsq_rescaler_32b' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/vsq_rescaler_32b.sv:16]
+INFO: [Synth 8-6155] done synthesizing module 'o32_preload_rescaler' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/o32_preload_rescaler.sv:14]
+INFO: [Synth 8-6157] synthesizing module 'l_accumulator' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/l_accumulator.sv:12]
+	Parameter SCORE_FRAC bound to: 32'sb00000000000000000000000000010000 
+	Parameter NUM_QUERIES bound to: 32'sb00000000000000000000000000010000 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/l_accumulator.sv:127]
+INFO: [Synth 8-6155] done synthesizing module 'l_accumulator' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/l_accumulator.sv:12]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_normalizer' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_normalizer.sv:10]
+	Parameter NUM_LANES_P bound to: 32'sb00000000000000000000000000010000 
+	Parameter FRAC_BITS bound to: 32'sb00000000000000000000000000010000 
+INFO: [Synth 8-6157] synthesizing module 'logscale_lazy_drain_norm' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:17]
+	Parameter FRAC_BITS bound to: 32'sb00000000000000000000000000010000 
+INFO: [Synth 8-6155] done synthesizing module 'logscale_lazy_drain_norm' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8_fp4_arith_units.sv:17]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_normalizer' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_normalizer.sv:10]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_core' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_core.sv:16]
+INFO: [Synth 8-6157] synthesizing module 'skid_buffer__parameterized1' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000100000000 
+	Parameter DEPTH bound to: 32'b00000000000000000000000000010000 
+INFO: [Synth 8-6155] done synthesizing module 'skid_buffer__parameterized1' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+INFO: [Synth 8-6157] synthesizing module 'snax_llm_sfu_opt_pipe' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_llm_sfu_opt_pipe.sv:14]
+	Parameter NUM_LANES bound to: 32'sb00000000000000000000000000010000 
+	Parameter ALU_LANES bound to: 32'sb00000000000000000000000000001000 
+INFO: [Synth 8-6157] synthesizing module 'sfu_fp16_to_fp20' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:11]
+INFO: [Synth 8-6155] done synthesizing module 'sfu_fp16_to_fp20' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:11]
+INFO: [Synth 8-6157] synthesizing module 'sfu_fp20_mul' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:84]
+INFO: [Synth 8-6155] done synthesizing module 'sfu_fp20_mul' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:84]
+INFO: [Synth 8-6157] synthesizing module 'sfu_fp20_addsub' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:123]
+INFO: [Synth 8-6155] done synthesizing module 'sfu_fp20_addsub' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:123]
+INFO: [Synth 8-6157] synthesizing module 'sfu_fp20_to_fp16' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:49]
+INFO: [Synth 8-6155] done synthesizing module 'sfu_fp20_to_fp16' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_sfu_fp20_units.sv:49]
+INFO: [Synth 8-6155] done synthesizing module 'snax_llm_sfu_opt_pipe' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_llm_sfu_opt_pipe.sv:14]
+INFO: [Synth 8-6157] synthesizing module 'snax_transpose_ctrl' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_transpose_ctrl.sv:24]
+	Parameter TOKENS bound to: 32'b00000000000000000000000000010000 
+INFO: [Synth 8-226] default block is never used [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_transpose_ctrl.sv:72]
+INFO: [Synth 8-6155] done synthesizing module 'snax_transpose_ctrl' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_transpose_ctrl.sv:24]
+INFO: [Synth 8-6157] synthesizing module 'snax_transpose_buffer' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_transpose_buffer.sv:3]
+	Parameter TOKENS bound to: 32'b00000000000000000000000000010000 
+	Parameter CHANNELS bound to: 32'b00000000000000000000000000010000 
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000000010000 
+INFO: [Synth 8-6155] done synthesizing module 'snax_transpose_buffer' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/snax_transpose_buffer.sv:3]
+INFO: [Synth 8-6157] synthesizing module 'log_quantizer' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/slq_encoder.sv:7]
+	Parameter BLOCK_SIZE bound to: 16 - type: integer 
+	Parameter PACKET_WIDTH bound to: 72 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'log_quantizer' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/slq_encoder.sv:7]
+INFO: [Synth 8-6157] synthesizing module 'log8llm_stream_write_out' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_stream_write_out.sv:11]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000001001000 
+	Parameter ADDR_WIDTH bound to: 32'b00000000000000000000000000100000 
+	Parameter NUM_LANES bound to: 32'b00000000000000000000000000010000 
+	Parameter STRB_WIDTH bound to: 32'b00000000000000000000000000001001 
+INFO: [Synth 8-6157] synthesizing module 'skid_buffer__parameterized2' [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000100000000 
+	Parameter DEPTH bound to: 32'b00000000000000000000000000000100 
+INFO: [Synth 8-6155] done synthesizing module 'skid_buffer__parameterized2' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/skid_buffer.sv:8]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_stream_write_out' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_stream_write_out.sv:11]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_top' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_top.sv:22]
+INFO: [Synth 8-226] default block is never used [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/rtl/log8llm_kv260_axi_wrap.sv:361]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_kv260_axi_wrap' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/rtl/log8llm_kv260_axi_wrap.sv:13]
+INFO: [Synth 8-6155] done synthesizing module 'log8llm_kv260_bd_wrap' (0#1) [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/rtl/log8llm_kv260_bd_wrap.v:9]
+WARNING: [Synth 8-6014] Unused sequential element next_hold_valid_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:440]
+WARNING: [Synth 8-6014] Unused sequential element next_avail_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:441]
+WARNING: [Synth 8-6014] Unused sequential element next_rd_ptr_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:442]
+WARNING: [Synth 8-6014] Unused sequential element next_rem_tcdm_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:443]
+WARNING: [Synth 8-6014] Unused sequential element wr_done_cnt_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:445]
+WARNING: [Synth 8-6014] Unused sequential element start_ch_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:454]
+WARNING: [Synth 8-6014] Unused sequential element next_hold_valid_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:516]
+WARNING: [Synth 8-6014] Unused sequential element next_avail_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:517]
+WARNING: [Synth 8-6014] Unused sequential element next_wr_ptr_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:518]
+WARNING: [Synth 8-6014] Unused sequential element next_cur_start_ch_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:519]
+WARNING: [Synth 8-6014] Unused sequential element next_cur_cnt_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:520]
+WARNING: [Synth 8-6014] Unused sequential element next_commit_pending_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:521]
+WARNING: [Synth 8-6014] Unused sequential element next_commit_start_ch_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:522]
+WARNING: [Synth 8-6014] Unused sequential element next_commit_cnt_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:523]
+WARNING: [Synth 8-6014] Unused sequential element next_rem_tcdm_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:524]
+WARNING: [Synth 8-6014] Unused sequential element beat_valid_bytes_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:529]
+WARNING: [Synth 8-6014] Unused sequential element rsp_cnt_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:540]
+WARNING: [Synth 8-6014] Unused sequential element wb0_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:552]
+WARNING: [Synth 8-6014] Unused sequential element wb1_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:553]
+WARNING: [Synth 8-6014] Unused sequential element wb2_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:554]
+WARNING: [Synth 8-6014] Unused sequential element start_ch_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/log8llm_dma.sv:584]
+WARNING: [Synth 8-7137] Register mem_reg in module skid_buffer has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-4767] Trying to implement RAM 'mem_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "mem_reg" dissolved into registers
+WARNING: [Synth 8-7137] Register mem_reg in module skid_buffer__parameterized0 has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-4767] Trying to implement RAM 'mem_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "mem_reg" dissolved into registers
+WARNING: [Synth 8-6014] Unused sequential element s1_row_start_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/softmax_requantizer.sv:247]
+WARNING: [Synth 8-6014] Unused sequential element cur_dm_after_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/o32_preload_rescaler.sv:79]
+WARNING: [Synth 8-3936] Found unconnected internal register 'l_norm_reg' and it is trimmed from '31' to '30' bits. [D:/LVThs/NPU_PRJ/NPU_LOG/01_snax_llm_fp4_subsystem/l_accumulator.sv:160]
+WARNING: [Synth 8-7137] Register mem_reg in module skid_buffer__parameterized1 has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-4767] Trying to implement RAM 'mem_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "mem_reg" dissolved into registers
+WARNING: [Synth 8-7137] Register mem_reg in module skid_buffer__parameterized2 has both Set and reset with same priority. This may cause simulation mismatches. Consider rewriting code 
+WARNING: [Synth 8-4767] Trying to implement RAM 'mem_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: RAM is sensitive to asynchronous reset signal. this RTL style is not supported. 
+RAM "mem_reg" dissolved into registers
+WARNING: [Synth 8-6014] Unused sequential element next_aw_pending_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/rtl/log8llm_kv260_axi_wrap.sv:375]
+WARNING: [Synth 8-6014] Unused sequential element next_w_done_reg was removed.  [D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/rtl/log8llm_kv260_axi_wrap.sv:376]
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[31] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[30] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[29] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[28] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[27] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[26] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[25] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[24] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[23] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[22] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[21] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[20] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_base_addr_i[19] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[31] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[30] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[29] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[28] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[27] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[26] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[25] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[24] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[23] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[22] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[21] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[20] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[19] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[18] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[17] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_vectors_i[16] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[31] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[30] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[29] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[28] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[27] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[26] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[25] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[24] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[23] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[22] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[21] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[20] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_line_stride_i[19] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[31] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[30] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[29] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[28] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[27] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[26] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[25] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[24] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[23] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[22] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[21] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[20] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[19] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[18] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[17] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_num_batches_i[16] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[31] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[30] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[29] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[28] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[27] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[26] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[25] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[24] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[23] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[22] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[21] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[20] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_batch_stride_i[19] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[31] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[30] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[29] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[28] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[27] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[26] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[25] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[24] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[23] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[22] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[21] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[20] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[19] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[18] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[17] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_cnt_i[16] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[31] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[30] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[29] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[28] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[27] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[26] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[25] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[24] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[23] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[22] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[21] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[20] in module log8llm_stream_write_out is either unconnected or has no load
+WARNING: [Synth 8-7129] Port cfg_dim2_stride_i[19] in module log8llm_stream_write_out is either unconnected or has no load
+INFO: [Common 17-14] Message 'Synth 8-7129' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:16 ; elapsed = 00:00:17 . Memory (MB): peak = 2557.746 ; gain = 814.574
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:17 ; elapsed = 00:00:18 . Memory (MB): peak = 2575.625 ; gain = 832.453
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:17 ; elapsed = 00:00:18 . Memory (MB): peak = 2575.625 ; gain = 832.453
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 2588.359 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-141] Inserted 64 OBUFs to IO ports without IO buffers.
+
+Processing XDC Constraints
+Initializing timing engine
+Completed Processing XDC Constraints
+
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.042 . Memory (MB): peak = 2763.418 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+RTL Elaboration Complete:  : Time (s): cpu = 00:00:30 ; elapsed = 00:00:31 . Memory (MB): peak = 2763.418 ; gain = 1020.246
+99 Infos, 134 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:34 ; elapsed = 00:00:35 . Memory (MB): peak = 2763.418 ; gain = 1901.547
+INFO: validate_only + RTL elaboration succeeded cleanly at 125 MHz.
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 06:54:21 2026...

@@ -1,0 +1,37 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Tue Dec  8 07:49:31 2026
+| Host         : DTN2048 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file D:/LVThs/NPU_PRJ/NPU_LOG/08_fpga_kv260/reports/post_synth_util_hier_100mhz.rpt
+| Design       : kv260_log8llm_bd_wrapper
+| Device       : xck26-sfvc784-2LV-c
+| Speed File   : -2LV
+| Design State : Synthesized
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++--------------------------+-----------------------------------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+|         Instance         |                                    Module                                   | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++--------------------------+-----------------------------------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+| kv260_log8llm_bd_wrapper |                                                                       (top) |      71400 |      69984 |    1056 |  360 | 30842 |     64 |     32 |    0 |         40 |
+|   kv260_log8llm_bd_i     |                                                            kv260_log8llm_bd |      71400 |      69984 |    1056 |  360 | 30842 |     64 |     32 |    0 |         40 |
+|     zynq_ultra_ps_e_0    |                                        kv260_log8llm_bd_zynq_ultra_ps_e_0_0 |        264 |        264 |       0 |    0 |     0 |      0 |      0 |    0 |          0 |
+|       inst               | kv260_log8llm_bd_zynq_ultra_ps_e_0_0_zynq_ultra_ps_e_v3_5_7_zynq_ultra_ps_e |        264 |        264 |       0 |    0 |     0 |      0 |      0 |    0 |          0 |
+|     log8llm_0            |                                                kv260_log8llm_bd_log8llm_0_0 |      68185 |      67417 |     768 |    0 | 27478 |     64 |     32 |    0 |         40 |
+|       inst               |                          kv260_log8llm_bd_log8llm_0_0_log8llm_kv260_bd_wrap |      68185 |      67417 |     768 |    0 | 27478 |     64 |     32 |    0 |         40 |
+|     smc_csr              |                                                  kv260_log8llm_bd_smc_csr_0 |        615 |        614 |       0 |    1 |   722 |      0 |      0 |    0 |          0 |
+|       inst               |                                          kv260_log8llm_bd_smc_csr_0_bd_c7f3 |        615 |        614 |       0 |    1 |   722 |      0 |      0 |    0 |          0 |
+|     smc_dram             |                                                 kv260_log8llm_bd_smc_dram_0 |       2317 |       1671 |     288 |  358 |  2602 |      0 |      0 |    0 |          0 |
+|       inst               |                                         kv260_log8llm_bd_smc_dram_0_bd_9d33 |       2317 |       1671 |     288 |  358 |  2602 |      0 |      0 |    0 |          0 |
++--------------------------+-----------------------------------------------------------------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+
+
